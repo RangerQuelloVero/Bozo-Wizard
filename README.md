@@ -4,54 +4,39 @@
 
 # Bozo Wizard
 
-**Bozo Wizard** is a launcher designed to simplify and speed up playing **Mario Kart Wii** mods on Dolphin. It eliminates the hassle of manually managing `.xml` and `.json` files, centralizing launching, mod management, and online features into a single interface built for quality of life.
+**Bozo Wizard** is a launcher made to make playing **Mario Kart Wii** with mods simple and fast. No more handling `.xml`
+and `.json` files in Dolphin: your mods are in one place, ready to play.
 
-![Bozo Wizard Banner](path/to/your/banner.png)
+## What it does
 
----
+### Collects your mods
 
-## Key Features
+* **Native mods:** a library picked by the team, with the mods the communities play the most and also the more unusual and
+  interesting ones worth a try. The launcher installs and updates them for you. It starts with
+  [HNS Plus](https://github.com/NITROBOZO/HNS-Plus), and more will follow.
+* **Mods outside the catalogue:** your favourite mod is not there? No problem. Add it yourself from its Riivolution pack
+  (a `.zip`, `.7z` or `.rar` archive, or a folder, with the `riivolution` XML inside) and manage it from the launcher like
+  any other.
 
-### Mod Hub & Manager
-* **Native Mods (Curated Library):** A hand-picked selection of mods curated and maintained by the team, featuring both community favorites and more niche, unusual, and interesting packs worth trying.
-* **Custom / Out-of-Catalog Mods (Riivolution Support):** Missing your favorite mod? No problem. You can manually import its **Riivolution** (`.xml`) file and still enjoy the convenience of managing and launching it straight through the launcher.
+### Makes playing easier
 
-### Dolphin Quality of Life
-* **Zero manual setup:** No more juggling loose `.xml` and `.json` files inside Dolphin.
-* **Quick online access:** Jump directly into public rooms and friends' rooms.
-* **My Stuff management:** Streamlined organization of your *My Stuff* folder for custom content and add-ons.
+* **Options in the launcher:** pick each mod's settings without editing files.
+* **A save for every mod:** progress in one mod does not mix with the others.
+* **Guided first start:** game, Dolphin, mods and controls, one step at a time. Dolphin can be installed for you, and Miis
+  and saves can be taken from a `nand.bin` backup of your Wii.
+* **Without Dolphin:** on Windows, with the European (PAL) game, a mod can also be compiled into a PC program with
+  WiiCompiled. Not every mod works fully this way: HNS Plus only races in online rooms, so it still needs Dolphin.
 
----
+### Gets you online
 
-## Roadmap / Coming Soon
+* **Public and friends' rooms:** for the supported mods that play on WiiLink, see who is playing and where your friends are.
+* **Joining a room directly:** works with mod versions made for it. It is not available in every mod yet.
 
-- [ ] New management and customization features
-- [ ] Expanding the native mod library
-- [ ] *[Add other planned features here]*
+## Coming soon
 
----
-
-## Requirements & Installation
-
-> *Complete this section based on your project's tech stack.*
-
-1. Download the latest release from the [Releases](https://github.com/RangerQuelloVero/Bozo-Wizard/releases) page.
-2. Extract the archive and run the **Bozo Wizard** executable.
-3. On first launch, set the path to **Dolphin** and your Mario Kart Wii ISO/WBFS.
-
----
-
-## Quick Start
-
-1. Pick a mod from the **Native Mods** library, or import a **Riivolution** file under **Custom Mods**.
-2. Configure any extra options (e.g., *My Stuff*).
-3. Launch the game or join a public or friends' room directly.
-
----
-
-## Contributing
-
-Bug reports, suggestions, and pull requests are always welcome. Open an [Issue](https://github.com/RangerQuelloVero/Bozo-Wizard/issues) to suggest a new native mod or improvement.
+* Joining public and friends' rooms directly in more mods.
+* Managing your *My Stuff* folder from the launcher. For now, your *My Stuff* files are kept when you update a mod.
+* More native mods, and much more.
 
 ## Getting it
 
@@ -60,11 +45,17 @@ From the [releases](https://github.com/RangerQuelloVero/Bozo-Wizard/releases), f
 - `BozoWizard-Setup.exe` installs it in Program Files and the Start menu. Its data is in `%APPDATA%\BozoWizard`.
 - `BozoWizard-Portable.zip` needs no installation: unpack it anywhere, everything stays in that folder.
 
-Windows may warn that the program is not known, since it is not signed.
+It is still in beta. Windows may warn that the program is not known, since it is not signed.
 
 ## What you need
 
 A Mario Kart Wii disc image dumped by you: `.iso`, `.gcm`, `.gcz`, `.ciso`, `.wbfs`, `.wia` or `.rvz`.
+HNS Plus needs the European (PAL) game.
+
+## Contributing
+
+Bug reports, ideas and pull requests are welcome. Open an [issue](https://github.com/RangerQuelloVero/Bozo-Wizard/issues)
+to suggest a native mod or an improvement, and see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Building
 
