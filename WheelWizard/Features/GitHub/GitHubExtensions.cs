@@ -9,6 +9,11 @@ public static class GitHubExtensions
     {
         services.AddWhWzRefitApi<IGitHubApi>("https://api.github.com", new() { PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower });
 
+        services.AddWhWzRefitApi<IGitHubDownloadsApi>(
+            "https://github.com",
+            new() { PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower }
+        );
+
         services.AddSingleton<IGitHubSingletonService, GitHubSingletonService>();
         return services;
     }

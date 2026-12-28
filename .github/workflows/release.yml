@@ -26,10 +26,14 @@ jobs:
       - name: Make the installer and the portable version
         shell: pwsh
         run: ./installer/build.ps1
+      # Launchers read this instead of GitHub's API, which answers only 60 times an hour for each internet connection.
+      - name: List the files of this version
+        shell: pwsh
+        run: ./installer/release-list.ps1 -Tag $env:GITHUB_REF_NAME -Repository $env:GITHUB_REPOSITORY
       - name: Publish
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: >
-          gh release create $env:GITHUB_REF_NAME artifacts/BozoWizard-Setup.exe artifacts/BozoWizard-Portable.zip
+          gh release create $env:GITHUB_REF_NAME artifacts/BozoWizard-Setup.exe artifacts/BozoWizard-Portable.zip artifacts/releases.json
           --title "Bozo Wizard $env:GITHUB_REF_NAME beta" --notes-file installer/release-notes.md --verify-tag
