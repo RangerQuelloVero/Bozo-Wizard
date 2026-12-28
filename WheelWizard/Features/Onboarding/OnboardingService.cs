@@ -1,4 +1,5 @@
 using System.IO.Abstractions;
+using System.Security.Cryptography;
 using Microsoft.Extensions.Logging;
 using WheelWizard.DiscImages;
 using WheelWizard.Dolphin.Discovery;
@@ -84,6 +85,12 @@ public interface IOnboardingService
     bool CopiesNand { get; }
 
     OperationResult UseNand(WiiNand nand);
+
+    /// <summary>
+    /// Copies the Miis and saves out of a NAND backup made with BootMii (nand.bin), which stays as it is. Only for when
+    /// <see cref="CopiesNand"/>: what is taken out would be too little to replace the NAND of the user's own Dolphin.
+    /// </summary>
+    OperationResult<WiiNand> UseNandBackup(string backupPath);
 
     /// <summary>Copies another Dolphin's Miis, saves and controller profiles into the one Bozo Wizard manages.</summary>
     OperationResult ImportDolphinData(DetectedDolphinData data);
@@ -313,6 +320,55 @@ public sealed class OnboardingService(
         if (CopiesNand)
             return Import(nand.FolderPath, null);
         return settings.Set(settings.NAND_ROOT_PATH, nand.FolderPath) ? Ok() : Fail(t("onboarding.import_failed"));
+    }
+
+    public OperationResult<WiiNand> UseNandBackup(string backupPath)
+    {
+        // Next to the managed Dolphin: private to this user, and on a disk that has room for the copy anyway.
+        var folder = fileSystem.Path.Combine(managedDolphin.RootFolderPath, "NandBackup");
+        try
+        {
+            DeleteFolder(folder);
+            WiiNandBackup.Extract(fileSystem, backupPath, folder);
+            if (FindNand(folder) is not { } nand)
+                return Fail(t("onboarding.nand_file_invalid"));
+            // Copying nothing would still move the memory this Dolphin already has out of the way.
+            if (!nand.HasMiis && !nand.HasGameSave)
+                return nand;
+            var result = UseNand(nand);
+            return result.IsFailure ? result.Error : nand;
+        }
+        catch (WiiNandKeysMissingException)
+        {
+            return Fail(t("onboarding.nand_file_no_keys"));
+        }
+        catch (Exception exception) when (exception is InvalidDataException or EndOfStreamException or CryptographicException)
+        {
+            logger.LogWarning(exception, "The picked file is not a NAND backup that can be read");
+            return Fail(t("onboarding.nand_file_invalid"));
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            logger.LogError(exception, "Reading the NAND backup failed");
+            return Fail(t("message_error.managed_dolphin.copy_failed", new { error = exception.Message }));
+        }
+        finally
+        {
+            try
+            {
+                DeleteFolder(folder);
+            }
+            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+            {
+                logger.LogWarning(exception, "Could not remove {Folder}", folder);
+            }
+        }
+    }
+
+    private void DeleteFolder(string folder)
+    {
+        if (fileSystem.Directory.Exists(folder))
+            fileSystem.Directory.Delete(folder, recursive: true);
     }
 
     public OperationResult ImportDolphinData(DetectedDolphinData data) => Import(data.WiiFolderPath, data.ConfigFolderPath);

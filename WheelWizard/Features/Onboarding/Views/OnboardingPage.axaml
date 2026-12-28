@@ -192,6 +192,15 @@
                             </StackPanel>
                         </Grid>
                     </Button>
+                    <Button x:Name="NandFileTile" Classes="Tile" Click="NandFile_OnClick">
+                        <Grid ColumnDefinitions="Auto,*">
+                            <PathIcon Data="{StaticResource FileImport}" />
+                            <StackPanel Grid.Column="1" Spacing="2">
+                                <TextBlock Classes="TileTitle" Text="{loc:T onboarding.nand_file_pick}" />
+                                <TextBlock Classes="TileText" Text="{loc:T onboarding.nand_file_text}" />
+                            </StackPanel>
+                        </Grid>
+                    </Button>
                     <TextBlock x:Name="WiiDataResultText" Classes="BodyText" Foreground="{StaticResource Neutral50}" />
                     <TextBlock x:Name="WiiDataErrorText" Classes="BodyText Error" />
                 </StackPanel>

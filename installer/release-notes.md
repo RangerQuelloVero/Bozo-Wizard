@@ -1,4 +1,7 @@
-First beta, for testing. Windows 10 and 11, 64 bit.
+Beta, for testing. Windows 10 and 11, 64 bit.
+
+**New:** the setup guide takes your Miis and Mario Kart Wii progress straight from a `nand.bin` file, the backup of a Wii made
+with BootMii. That file holds the keys of your console, so never send it to anyone.
 
 - **BozoWizard-Setup.exe** installs it in Program Files and the Start menu.
 - **BozoWizard-Portable.zip** needs no installation: unpack it and open `BozoWizard.exe`.
@@ -11,7 +14,10 @@ report its problems to the Wheel Wizard team.
 
 ---
 
-Prima beta, per fare prove. Windows 10 e 11, 64 bit.
+Beta, per fare prove. Windows 10 e 11, 64 bit.
+
+**Novità:** la guida iniziale prende Mii e progressi di Mario Kart Wii direttamente da un file `nand.bin`, il backup di una Wii
+fatto con BootMii. Quel file contiene le chiavi della tua console, quindi non mandarlo a nessuno.
 
 - **BozoWizard-Setup.exe** lo installa in Programmi e nel menu Start.
 - **BozoWizard-Portable.zip** non si installa: estrailo e apri `BozoWizard.exe`.

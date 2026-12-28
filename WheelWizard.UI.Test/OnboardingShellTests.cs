@@ -105,7 +105,11 @@ public class OnboardingShellTests
         Assert.True(Shows("WiiDataPanel"));
         Assert.False(Shows("ImportTile"));
 
+        // The player's own Dolphin keeps its NAND, so there is nothing to copy a backup into.
+        Assert.False(Shows("NandFileTile"));
         Press("NandTile");
+        for (var i = 0; i < 200 && !Shows("WiiDataErrorText"); i++)
+            await Task.Delay(10);
         Assert.True(Shows("WiiDataErrorText"));
         Assert.False(Shows("WiiDataResultText"));
         var skip = next.Text;

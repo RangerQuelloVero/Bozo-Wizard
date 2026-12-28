@@ -190,6 +190,23 @@ public class OnboardingServiceTests
         Assert.Equal(fixture.Fs.Path.Combine("/managed/User", "Wii"), fixture.Nand.Get());
     }
 
+    [Fact]
+    public void AFileThatIsNoNandBackup_ChangesNothing()
+    {
+        var fixture = new Fixture();
+        fixture.ManagedDolphin.RootFolderPath.Returns("/managed");
+        fixture.Managed.Set(true, skipSave: true);
+        fixture.Fs.Directory.CreateDirectory("/picked");
+        fixture.Fs.File.WriteAllText("/picked/nand.bin", "something else");
+
+        Assert.True(fixture.Service.UseNandBackup("/picked/nand.bin").IsFailure);
+        Assert.True(fixture.Service.UseNandBackup("/picked/missing.bin").IsFailure);
+
+        fixture.ManagedDolphin.DidNotReceiveWithAnyArgs().ImportUserData(default!, default);
+        Assert.False(fixture.Fs.Directory.Exists("/managed/NandBackup"));
+        Assert.Equal("something else", fixture.Fs.File.ReadAllText("/picked/nand.bin"));
+    }
+
     private sealed class Fixture
     {
         public MockFileSystem Fs { get; } = new(options => options.SimulatingOperatingSystem(SimulationMode.Linux));

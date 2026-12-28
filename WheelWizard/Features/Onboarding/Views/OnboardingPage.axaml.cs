@@ -617,6 +617,7 @@ public partial class OnboardingPage : UserControl, IBlockingPage, IFullBleedPage
             _detectedData ??= _onboarding.DetectDolphinData();
         ImportTile.IsVisible = _onboarding.CopiesNand && _detectedData is not null;
         ImportPathText.Text = _detectedData?.UserFolderPath;
+        NandFileTile.IsVisible = _onboarding.CopiesNand;
         NandText.Text = t(_onboarding.CopiesNand ? "onboarding.nand_copy" : "onboarding.nand_link");
         WiiDataResultText.IsVisible = _wiiDataDone;
     }
@@ -624,7 +625,7 @@ public partial class OnboardingPage : UserControl, IBlockingPage, IFullBleedPage
     private async void Import_OnClick(object? sender, RoutedEventArgs e)
     {
         if (!_busy && _detectedData is { } data)
-            await UseWiiDataAsync(ImportTile, _onboarding.FindNand(data.WiiFolderPath), _ => _onboarding.ImportDolphinData(data));
+            await UseWiiDataAsync(ImportTile, () => UseNandFolder(data.WiiFolderPath, _ => _onboarding.ImportDolphinData(data)));
     }
 
     private async void Nand_OnClick(object? sender, RoutedEventArgs e)
@@ -633,32 +634,45 @@ public partial class OnboardingPage : UserControl, IBlockingPage, IFullBleedPage
             return;
         var folders = await _filePicker.SelectFolderAsync(t("onboarding.nand_pick"));
         if (folders.FirstOrDefault()?.TryGetLocalPath() is { } folder)
-            await UseWiiDataAsync(NandTile, _onboarding.FindNand(folder), _onboarding.UseNand);
+            await UseWiiDataAsync(NandTile, () => UseNandFolder(folder, _onboarding.UseNand));
     }
 
-    private async Task UseWiiDataAsync(Button tile, WiiNand? nand, Func<WiiNand, OperationResult> use)
+    private async void NandFile_OnClick(object? sender, RoutedEventArgs e)
+    {
+        if (_busy)
+            return;
+        var file = await _filePicker.OpenSingleFileAsync(t("onboarding.nand_file_pick"), [new("nand.bin") { Patterns = ["*.bin"] }]);
+        if (!string.IsNullOrEmpty(file))
+            await UseWiiDataAsync(NandFileTile, () => _onboarding.UseNandBackup(file));
+    }
+
+    private OperationResult<WiiNand> UseNandFolder(string folder, Func<WiiNand, OperationResult> use)
+    {
+        if (_onboarding.FindNand(folder) is not { } nand)
+            return Fail(t("onboarding.nand_invalid"));
+        var result = use(nand);
+        return result.IsFailure ? result.Error : nand;
+    }
+
+    private async Task UseWiiDataAsync(Button tile, Func<OperationResult<WiiNand>> use)
     {
         WiiDataErrorText.IsVisible = false;
-        if (nand is null)
-        {
-            ShowError(WiiDataErrorText, t("onboarding.nand_invalid"));
-            return;
-        }
-
         SetBusy(true);
         try
         {
             // A NAND can be large.
-            var result = await Task.Run(() => use(nand));
+            var result = await Task.Run(use);
             if (result.IsFailure)
             {
                 ShowError(WiiDataErrorText, result.Error.Message);
                 return;
             }
 
+            var nand = result.Value;
             _wiiDataDone = true;
             ImportTile.Classes.Set("Chosen", tile == ImportTile);
             NandTile.Classes.Set("Chosen", tile == NandTile);
+            NandFileTile.Classes.Set("Chosen", tile == NandFileTile);
             string?[] contents = [nand.HasMiis ? t("onboarding.nand_miis") : null, nand.HasGameSave ? t("onboarding.nand_save") : null];
             WiiDataResultText.Text =
                 nand.HasMiis || nand.HasGameSave
