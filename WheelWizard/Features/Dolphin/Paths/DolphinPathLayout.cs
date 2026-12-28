@@ -117,12 +117,12 @@ public sealed partial class DolphinPathLayout(
 
             if (!IsFlatpakSandboxed() && IsFlatpakDolphinFilePath(DolphinFilePath))
             {
-                // Early return in the case of non-sandboxed Wheel Wizard: the Dolphin executable/command governs the decision
+                // Early return in the case of non-sandboxed Bozo Wizard: the Dolphin executable/command governs the decision
                 return string.Empty;
             }
             else
             {
-                // Flatpak-sandboxed Wheel Wizard will also consider the split native config directory based on the user folder
+                // Flatpak-sandboxed Bozo Wizard will also consider the split native config directory based on the user folder
                 // since the executable/command for Dolphin is not selectable anymore
                 return SplitLinuxDolphinNativeConfigDir;
             }

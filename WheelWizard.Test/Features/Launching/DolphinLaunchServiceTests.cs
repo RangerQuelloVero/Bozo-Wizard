@@ -1,7 +1,7 @@
 using System.ComponentModel;
 using System.Diagnostics;
 using Testably.Abstractions.Testing;
-using WheelWizard.CustomDistributions;
+using WheelWizard.ApplicationData;
 using WheelWizard.Dolphin.Paths;
 using WheelWizard.DolphinInstaller;
 using WheelWizard.Launching;
@@ -200,11 +200,10 @@ public class DolphinLaunchServiceTests
             paths.UserFolderPath.Returns(user);
             paths.ExecutablePath.Returns(windows ? @"C:\Dolphin\Dolphin.exe" : command);
             paths.Layout.Returns(new DolphinPathLayout(fs.Path, environment, false, command, user));
-            var distribution = Substitute.For<ICustomDistributionPaths>();
-            distribution.RootFolderPath.Returns("/distribution");
-            distribution.LaunchJsonFilePath.Returns("/distribution/RR.json");
+            var data = Substitute.For<IApplicationDataLocation>();
+            data.DirectoryPath.Returns("/launcher-data");
             Versions.CheckConfiguredDolphin().Returns((DolphinVersionStatus.Supported, "2606a"));
-            Service = new(settings, paths, distribution, fs, environment, Processes, LinuxProcesses, Versions, Installer, Presentation);
+            Service = new(settings, paths, data, fs, environment, Processes, LinuxProcesses, Versions, Installer, Presentation);
         }
     }
 }

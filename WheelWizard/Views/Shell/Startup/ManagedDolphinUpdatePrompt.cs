@@ -6,7 +6,7 @@ namespace WheelWizard.Views.Shell.Startup;
 
 public interface IManagedDolphinUpdatePrompt
 {
-    /// <summary>Asks once per start whether to update the Dolphin Wheel Wizard manages; never updates on its own.</summary>
+    /// <summary>Asks once per start whether to update the Dolphin Bozo Wizard manages; never updates on its own.</summary>
     Task OfferUpdateAsync(CancellationToken cancellationToken = default);
 }
 

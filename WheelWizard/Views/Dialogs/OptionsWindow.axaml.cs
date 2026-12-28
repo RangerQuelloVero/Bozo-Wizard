@@ -13,7 +13,7 @@ public partial class OptionsWindow : ModalContent
     private TaskCompletionSource<string?>? _tcs;
 
     public OptionsWindow()
-        : base("Choose an option")
+        : base(t("popup_title.options"))
     {
         InitializeComponent();
         IsDismissible = true;

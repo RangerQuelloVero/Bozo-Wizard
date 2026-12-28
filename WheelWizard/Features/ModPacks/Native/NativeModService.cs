@@ -1,0 +1,164 @@
+using System.IO.Abstractions;
+using Microsoft.Extensions.Logging;
+using WheelWizard.GitHub;
+using WheelWizard.ModPacks.Domain;
+using WheelWizard.Shared.Downloads;
+
+namespace WheelWizard.ModPacks.Native;
+
+/// <summary>What is being installed. The percentage is null once the download is done and its files are put in place.</summary>
+public sealed record NativeModInstall(string ModId, int? Percentage);
+
+public interface INativeModService
+{
+    /// <summary>One at a time. It goes on when its page is left.</summary>
+    NativeModInstall? Running { get; }
+
+    /// <summary>The newest release that has the mod in it, asked only once unless that failed or <paramref name="refresh"/>.</summary>
+    Task<OperationResult<NativeModRelease>> GetLatestAsync(NativeMod mod, bool refresh = false);
+
+    /// <summary>The version that is installed, or null when the mod was added by hand.</summary>
+    string? GetInstalledVersion(ModPack pack);
+
+    /// <summary>Whether another release is installed, or the mod was added by hand and nobody knows which one it is.</summary>
+    bool IsOutdated(ModPack pack, NativeModRelease latest);
+
+    /// <summary>Installs the newest release, or updates to it. Cancelling it gives an <see cref="OperationCanceledException"/>.</summary>
+    Task<OperationResult<ModPack>> InstallAsync(NativeMod mod);
+
+    void Cancel();
+}
+
+public sealed class NativeModService(
+    IGitHubSingletonService gitHub,
+    IDownloadService downloads,
+    IModPackLibrary library,
+    IModPackPaths paths,
+    IFileSystem fileSystem,
+    ILogger<NativeModService> logger
+) : INativeModService
+{
+    // Not every release has the mod itself in it.
+    private const int ReleasesToSearch = 15;
+    private const string ReleaseFileName = "release.txt";
+
+    private readonly Dictionary<string, NativeModRelease> _latest = [];
+    private CancellationTokenSource? _cancellation;
+
+    public NativeModInstall? Running { get; private set; }
+
+    public async Task<OperationResult<NativeModRelease>> GetLatestAsync(NativeMod mod, bool refresh = false)
+    {
+        if (!refresh && _latest.TryGetValue(mod.Id, out var known))
+            return known;
+
+        var releases = await gitHub.GetReleasesAsync(mod.Owner, mod.Repository, ReleasesToSearch);
+        if (releases.IsFailure)
+        {
+            logger.LogWarning(releases.Error.Exception, "Could not read the releases of {Mod}: {Message}", mod.Id, releases.Error.Message);
+            return Fail(t("mod_packs.native.unavailable"));
+        }
+        foreach (var release in releases.Value.Where(release => !release.Prerelease).OrderByDescending(release => release.PublishedAt))
+        {
+            // Without a checksum there is no telling whether the download is what the author published.
+            if (release.Assets.FirstOrDefault(asset => asset.Name == mod.AssetName) is { } asset && asset.GetSha256() is { } checksum)
+                return _latest[mod.Id] = new(release.TagName, asset.BrowserDownloadUrl, asset.Size, checksum);
+        }
+        return Fail(t("mod_packs.native.unavailable"));
+    }
+
+    public bool IsOutdated(ModPack pack, NativeModRelease latest)
+    {
+        try
+        {
+            return ReadInstalledTag(pack) != latest.Tag;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return false;
+        }
+    }
+
+    public string? GetInstalledVersion(ModPack pack)
+    {
+        try
+        {
+            return ReadInstalledTag(pack) is { } tag ? NativeModRelease.VersionOf(tag) : null;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return null;
+        }
+    }
+
+    private string? ReadInstalledTag(ModPack pack)
+    {
+        var file = GetReleaseFilePath(pack);
+        return fileSystem.File.Exists(file) ? fileSystem.File.ReadAllText(file).Trim() : null;
+    }
+
+    public async Task<OperationResult<ModPack>> InstallAsync(NativeMod mod)
+    {
+        if (Running != null)
+            return Fail(t("mod_packs.native.busy"));
+
+        Running = new(mod.Id, 0);
+        using var cancellation = _cancellation = new();
+        var folder = fileSystem.Path.Combine(paths.StagingFolderPath, "download");
+        try
+        {
+            var latest = await GetLatestAsync(mod);
+            if (latest.IsFailure)
+                return latest.Error;
+            var release = latest.Value;
+
+            // Left over when the launcher was closed during a download.
+            DeleteFolder(folder);
+            var file = fileSystem.Path.Combine(folder, mod.AssetName);
+            var progress = new DownloadReporter(value => Running = new(mod.Id, value.Percentage));
+            var downloaded = await downloads.DownloadAsync(release.Url, file, true, progress, cancellation.Token);
+            if (downloaded.IsFailure)
+                return downloaded.Error;
+
+            // From here on it takes seconds, and stopping halfway would help nobody.
+            Running = new(mod.Id, null);
+            _cancellation = null;
+            if (!await Task.Run(() => fileSystem.HasSha256(file, release.Sha256)))
+                return Fail(t("mod_packs.native.damaged"));
+
+            var installed = await library.ImportAsync(file);
+            if (installed.IsSuccess)
+                fileSystem.File.WriteAllText(GetReleaseFilePath(installed.Value), release.Tag);
+            return installed;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return new OperationError { Message = t("mod_packs.install_error.failed", new { error = ex.Message }), Exception = ex };
+        }
+        finally
+        {
+            _cancellation = null;
+            Running = null;
+            var cleanup = TryCatch(() => DeleteFolder(folder));
+            if (cleanup.IsFailure)
+                logger.LogWarning(cleanup.Error.Exception, "Could not clean up {Folder}", folder);
+        }
+    }
+
+    public void Cancel() => _cancellation?.Cancel();
+
+    // Inside the mod's folder, so replacing the mod by hand forgets it.
+    private string GetReleaseFilePath(ModPack pack) => fileSystem.Path.Combine(pack.RootFolderPath, ReleaseFileName);
+
+    private void DeleteFolder(string folder)
+    {
+        if (fileSystem.Directory.Exists(folder))
+            fileSystem.Directory.Delete(folder, recursive: true);
+    }
+
+    /// <summary>Unlike <see cref="Progress{T}"/>, reports at once, so nothing arrives after the download is done.</summary>
+    private sealed class DownloadReporter(Action<DownloadProgress> report) : IProgress<DownloadProgress>
+    {
+        public void Report(DownloadProgress value) => report(value);
+    }
+}

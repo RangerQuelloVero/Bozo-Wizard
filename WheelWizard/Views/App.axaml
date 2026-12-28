@@ -2,13 +2,13 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:converters="clr-namespace:WheelWizard.Views.Converters"
              x:Class="WheelWizard.Views.App"
-             Name="Wheel Wizard"
-             RequestedThemeVariant="Default">
-    <!-- "Default" ThemeVariant follows system theme variant. "Dark" or "Light" are other available options. -->
+             Name="Bozo Wizard"
+             RequestedThemeVariant="Light">
+    <!-- The palette is light only, so the native controls must not follow a dark system. -->
 
     <Application.Resources>
         <ResourceDictionary>
-            <FontFamily x:Key="DefaultFont">avares://WheelWizard/Resources/Fonts/Roboto-Regular.ttf#Roboto, avares://WheelWizard/Resources/Fonts/ctmkf.ttf#CTMKF</FontFamily>
+            <FontFamily x:Key="DefaultFont">avares://WheelWizard/Resources/Fonts#Barlow Condensed, avares://WheelWizard/Resources/Fonts/Roboto-Regular.ttf#Roboto, avares://WheelWizard/Resources/Fonts/ctmkf.ttf#CTMKF</FontFamily>
 
             <!-- CONSTANTS -->
             <x:TimeSpan x:Key="ControlAnimationDuration">0:0:0.12</x:TimeSpan>
@@ -142,15 +142,12 @@
         <StyleInclude Source="Components/Spinner.axaml" />
         <StyleInclude Source="Components/ValueSlider.axaml" />
         <StyleInclude Source="Components/SegmentedControl.axaml" />
-        <StyleInclude Source="avares://WheelWizard/Views/Shell/Controls/SidebarRadioButton.axaml" />
-        <StyleInclude Source="avares://WheelWizard/Features/WheelWizardData/Views/CommunityCountBadge.axaml" />
+        <StyleInclude Source="avares://WheelWizard/Views/Shell/Controls/NavigationTab.axaml" />
+        <StyleInclude Source="avares://WheelWizard/Features/ModPacks/Views/PlayButton.axaml" />
 
         <!-- PAGE/WHWZ SPECIFIC COMPONENTS -->
-        <StyleInclude Source="avares://WheelWizard/Features/RrRooms/Views/PlayerListItem.axaml" />
-        <StyleInclude Source="avares://WheelWizard/Features/WheelWizardData/Views/CommunityBadge.axaml" />
         <StyleInclude Source="avares://WheelWizard/Features/WiiManagement/MiiManagement/Views/MiiBlock.axaml" />
         <StyleInclude Source="avares://WheelWizard/Views/Shell/Controls/WheelTrail.axaml" />
-        <StyleInclude Source="avares://WheelWizard/Features/WheelWizardData/Views/LeaderboardPodiumStep.axaml" />
         <StyleInclude Source="avares://WheelWizard/Features/MiiImages/Views/MiiPeeker.axaml" />
     </Application.Styles>
 </Application>

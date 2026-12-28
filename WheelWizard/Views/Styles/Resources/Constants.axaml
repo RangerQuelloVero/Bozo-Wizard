@@ -5,7 +5,7 @@
             <StackPanel Spacing="20">
                 <!-- Neutral Scale -->
                 <StackPanel>
-                    <TextBlock Text="Color Scale" FontWeight="Bold" Margin="0,0,0,5"/>
+                    <TextBlock Text="Color Scale" FontWeight="SemiBold" Margin="0,0,0,5"/>
                     <StackPanel Orientation="Horizontal" Spacing="5">
                         <StackPanel Spacing="2">
                             <TextBlock HorizontalAlignment="Center">Neutral</TextBlock>
@@ -169,28 +169,28 @@
 
     <!-- Color Resources -->
     
-        <!-- Neutral Scale -->
-        <Color x:Key="Neutral50">#F6F7F9</Color>
-        <Color x:Key="Neutral100">#EDEDF1</Color>
-        <Color x:Key="Neutral200">#D7D9E0</Color>
-        <Color x:Key="Neutral300">#B4B8C5</Color>
-        <Color x:Key="Neutral400">#8B91A5</Color>
-        <Color x:Key="Neutral500">#6C7389</Color>
-        <Color x:Key="Neutral600">#575D72</Color>
-        <Color x:Key="Neutral700">#474B5D</Color>
-        <Color x:Key="Neutral800">#3E424E</Color>
-        <Color x:Key="Neutral900">#363944</Color>
-        <Color x:Key="Neutral950">#24252D</Color>
+        <!-- Neutral Scale, from ink (50) to paper (950). The launcher itself has no colour: each mod brings its own. -->
+        <Color x:Key="Neutral50">#17181C</Color>
+        <Color x:Key="Neutral100">#1F2026</Color>
+        <Color x:Key="Neutral200">#2A2C33</Color>
+        <Color x:Key="Neutral300">#3F424B</Color>
+        <Color x:Key="Neutral400">#5A5E68</Color>
+        <Color x:Key="Neutral500">#6B6F7A</Color>
+        <Color x:Key="Neutral600">#8A8F9A</Color>
+        <Color x:Key="Neutral700">#C9CCD3</Color>
+        <Color x:Key="Neutral800">#E3E5E9</Color>
+        <Color x:Key="Neutral900">#F1F2F4</Color>
+        <Color x:Key="Neutral950">#FFFFFF</Color>
         <Color x:Key="Black">#090A0C</Color>
 
         <!-- Red Scale -->
         <Color x:Key="Danger50">#FFF1F4</Color>
         <Color x:Key="Danger100">#FFE0E6</Color>
         <Color x:Key="Danger200">#FFC5CF</Color>
-        <Color x:Key="Danger300">#FF9DAF</Color>
-        <Color x:Key="Danger400">#FF6581</Color>
-        <Color x:Key="Danger500">#FE2048</Color>
-        <Color x:Key="Danger600">#EC163D</Color>
+        <Color x:Key="Danger300">#C70E2F</Color>
+        <Color x:Key="Danger400">#B80F2E</Color>
+        <Color x:Key="Danger500">#B80F2E</Color>
+        <Color x:Key="Danger600">#9E0C27</Color>
         <Color x:Key="Danger700">#C70E2F</Color>
         <Color x:Key="Danger800">#A4102B</Color>
         <Color x:Key="Danger900">#881429</Color>
@@ -200,9 +200,9 @@
         <Color x:Key="Warning50">#FFFEE7</Color>
         <Color x:Key="Warning100">#FFFDC1</Color>
         <Color x:Key="Warning200">#FFF686</Color>
-        <Color x:Key="Warning300">#FFE941</Color>
-        <Color x:Key="Warning400">#FFD80D</Color>
-        <Color x:Key="Warning500">#FFC800</Color>
+        <Color x:Key="Warning300">#8A5600</Color>
+        <Color x:Key="Warning400">#8A5600</Color>
+        <Color x:Key="Warning500">#F4C430</Color>
         <Color x:Key="Warning600">#D19200</Color>
         <Color x:Key="Warning700">#A66802</Color>
         <Color x:Key="Warning800">#89510A</Color>
@@ -213,8 +213,8 @@
         <Color x:Key="Blue50">#EDF6FF</Color>
         <Color x:Key="Blue100">#D6EAFF</Color>
         <Color x:Key="Blue200">#ADD6FF</Color>
-        <Color x:Key="Blue300">#79BAFF</Color>
-        <Color x:Key="Blue400">#3D96F5</Color>
+        <Color x:Key="Blue300">#0E63C4</Color>
+        <Color x:Key="Blue400">#1D7DE0</Color>
         <Color x:Key="Blue500">#1D7DE0</Color>
         <Color x:Key="Blue600">#0E63C4</Color>
         <Color x:Key="Blue700">#0B4E9C</Color>
@@ -223,17 +223,17 @@
         <Color x:Key="Blue950">#0A2547</Color>
 
         <!-- Brand Scale -->
-        <Color x:Key="Brand50">#EEFFFA</Color>
-        <Color x:Key="Brand100">#C7FFF0</Color>
-        <Color x:Key="Brand200">#8EFFE2</Color>
-        <Color x:Key="Brand300">#34EAC5</Color>
-        <Color x:Key="Brand400">#01CBA5</Color>
-        <Color x:Key="Brand500">#00A488</Color>
-        <Color x:Key="Brand600">#00A488</Color>
-        <Color x:Key="Brand700">#03826E</Color>
-        <Color x:Key="Brand800">#08675A</Color>
-        <Color x:Key="Brand900">#0C554A</Color>
-        <Color x:Key="Brand950">#00342F</Color>
+        <Color x:Key="Brand50">#FFFFFF</Color>
+        <Color x:Key="Brand100">#E3E5E9</Color>
+        <Color x:Key="Brand200">#3F424B</Color>
+        <Color x:Key="Brand300">#17181C</Color>
+        <Color x:Key="Brand400">#17181C</Color>
+        <Color x:Key="Brand500">#17181C</Color>
+        <Color x:Key="Brand600">#17181C</Color>
+        <Color x:Key="Brand700">#2A2C33</Color>
+        <Color x:Key="Brand800">#3F424B</Color>
+        <Color x:Key="Brand900">#17181C</Color>
+        <Color x:Key="Brand950">#0B0C0E</Color>
     
         <Color x:Key="BlackIsh">#090A0C</Color>
     
@@ -242,23 +242,25 @@
         <!-- Any color that is going to be re-used in different components, and should ALWAYS stay the same. they can be defined here -->
         <!-- This is to ensure that if we ever want to change a color, we only have to change it in one place -->
         <SolidColorBrush x:Key="BackgroundColor" Color="{StaticResource Neutral950}" />
-        <SolidColorBrush x:Key="FrameColor" Color="{StaticResource Neutral900}" />
+        <SolidColorBrush x:Key="FrameColor" Color="{StaticResource Neutral950}" />
         <SolidColorBrush x:Key="BackgroundLineColor" Color="{StaticResource Neutral700}" />
     
         <!-- Text Brushes -->
-        <SolidColorBrush x:Key="BodyTextColor" Color="{StaticResource Neutral400}" />
-        <SolidColorBrush x:Key="TitleTextColor" Color="{StaticResource Neutral400}" />
+        <SolidColorBrush x:Key="BodyTextColor" Color="{StaticResource Neutral300}" />
+        <SolidColorBrush x:Key="TitleTextColor" Color="{StaticResource Neutral50}" />
         <SolidColorBrush x:Key="TitleIconColor" Color="{StaticResource Neutral500}" />
-        <SolidColorBrush x:Key="TitleTextHoverColor" Color="{StaticResource Neutral300}" />
+        <SolidColorBrush x:Key="TitleTextHoverColor" Color="{StaticResource Neutral400}" />
         <SolidColorBrush x:Key="FormFieldLabelColor" Color="{StaticResource Neutral300}" />
         <SolidColorBrush x:Key="IntenseTitleColor" Color="{StaticResource Neutral50}" />
     
         <!-- Layout Constants -->
-        <CornerRadius x:Key="GlobalCornerRadius">6</CornerRadius>
+        <!-- What the native controls of the Fluent theme use -->
+        <CornerRadius x:Key="ControlCornerRadius">0</CornerRadius>
+        <CornerRadius x:Key="OverlayCornerRadius">0</CornerRadius>
+        <CornerRadius x:Key="GlobalCornerRadius">0</CornerRadius>
         <CornerRadius x:Key="WindowCornerRadius">0</CornerRadius>
         <CornerRadius x:Key="WindowCornerRadiusLeft">0,0,0,0</CornerRadius>
         <CornerRadius x:Key="WindowCornerRadiusBottomLeft">0,0,0,0</CornerRadius>
-        <CornerRadius x:Key="WindowCornerRadiusLeftRightTwix">6,0,0,0</CornerRadius>
 
         <!-- Margins and Padding -->
         <Thickness x:Key="EdgeGap">10</Thickness>
@@ -269,24 +271,24 @@
         <Thickness x:Key="SidebarSectionGap">10,20,10,0</Thickness>
 
         <!-- Grid Constants -->
-        <GridLength x:Key="TopRowSize">95</GridLength>
+        <GridLength x:Key="TopRowSize">84</GridLength>
     
         <!-- Button Resources -->
-        <CornerRadius x:Key="ButtonCornerRadius">4</CornerRadius>
+        <CornerRadius x:Key="ButtonCornerRadius">0</CornerRadius>
     
-        <SolidColorBrush x:Key="ButtonBackground" Color="{StaticResource Neutral700}" />
+        <SolidColorBrush x:Key="ButtonBackground" Color="{StaticResource Neutral800}" />
         <SolidColorBrush x:Key="ButtonBorderBrush" Color="Transparent" />
         <SolidColorBrush x:Key="ButtonForeground" Color="{StaticResource Neutral300}" />
     
-        <SolidColorBrush x:Key="ButtonPointerOverBackground" Color="{StaticResource Neutral600}" />
+        <SolidColorBrush x:Key="ButtonPointerOverBackground" Color="{StaticResource Neutral700}" />
         <SolidColorBrush x:Key="ButtonPointerOverBorderBrush" Color="Transparent" />
         <SolidColorBrush x:Key="ButtonPointerOverForeground" Color="{StaticResource Neutral300}" />
     
-        <SolidColorBrush x:Key="ButtonPressedBackground" Color="{StaticResource Neutral500}" />
+        <SolidColorBrush x:Key="ButtonPressedBackground" Color="{StaticResource Neutral600}" />
         <SolidColorBrush x:Key="ButtonPressedBorderBrush" Color="Transparent" />
         <SolidColorBrush x:Key="ButtonPressedForeground" Color="{StaticResource Neutral300}" />
     
         <SolidColorBrush x:Key="ButtonDisabledBackground" Color="{StaticResource Neutral800}" />
         <SolidColorBrush x:Key="ButtonDisabledBorderBrush" Color="Transparent" />
-        <SolidColorBrush x:Key="ButtonDisabledForeground" Color="{StaticResource Neutral950}" />
+        <SolidColorBrush x:Key="ButtonDisabledForeground" Color="{StaticResource Neutral600}" />
 </ResourceDictionary>

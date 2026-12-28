@@ -3,69 +3,41 @@ cs:
   action:
     apply: Použít
     back: Zpět
-    browse: Prohlížet
     cancel: Zrušit
     change: Změnit
-    clone: Klonovat
     copy_friend_code: Kopírovat Kód Kamaráda
     delete: Smazat
     disable_all: Vypnout Vše
     do_manually: Udělat ručně
-    download_and_install: Stáhnout a Nainstalovat
     duplicate: Duplikovat
     edit: Upravit
-    enable_all: Zapnout Vše
     export: Exportovat
     favorite: Dát do Oblíbených
-    gamebanana_page: Stránka Gamebanana
     import: Importovat
-    install: Nainstalovat
     keep: Nechat
-    launch_dolphin: Spouštět Dolphin
-    link:
-      discord: Mluvte s námi!
-      github: Zdrojový kód
-      support: Podpořte nás!
     maybe_later: Možná Později
     'no': Ne
     ok: OK
     open_folder: Otevřít Složku
     play: Hrát
     play_anyway: Přesto hrát
-    play_offline: Hrát Offline
     randomize: Náhodně Rozdělit
-    recomp_install_offline: Instalovat pouze offline
-    recomp_nand_copy: Vytvořit kopii
-    recomp_nand_share: Použít přímo
     rename: Přejmenovat
-    report: Nahlásít
     revert: Vrátit
     save: Uložit
     save_external_mii: Přidat Mii do "Moje Miiy“
     submit: Odeslat
-    un_install: Odinstalovat
     unfavorite: Odebrat z Oblíbených
     update: Aktualizovat
-    upload_crash_log: "Nahrát záznam o pádu"
     view_custom_chars: Zobrazit Vlastní Postavy
-    view_mod: Zobrazit Mod
-    view_room: Zobrazit Místnost
     'yes': Ano
   attribute:
-    average_room_vr: Průměrný ZH
     br_abbreviation: BH
     br_full: Bitevní Hodnocení
     description: Popis
-    downloads: Stažení
-    enabled: Zapnuto
-    friend_code: Kód Kamaráda
     gender: Pohlaví
     gender_female: Žena
     gender_male: Muž
-    id: ID
-    images: Obrázky
-    is_online: Je Online
-    likes: Lajky
     losses: Prohry
     message: Vzkaz
     mii:
@@ -111,21 +83,14 @@ cs:
       mole: Mateřské Znaménko
       nose: Nos
     mod_name: Jméno Modu
-    name: Jméno
     player_count: Hráči
     priority: Přednost
     races_played: Zahrané závody
-    sort_by: Seřadit podle
     speed: Rychlost
-    status: Status
     status_offline: Offline
-    status_online: Online
-    time_online: Čas Online
     title: Název
     total_games_played: Celkem zahraných her
     total_games_won: Celkem vyhraných her
-    type: Typ
-    views: Zhlédnutí
     vr_abbreviation: ZH
     vr_full: Závodní Hodnocení
     wins: Vyhry
@@ -135,62 +100,29 @@ cs:
     other: Ostatní
     video: Video
   empty_content:
-    no_friends: Můžeš přidat kamarádi ve hře
-    no_friends_title: Zatím žádní kamarádi!
     no_miis: Nemůžeme číst data Mii z tvého systému. Ujisti se, že jsi hru aspoň jednou
       spustil
     no_miis_title: Zatím žádné Miiy!
-    no_mod_selected: Vyber mod v seznamu pro zobrazení jeho podrobností
-    no_mod_selected_title: Není vybrán žádný mod
-    no_mods: Mody mohou změnit fungování hry. Začni importovat tvůj první mod kliknutím
-      na tlačítko níže.
-    no_mods_title: Nebyly nalezeny žádné mody
     no_profiles: Hru musíš hrát aspoň jednou, abys viděl tvé profily zde uvedené
-    no_rooms: Možná nemáš připojení k internetu, nebo nikdo nehraje.
-    no_rooms_title: Nebyly nalezeny žádné místnosti
   helper_note:
     creator_name_less10: Jméno tvůrce musí být kratší než 10 znaků.
     creator_name_less11: Jméno tvůrce musí být kratší než 11 znaků.
     name_must_between: Jména musí mít délku 3 až 10 znaků.
   helper_text:
     30_fps: Toto nastavení donutí hru běžet za 30 FPS (výchozí je 60)
-    enable_animations: To aktivuje animace v aplikaci Wheel Wizard
+    enable_animations: To aktivuje animace v aplikaci Bozo Wizard
     end_with_exe: Cesta musí končit .exe
     end_with_x: 'Cesta může končit:'
     launch_with_dolphin: Spustí hlavní okno Dolphin spolu s hrou
-    must_set_paths: Musíš nastavit tyto 3 cesty než začneš hrát Retro Rewind.
+    must_set_paths: Musíš nastavit tyto 3 cesty než začneš hrát Mario Kart Wii.
     optional: Volitelný
     topbar:
       location_warning: Nastavení jsou vypnuté, nejprve dokonči nastavení umístění
   hover:
-    friends_online:
-      none: Právě nejsou žádní kamarádi online
-      one: Právě je 1 kamarád online
-      other: Právě jsou %{count} kamarádi online
-    friends_page_disclaimer: Chceš-li přidat kamarády, musíš je přidat ve hře.
-    players_online:
-      none: Právě nejsou žádní hráči online
-      one: Právě je 1 hráč online
-      other: Právě jsou %{count} hráči online
-    primary_profile: Primární profil se používá jako reference v klientovi Wheel Wizard
-    rooms_online:
-      none: Momentálně nejsou žádné aktivní místnosti
-      one: Momentálně je aktivní 1 místnost
-      other: Momentálně jsou aktivní %{count} místnosti
-    rooms_page_disclaimer: |-
-      Upozorňujeme, že tato stránka nenabízí žádnou funkci pro přímé připojení k místnosti.
-      Chceš-li se připojit ke konkrétní místnosti, budeš se muset buď připojit prostřednictvím kamaráda, nebo doufat, že se k ní připojíš připojením k online serverům.
+    primary_profile: Primární profil se používá jako reference v klientovi Bozo Wizard
   list_title:
-    friends: Kamarádi
     miis: Miiy
-    players: Hráči
-    rooms: Místnosti
   message_error:
-    abort_rr:
-      extra:
-        failed_update_apply: Aktualizace aplikace se nezdařila. Přerušení.
-        failed_update_delete: Odstranění souborů pro aktualizaci se nezdařilo. Přerušení.
-      title: Přerušení Aktualizace RR
     failed_change_mii:
       title: Změna Mii se nezdařila
     failed_change_name:
@@ -201,27 +133,12 @@ cs:
       extra: Instalace Dolphin Emulatoru se nezdařila. Zkus prosím ručně nainstalovat
         Flatpak Dolphin.
       title: Instalace Dolphinu se nezdařila
-    failed_retrieve_mod:
-      title: Načtení informací o modu se nezdařilo
-    game_crashed:
-      extra: "Hra se zastavila, protože %{reason}. Nahrání záznamu o pádu nám pomůže problém najít a opravit."
-      title: "WiiCompiled spadl"
     generic_error:
       title: Došlo k chybě.
-    last_session_crashed:
-      extra: "Nahrání záznamu o pádu nám pomůže problém najít a opravit. Hra se spustí, jakmile tuto zprávu zavřeš."
-      title: "Tvoje poslední hra v Retro Rewind spadla"
-    mod_download_fail:
-      extra: 'Během stahování došlo k chybě: %{error}'
-      title: Stažení modu se nezdařilo.
-    no_mod_folder:
-      extra: Složka s mody neexistuje
     restart_admin_fail:
       extra: Restartování s právy administrátor se nezdařilo.
   message_success:
     mii_changed: Mii se úspěšně změnila
-    rr_up_to_date:
-      title: Retro Rewind je aktuální.
     settings_saved:
       title: Nastavení bylo úspěšně uloženo!
   message_warning:
@@ -229,12 +146,6 @@ cs:
       extra: Jeden nebo více z vybraných Mii(y) je oblíbený. Miiy je možné smazat
         pouze v případě, že nejsou oblíbené, aby se zabránilo náhodnému smazání.
       title: Není možné odstranit oblíbené Mii(y)
-    cant_view_mod:
-      extra:
-        not_from_browser: Není možné zobrazit mod, který nebyl nainstalován prostřednictvím
-          prohlížeče modů.
-        something_else: Při pokusu o otevření vybraného modu se něco pokazilo.
-      title: Tento mod není možné zobrazit.
     dolphin_not_found:
       extra: Složka Dolphin Emulator nebyla automaticky nalezena. Zkus prosím složku
         najít ručně, klikni na 'Pomoc' pro více informací.
@@ -250,12 +161,6 @@ cs:
     invalid_paths:
       extra: Zkontroluj prosím, zda jsou všechny cesty správné, a zkus to znovu.
       title: Neplatné Cesty.
-    mod_name_empty:
-      extra: Prosím, uveď název modu.
-      title: Název modu nemůže být prázdný.
-    mod_name_invalid:
-      extra: Název modu obsahuje neplatné znaky.
-      title: Neplatný název modu.
     multiple_files_selected:
       title: Vybráno Více Souborů
     no_connect_server:
@@ -263,13 +168,8 @@ cs:
       title: Nepodařilo se připojit k serveru.
     not_find_dolphin:
       extra: Nepodařilo se najít Dolphin Emulator, prosím nastav cestu v nastavení.
-    not_find_game:
-      extra: Nepodařilo se najít hru, prosím nastav cestu v nastavení.
-    unable_download_mod:
-      extra: Soubory se nepodařilo nalézt.
-      title: Není možné stáhnout mod
     unable_update_wh_wz:
-      title: Není možné aktualizovat Wheel Wizard
+      title: Není možné aktualizovat Bozo Wizard
   option:
     dolphin_emulator_exe: Spustitelný soubor Dolphin Emulator
     dolphin_user_path: Uživatelská Složka Dolphin
@@ -279,38 +179,24 @@ cs:
     open_game_folder: Otevřít Složku Hry
     open_save_folder: Otevřít Složku Uložení
     recommended: Doporučené Nastavení
-    reinstall: Reinstalovat RR
     renderer: Renderování
     show_fps: Zobrazit FPS
     v_sync: VSync
-    wh_wz_language: Jazyk Wheel Wizard
+    wh_wz_language: Jazyk Bozo Wizard
     window_scale: Měřítko Okna
   page_title:
-    friends: Kamarádi
-    home: Domů
-    mods: My Stuff
     my_miis: Moje Miiy
     my_profiles: Moje profily
-    room_details: Podrobnosti o Místnosti
-    rooms: Místnosti
     settings: Nastavení
   placeholder:
     enter_mii_name: Zadej jméno Mii...
-    enter_mod_name: Zadej jméno modu...
     enter_path: Zadej požadovanou cestu zde...
     enter_text_here: Zadej text zde...
-    search_for_players: Hledej hráči...
-    search_mod: Hledej mody...
   progress:
     downloading_mb: Stahování %{megabytes} MB
     estimated_time_remaining: 'Předpokládaný zbývající čas:'
     installing_dolphin: Instalování Dolphin Emulator
-    installing_mods: Instalování mody
-    installing_mods_count: Instalování %{amount} mody
-    installing_rr: Instalování Retro Rewind
-    installing_rr_first_time: Instalování Retro Rewind poprvé
-    update_rr: Aktualizování Retro Rewind
-    update_wh_wz: Aktualizování Wheel Wizard
+    update_wh_wz: Aktualizování Bozo Wizard
   question:
     dolphin_flatpak:
       title: Instalace Dolphin Flatpak
@@ -319,25 +205,6 @@ cs:
     enter_new_name:
       extra: 'Změna jména z: %{name}'
       title: Zadej nové jméno
-    install_mod:
-      title: 'Chceš stáhnout a nainstalovat mod: %{modName}?'
-    launch_clear_mods_found:
-      extra: Chystáš se spustit hru bez jakýchkoliv modů. Chceš vymazat složku my-stuff?
-      title: Nalezené mody
-    old_rksys_found:
-      title: Starý rksys.dat nalezen
-    reinstall_rr:
-      extra: Opravdu chceš reinstalovat Retro Rewind?
-      title: Přeinstalovat Retro Rewind
-    rr_not_determined:
-      extra: Tvojí verzi Retro Rewind se nepodařilo určit. Chtěl bys si stáhnout Retro
-        Rewind?
-      title: Stáhnout Retro Rewind
-    rr_to_old:
-      extra: Tvoje verze Retro Rewind je moc stará na aktualizaci. Chtěl bys znovu
-        nainstalovat Retro Rewind?
-      title: Verze Retro Rewind je moc stará.
-    search_mod: Hledej mody...
     sure_delete:
       extra: Smazání je trvalé a není možné je vrátit zpět.
       title: Opravdu chceš smazat %{name}?
@@ -363,47 +230,32 @@ cs:
     performance: Nastavení Výkonu
     renderer: Nastavení Vykreslování
     resolution: Rozlišení
-    wh_wz_appearance: Vzhled Wheel Wizard
+    wh_wz_appearance: Vzhled Bozo Wizard
     wii: Nastavení Wii
   snackbar_success:
     copied_fc: Zkopírovaný kód kamaráda do schránky
     deleted: Smazáno '%{name}'
     deleted_miis: Smazáno %{amount} Miiy
-    mii_added: Mii byl přidán do tvého Miiy
     name_change: Úspěšně změněn jméno na '%{name}'
     profile_set_primary: Nastavit profil jako primární
     saved_mii: Uloženo Mii '%{name}' do souboru '%{fileName}'
   snackbar_warning:
-    cant_save_mii: Mii není možné uložit
     no_mii_delete: Zdá se, že tam nebyly žádné Miiy, které by bylo možné smazat
     no_mii_export: Zdá se, že tam nebyly žádné Miiy, které by bylo možné exportovat
   state:
-    config_not_finished: Konfigurace Nedokončena
     custom: Vlastní
     error: Chyba
     extracting: Extrahování souborů...
-    installed: Instalováno
-    installing: Instalování...
     loading: Načítání...
     no_license: Žádný účet
     no_name: Žádné jméno
     no_profiles: Žádné profily
-    no_server: Žádný server
     success: Úspěch
     unknown: 'Stav: Neznámý'
     updating: Aktualizování...
     warning: Varování
   text:
-    crash_report_id: "Nahráno jako %{id}. ID je zkopírováno do schránky; uveď ho, až budeš pád hlásit."
-    crash_report_id_not_copied: "Nahráno jako %{id}. Uveď toto ID, až budeš pád hlásit."
-    crash_report_notice: "Záznamy o pádu mohou obsahovat informace o tvé hře."
-    crash_report_uploaded: "Nahráno"
-    crash_upload_failed: "Nahrání se nezdařilo. Zkus to později, nebo založ issue a přilož záznamy."
     language_translated_by: 'Tento jazyk překládá: %{translators}'
-    made_by_string: |-
-      Vytvořili: %{firstAuthor}
-      a %{secondAuthor}
-    powered_gamebanana: Poháněno společností GameBanana
     thanks_translators: 'Díky moc všem překladatelům:'
     wh_wz_translation_percentage: Překlady pro tento jazyk jsou z %{percentage}% kompletní
   time:

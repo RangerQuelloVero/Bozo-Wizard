@@ -1,0 +1,103 @@
+using System.Diagnostics;
+using System.IO.Abstractions;
+using WheelWizard.Settings;
+using WheelWizard.Shared.Platform;
+using WheelWizard.Shared.Processes;
+
+namespace WheelWizard.ModPacks;
+
+/// <summary>
+/// Plays a mod as a program for this PC instead of in Dolphin. Such a program is made for one mod, so only some mods
+/// have one. It is a game of its own: offline, with its own options and save.
+/// </summary>
+public interface IWiiCompiledService
+{
+    /// <summary>Whether there is a WiiCompiled version of the mod at all.</summary>
+    bool IsAvailable(string modId);
+
+    /// <summary>Whether the player wants WiiCompiled, for a mod that has it.</summary>
+    bool IsChosen(string modId);
+    void Choose(bool wiiCompiled);
+
+    /// <summary>The name of the program, such as "FormulaKartWii.exe".</summary>
+    string GetFileName(string modId);
+
+    /// <summary>The program, or null when it is not known where it is.</summary>
+    string? FindGame(string modId);
+    OperationResult SetGame(string modId, string filePath);
+    OperationResult Launch(string modId);
+    bool IsRunning(string modId);
+}
+
+public sealed class WiiCompiledService(
+    ISettingsManager settings,
+    IFileSystem fileSystem,
+    IRuntimeEnvironment environment,
+    IProcessLauncher processes,
+    IWiiCompiledBuilder builder
+) : IWiiCompiledService
+{
+    // Where MKW100, which makes these programs, puts them.
+    internal static readonly Dictionary<string, string> Known = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["fkw"] = "play-fkw/FormulaKartWii.exe",
+    };
+
+    public bool IsAvailable(string modId) => environment.IsWindows && Known.ContainsKey(modId);
+
+    public bool IsChosen(string modId) => IsAvailable(modId) && settings.PLAY_WITH_WIICOMPILED.Get();
+
+    public void Choose(bool wiiCompiled) => settings.PLAY_WITH_WIICOMPILED.Set(wiiCompiled);
+
+    public string GetFileName(string modId) => fileSystem.Path.GetFileName(Known[modId]);
+
+    public string? FindGame(string modId)
+    {
+        var chosen = settings.WIICOMPILED_GAME.Get();
+        if (IsGameOf(modId, chosen))
+            return chosen;
+        if (Known.ContainsKey(modId) && builder.FindGame(modId) is { } built)
+            return built;
+        // An MKW100 folder inside or next to the launcher's needs no choosing.
+        return new[] { "mkw100", "../mkw100" }
+            .Select(folder => fileSystem.Path.GetFullPath(fileSystem.Path.Combine(AppContext.BaseDirectory, folder, Known[modId])))
+            .FirstOrDefault(fileSystem.File.Exists);
+    }
+
+    public OperationResult SetGame(string modId, string filePath)
+    {
+        if (!IsGameOf(modId, filePath))
+            return Fail(t("mod_packs.wiicompiled.wrong_file", new { file = GetFileName(modId) }));
+        settings.WIICOMPILED_GAME.Set(filePath);
+        return Ok();
+    }
+
+    // A program made for another mod would start that one.
+    private bool IsGameOf(string modId, string filePath) =>
+        fileSystem.Path.GetFileName(filePath).Equals(GetFileName(modId), StringComparison.OrdinalIgnoreCase)
+        && fileSystem.File.Exists(filePath);
+
+    public OperationResult Launch(string modId)
+    {
+        if (FindGame(modId) is not { } game)
+            return Fail(t("mod_packs.wiicompiled.missing", new { file = GetFileName(modId) }));
+        // Two at once would write the same save.
+        if (IsRunning(modId))
+            return Ok();
+        return TryCatch(
+            () =>
+                processes.Start(
+                    new()
+                    {
+                        FileName = game,
+                        // It reads its files from there.
+                        WorkingDirectory = fileSystem.Path.GetDirectoryName(game),
+                        UseShellExecute = false,
+                    }
+                )
+        );
+    }
+
+    public bool IsRunning(string modId) =>
+        IsAvailable(modId) && processes.GetProcessIds(fileSystem.Path.GetFileNameWithoutExtension(Known[modId])).Count > 0;
+}

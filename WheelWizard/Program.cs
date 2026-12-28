@@ -6,7 +6,6 @@ using Avalonia.Threading;
 using Serilog;
 using Testably.Abstractions;
 using WheelWizard.ApplicationData;
-using WheelWizard.ApplicationIntegration;
 using WheelWizard.ApplicationLifecycle;
 using WheelWizard.ApplicationLifecycle.Logging;
 using WheelWizard.MiiImages.Views;
@@ -37,6 +36,9 @@ public class Program : IDesignerEntryPoint
                 ShowAlreadyRunning(args);
             return;
         }
+
+        // The installer and the uninstaller wait for this to go away.
+        using var running = OperatingSystem.IsWindows() ? new Mutex(false, "BozoWizard-Running") : null;
 
         // Runs while Avalonia starts the window system and graphics on this thread.
         var composition = Task.Run(() => ComposeServices(instance));
@@ -174,10 +176,10 @@ public class Program : IDesignerEntryPoint
         catch (Exception e)
         {
             Console.WriteLine(e);
-            Console.WriteLine("Resetting the Wheel Wizard directory due to an error");
+            Console.WriteLine("Resetting the Bozo Wizard directory due to an error");
             var resetWasSuccessful = applicationData.TryReset(out var errorMessage);
             if (!string.IsNullOrWhiteSpace(errorMessage))
-                Console.WriteLine($"Error message recorded when the Wheel Wizard directory was reset: {errorMessage}");
+                Console.WriteLine($"Error message recorded when the Bozo Wizard directory was reset: {errorMessage}");
             if (!resetWasSuccessful)
                 throw;
 
@@ -273,8 +275,5 @@ public class Program : IDesignerEntryPoint
     private static void Setup(IServiceProvider serviceProvider)
     {
         serviceProvider.GetRequiredService<ISettingsStartupInitializer>().Initialize();
-        var registration = serviceProvider.GetRequiredService<IUrlProtocolRegistration>().EnsureRegistered(Environment.ProcessPath);
-        if (registration.IsFailure)
-            Log.Warning(registration.Error.Exception, "URL protocol registration failed: {Message}", registration.Error.Message);
     }
 }

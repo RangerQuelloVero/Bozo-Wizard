@@ -1,7 +1,6 @@
 using Microsoft.Extensions.Logging.Abstractions;
 using Testably.Abstractions.Testing;
 using WheelWizard.ApplicationData;
-using WheelWizard.CustomDistributions;
 using WheelWizard.DiscImages;
 using WheelWizard.Dolphin.Discovery;
 using WheelWizard.Dolphin.Paths;
@@ -70,6 +69,33 @@ public class ManagedDolphinServiceTests
         Assert.Equal(ManagedUser, fixture.UserFolder.Get());
     }
 
+    [Fact]
+    public void ImportingANand_KeepsTheDataThatWasThereBefore()
+    {
+        var fixture = new Fixture();
+        fixture.InstallManagedDolphin();
+        Write("/nand/title/save.dat", "new");
+        Write($"{ManagedUser}/Wii/title/save.dat", "first");
+
+        Assert.True(fixture.Managed.ImportUserData("/nand", null).IsSuccess);
+        Assert.True(fixture.Managed.ImportUserData("/nand", null).IsSuccess);
+
+        Assert.Equal("new", fixture.Fs.File.ReadAllText($"{ManagedUser}/Wii/title/save.dat"));
+        Assert.Equal("first", fixture.Fs.File.ReadAllText($"{ManagedUser}/Wii.old1/title/save.dat"));
+        Assert.True(fixture.Fs.Directory.Exists($"{ManagedUser}/Wii.old2"));
+        Assert.Equal("new", fixture.Fs.File.ReadAllText("/nand/title/save.dat"));
+
+        // A folder inside the one in use would be moved away with it.
+        Assert.True(fixture.Managed.ImportUserData($"{ManagedUser}/Wii/title", null).IsFailure);
+        Assert.Equal("new", fixture.Fs.File.ReadAllText($"{ManagedUser}/Wii/title/save.dat"));
+
+        void Write(string path, string content)
+        {
+            fixture.Fs.Directory.CreateDirectory(fixture.Fs.Path.GetDirectoryName(path)!);
+            fixture.Fs.File.WriteAllText(path, content);
+        }
+    }
+
     private sealed class Fixture
     {
         public MockFileSystem Fs { get; } = new(options => options.SimulatingOperatingSystem(SimulationMode.Linux));
@@ -113,7 +139,7 @@ public class ManagedDolphinServiceTests
                 Substitute.For<IUnixProcessService>(),
                 Substitute.For<ILinuxDolphinInstaller>(),
                 discovery,
-                Substitute.For<IDolphinPathResolver>(),
+                new DolphinPathResolver(Fs, environment),
                 Substitute.For<IDolphinVersionService>(),
                 NullLogger<ManagedDolphinService>.Instance
             );
@@ -128,7 +154,6 @@ public class ManagedDolphinServiceTests
                 Managed,
                 Substitute.For<IMiiRepositoryService>(),
                 Substitute.For<IGameLicenseSingletonService>(),
-                Substitute.For<ICustomDistributionPaths>(),
                 Substitute.For<IServiceProvider>(),
                 NullLogger<OnboardingService>.Instance
             );

@@ -1,5 +1,6 @@
 using System.IO.Abstractions;
 using Microsoft.Extensions.Logging;
+using WheelWizard.AutoUpdating.Platforms;
 using WheelWizard.Shared.Platform;
 using WheelWizard.Shared.Processes;
 
@@ -12,6 +13,9 @@ public interface IBundleExtractionCleanupService
     /// This runs in the background and never throws.
     /// </summary>
     Task CleanupStaleExtractionsAsync();
+
+    /// <summary>The folder this program was unpacked into, or null when it was not.</summary>
+    string? ResolveExtractionDirectory(string? processPath, string? nativeSearchDirectories);
 }
 
 /// <summary>
@@ -63,6 +67,11 @@ public class BundleExtractionCleanupService(
                     logger.LogDebug("Another WheelWizard instance is running, skipping extraction cleanup");
                     return;
                 }
+
+                // What the last update downloaded.
+                var updateFolder = fileSystem.Path.Combine(fileSystem.Path.GetTempPath(), WindowsUpdatePlatform.FolderName);
+                if (fileSystem.Directory.Exists(updateFolder))
+                    fileSystem.Directory.Delete(updateFolder, recursive: true);
 
                 var removedCount = CleanupStaleExtractions(currentExtractionDirectory);
                 if (removedCount > 0)

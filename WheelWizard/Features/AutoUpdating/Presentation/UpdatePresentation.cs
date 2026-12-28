@@ -1,5 +1,6 @@
 using Avalonia.Threading;
 using WheelWizard.AutoUpdating;
+using WheelWizard.Branding;
 using WheelWizard.Shared.Downloads;
 using WheelWizard.Shared.Platform;
 using WheelWizard.Views.Dialogs;
@@ -27,22 +28,12 @@ public sealed class UpdatePresentation(IRuntimeEnvironment environment) : IUpdat
                 new YesNoWindow().SetMainText(t("question.update_admin.title")).SetExtraText(t("question.update_admin.extra")).AwaitAnswer()
         );
 
-    public async Task ShowCheckFailureAsync(string message) =>
-        await Dispatcher.UIThread.InvokeAsync(
-            () =>
-                new MessageBoxWindow()
-                    .SetMessageType(MessageBoxWindow.MessageType.Error)
-                    .SetTitleText("Failed to check for updates")
-                    .SetInfoText("An error occurred while checking for updates. Please try again later.\nError: " + message)
-                    .ShowDialog()
-        );
-
     public async Task ShowUpdateFailureAsync(string message) =>
         await Dispatcher.UIThread.InvokeAsync(
             () =>
                 new MessageBoxWindow()
                     .SetMessageType(MessageBoxWindow.MessageType.Warning)
-                    .SetTitleText("Unable to update Wheel Wizard")
+                    .SetTitleText(t("message_warning.unable_update_wh_wz.title"))
                     .SetInfoText(message)
                     .ShowDialog()
         );
@@ -51,18 +42,15 @@ public sealed class UpdatePresentation(IRuntimeEnvironment environment) : IUpdat
         await Dispatcher.UIThread.InvokeAsync(() =>
         {
             var message = new MessageBoxWindow()
-                .SetTitleText("New Wheel Wizard version")
-                .SetWindowTitle("Update available")
+                .SetTitleText(t("manual_update.title"))
+                .SetWindowTitle(t("manual_update.window_title"))
                 .SetTag($"v{latestVersion}")
                 .SetInfoText(
-                    $"There is a new Wheel Wizard version available!\nVersion {latestVersion} (You are currently on {currentVersion})\n\n"
-                        + (
-                            environment.IsLinux
-                                ? "Update Wheel Wizard through your package manager.\n\nRelease details:"
-                                : "You can manually update it by going to the GitHub releases at:"
-                        )
+                    t("manual_update.extra", new { latest = latestVersion, current = currentVersion })
+                        + "\n\n"
+                        + (environment.IsLinux ? t("manual_update.linux") : t("manual_update.other"))
                 );
-            message.SetLink("https://github.com/TeamWheelWizard/WheelWizard/releases");
+            message.SetLink(LauncherRepository.ReleasesUrl);
             message.Show();
         });
 
@@ -88,7 +76,7 @@ public sealed class UpdatePresentation(IRuntimeEnvironment environment) : IUpdat
                     window.Show();
                 }
                 if (update.Retrying)
-                    window.SetExtraText($"Retrying... Attempt {update.Attempt}");
+                    window.SetExtraText(t("progress.retrying", new { attempt = update.Attempt }));
                 window.SetGoal((update.TotalBytes ?? -1) / (1024d * 1024d));
                 window.UpdateProgress(update.Percentage);
             });

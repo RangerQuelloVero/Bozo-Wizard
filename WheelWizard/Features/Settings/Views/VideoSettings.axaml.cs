@@ -28,7 +28,7 @@ public partial class VideoSettings : UserControl
     {
         SettingsService = settingsService;
         InitializeComponent();
-        _settingsAreDisabled = !SettingsService.DolphinPathsSetupCorrectly();
+        _settingsAreDisabled = !SettingsService.PathsSetupCorrectly();
         DisabledWarningText.IsVisible = _settingsAreDisabled;
         VideoBorder.IsEnabled = !_settingsAreDisabled;
 
@@ -77,16 +77,19 @@ public partial class VideoSettings : UserControl
         // Load settings that always display, regardless of editing being enabled
         foreach (var renderer in SettingValues.GFXRenderers.Keys)
         {
-            RendererDropdown.Items.Add(renderer);
+            RendererDropdown.Items.Add(RendererLabel(renderer));
         }
 
         var currentRenderer = SettingsService.Get<string>(SettingsService.GFX_BACKEND);
         var renderDisplayName = SettingValues.GFXRenderers.FirstOrDefault(x => x.Value == currentRenderer).Key;
         if (renderDisplayName != null)
         {
-            RendererDropdown.SelectedItem = renderDisplayName;
+            RendererDropdown.SelectedItem = RendererLabel(renderDisplayName);
         }
     }
+
+    private static string RendererLabel(string renderer) =>
+        renderer == SettingValues.GFXRenderers.Keys.First() ? $"{renderer} ({t("state.default")})" : renderer;
 
     private void ResolutionDropdown_OnSelectionChanged(object? sender, SelectionChangedEventArgs e)
     {
@@ -126,7 +129,8 @@ public partial class VideoSettings : UserControl
         if (string.IsNullOrWhiteSpace(selectedDisplayName))
             return;
 
-        if (SettingValues.GFXRenderers.TryGetValue(selectedDisplayName, out var actualValue))
+        var actualValue = SettingValues.GFXRenderers.FirstOrDefault(x => RendererLabel(x.Key) == selectedDisplayName).Value;
+        if (actualValue != null)
         {
             SettingsEditing.Set(SettingsService, SettingsService.GFX_BACKEND, actualValue);
         }

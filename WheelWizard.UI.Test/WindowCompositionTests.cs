@@ -11,7 +11,6 @@ using Microsoft.Extensions.Logging.Abstractions;
 using NSubstitute;
 using WheelWizard.AutoUpdating.Presentation;
 using WheelWizard.Models;
-using WheelWizard.RrRooms;
 using WheelWizard.Settings;
 using WheelWizard.Settings.Types;
 using WheelWizard.Shared;
@@ -21,9 +20,6 @@ using WheelWizard.Views.Dialogs;
 using WheelWizard.Views.Dialogs.Base;
 using WheelWizard.Views.Shell;
 using WheelWizard.Views.Shell.Controls;
-using WheelWizard.WheelWizardData.ViewModels;
-using WheelWizard.WheelWizardData.Views;
-using WheelWizard.WheelWizardData.Views.Dialogs;
 
 namespace WheelWizard.UI.Test;
 
@@ -92,7 +88,7 @@ public class WindowCompositionTests
         var content = Assert.IsType<MessageBoxWindow>(popup.Modals.TopModal);
         Assert.Contains("through your package manager", content.FindControl<SelectableTextBlock>("MessageInformationBlock")!.Text);
         Assert.Equal(
-            "https://github.com/TeamWheelWizard/WheelWizard/releases",
+            "https://github.com/RangerQuelloVero/Bozo-Wizard/releases",
             content.FindControl<WheelWizard.Views.Components.ActionButton>("MessageLink")!.Text
         );
     }
@@ -131,48 +127,11 @@ public class WindowCompositionTests
     }
 
     [AvaloniaFact]
-    public void SidebarLabels_SurviveRepeatedCollapseAndReattachment()
-    {
-        var button = new WheelWizard.Views.Shell.Controls.SidebarRadioButton { Text = "My Miis" };
-        var host = new Border { Child = button, Width = 221 };
-        using var window = new UiTestWindow
-        {
-            Content = host,
-            Width = 221,
-            Height = 46,
-        };
-        window.Show();
-        for (var cycle = 0; cycle < 3; cycle++)
-        {
-            button.Classes.Set("compact", true);
-            host.Width = 64;
-            window.UpdateLayout();
-            Assert.Equal(64, button.Bounds.Width);
-            var label = button.GetVisualDescendants().OfType<TextBlock>().Single(text => text.Name == "PART_Label");
-            Assert.Equal(0, label.Opacity);
-            host.Child = null;
-            host.Child = button;
-            button.Text = $"My Miis {cycle}";
-            button.Classes.Set("compact", false);
-            host.Width = 221;
-            window.UpdateLayout();
-            label = button.GetVisualDescendants().OfType<TextBlock>().Single(text => text.Name == "PART_Label");
-            Assert.Equal(1, label.Opacity);
-            Assert.Equal(button.Text, label.Text);
-        }
-    }
-
-    [AvaloniaFact]
     public void SettingsContent_StaysStationaryWhileNavigationIsRevealed()
     {
         var pages = Substitute.For<WheelWizard.Views.Shell.Navigation.IPageFactory>();
         pages.Create(Arg.Any<Type>(), Arg.Any<object[]>()).Returns(_ => new UserControl());
-        var page = new WheelWizard.Settings.Views.SettingsPage(
-            Substitute.For<IModalFactory>(),
-            Substitute.For<ISettingsManager>(),
-            new SettingsSignalBus(NullLogger<SettingsSignalBus>.Instance),
-            pages
-        );
+        var page = new WheelWizard.Settings.Views.SettingsPage(Substitute.For<IModalFactory>(), pages);
         page.UpdateLayoutWidth(572);
         var host = new Border
         {
@@ -261,85 +220,6 @@ public class WindowCompositionTests
         Assert.True(position.X >= 0 && position.Y >= 30);
         Assert.True(position.X + control.Bounds.Width <= popup.ClientSize.Width);
         Assert.True(position.Y + control.Bounds.Height <= popup.ClientSize.Height);
-    }
-
-    [AvaloniaFact]
-    public async Task PlayerProfilePopup_FitsLateProfileAndHistoryWithoutScalingContent()
-    {
-        var profileReady = new TaskCompletionSource<OperationResult<PlayerProfileResponse>>();
-        var historyReady = new TaskCompletionSource<OperationResult<RwfcPlayerVrHistoryResponse>>();
-        var caller = Substitute.For<IApiCaller<IRwfcApi>>();
-        caller.CallApiAsync(Arg.Any<Expression<Func<IRwfcApi, Task<PlayerProfileResponse>>>>()).Returns(profileReady.Task);
-        caller.CallApiAsync(Arg.Any<Expression<Func<IRwfcApi, Task<RwfcPlayerVrHistoryResponse>>>>()).Returns(historyReady.Task);
-        using var model = new VrHistoryViewModel(caller);
-        var history = new VrHistoryGraph(model);
-        var content = new PlayerProfileWindow(history, caller, "1234-5678-9012");
-        var loaded = new TaskCompletionSource();
-        content.PropertyChanged += (_, e) =>
-        {
-            if (e.PropertyName == nameof(content.IsLoading) && !content.IsLoading)
-                loaded.TrySetResult();
-        };
-        using var owner = new TestWindow { Width = 656, Height = 876 };
-        owner.Show();
-        content.Show();
-        var popup = Assert.IsType<TestWindow>(TopLevel.GetTopLevel(content));
-        popup.UpdateLayout();
-        Dispatcher.UIThread.RunJobs();
-        var initialWidth = popup.ClientSize.Width;
-        Assert.True(content.IsLoading);
-
-        profileReady.SetResult(
-            new PlayerProfileResponse
-            {
-                Name = "Profile layout test",
-                FriendCode = "1234-5678-9012",
-                LastSeen = DateTime.UtcNow,
-                Vr = 12000,
-                Rank = 42,
-            }
-        );
-        await loaded.Task.WaitAsync(TimeSpan.FromSeconds(3));
-        popup.UpdateLayout();
-        Dispatcher.UIThread.RunJobs();
-        var title = content.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Text == "Profile layout test");
-        var titleSize = title.Bounds.Size;
-        Assert.Equal(20, title.FontSize);
-        Assert.Equal(initialWidth, popup.ClientSize.Width);
-        AssertInsideWindow(title, popup);
-
-        historyReady.SetResult(
-            new RwfcPlayerVrHistoryResponse
-            {
-                FromDate = DateTime.UtcNow.AddDays(-1),
-                ToDate = DateTime.UtcNow,
-                StartingVr = 11000,
-                EndingVr = 12000,
-                TotalVrChange = 1000,
-                History =
-                [
-                    new() { Date = DateTime.UtcNow.AddDays(-1), TotalVr = 11000 },
-                    new()
-                    {
-                        Date = DateTime.UtcNow,
-                        TotalVr = 12000,
-                        VrChange = 1000,
-                    },
-                ],
-            }
-        );
-        await Dispatcher.UIThread.InvokeAsync(() => { }, DispatcherPriority.Background);
-        popup.UpdateLayout();
-        Dispatcher.UIThread.RunJobs();
-        Assert.True(history.HasData);
-        Assert.False(history.IsLoading);
-        Assert.Equal(initialWidth, popup.ClientSize.Width);
-        Assert.Equal(titleSize, title.Bounds.Size);
-        Assert.Equal(20, title.FontSize);
-        AssertInsideWindow(title, popup);
-        AssertInsideWindow(content.GetVisualDescendants().OfType<ScrollViewer>().First(), popup);
-        Assert.Same(content, owner.Modals.TopModal);
-        Assert.False(owner.CanInteract);
     }
 
     internal static WindowClosingEventArgs CreateClosingArgs(

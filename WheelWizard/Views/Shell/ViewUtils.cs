@@ -4,17 +4,13 @@ using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Controls.Primitives;
 using Avalonia.Media;
-using WheelWizard.RrRooms;
 using WheelWizard.Settings.Types;
 using WheelWizard.Views.Shell;
-using WheelWizard.WheelWizardData;
 
 namespace WheelWizard.Views.Shell;
 
 public static class ViewUtils
 {
-    public const string WheelWizardFlathubUrl = "https://flathub.org/apps/io.github.TeamWheelWizard.WheelWizard";
-
     public enum SnackbarType
     {
         Success,
@@ -26,15 +22,6 @@ public static class ViewUtils
     {
         Process.Start(new ProcessStartInfo { FileName = link, UseShellExecute = true });
         ShowSnackbar(t("snackbar_success.link_opened"));
-    }
-
-    public static void OpenRwfcPlayer(string? friendCode)
-    {
-        var digits = new string((friendCode ?? string.Empty).Where(char.IsAsciiDigit).ToArray());
-        if (digits.Length != 12)
-            return;
-
-        OpenLink($"https://rwfc.net/player/{digits[..4]}-{digits[4..8]}-{digits[8..]}");
     }
 
     public static void ShowSnackbar(string message, SnackbarType type = SnackbarType.Success) => GetLayout().ShowSnackbar(message, type);

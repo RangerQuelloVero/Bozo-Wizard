@@ -1,6 +1,6 @@
 namespace WheelWizard.ApplicationData;
 
-/// <summary>Moves Wheel Wizard's data folder somewhere else, asking and reporting along the way.</summary>
+/// <summary>Moves Bozo Wizard's data folder somewhere else, asking and reporting along the way.</summary>
 public interface IApplicationDataRelocation
 {
     /// <summary>

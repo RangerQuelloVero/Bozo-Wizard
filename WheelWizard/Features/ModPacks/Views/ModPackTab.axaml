@@ -1,0 +1,34 @@
+<Styles xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="clr-namespace:WheelWizard.ModPacks.Views">
+    <!-- A mod you can pick; the picked one takes its colour. The page sets how large it is. -->
+    <Style Selector="Button.PackTab">
+        <Setter Property="Height" Value="64" />
+        <Setter Property="ClipToBounds" Value="False" />
+        <Setter Property="Padding" Value="22,0" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{StaticResource Neutral50}" />
+        <Setter Property="FontSize" Value="44" />
+        <Setter Property="FontWeight" Value="ExtraBold" />
+        <Setter Property="FontStyle" Value="Italic" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Panel>
+                    <Border Name="PART_Face" Background="{TemplateBinding Background}" RenderTransform="skewX(-7deg)" />
+                    <ContentPresenter Content="{TemplateBinding Content}" Foreground="{TemplateBinding Foreground}"
+                                      Margin="{TemplateBinding Padding}" VerticalAlignment="Center" />
+                </Panel>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="Button.PackTab TextBlock">
+        <Setter Property="ClipToBounds" Value="False" />
+    </Style>
+    <Style Selector="Button.PackTab:pointerover, Button.PackTab:focus-visible">
+        <Setter Property="Background" Value="{StaticResource Neutral800}" />
+    </Style>
+    <Style Selector="Button.PackTab.Selected">
+        <Setter Property="Background" Value="{Binding $self.((views:IModPackTab)DataContext).Look.Brush}" />
+        <Setter Property="Foreground" Value="{StaticResource Neutral950}" />
+    </Style>
+</Styles>

@@ -1,0 +1,120 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:loc="clr-namespace:WheelWizard.Localization"
+             xmlns:components="clr-namespace:WheelWizard.Views.Components"
+             xmlns:views="clr-namespace:WheelWizard.ModPacks.Views"
+             mc:Ignorable="d" d:DesignWidth="656" d:DesignHeight="794"
+             x:Class="WheelWizard.ModPacks.Views.GamesPage"
+             x:DataType="views:GamesPage">
+    <UserControl.Resources>
+        <!-- One game, in either list -->
+        <DataTemplate x:Key="GameTemplate" DataType="views:GameItem">
+            <Border BorderBrush="{StaticResource Neutral800}" BorderThickness="0,0,0,1" Padding="0,16">
+                <StackPanel>
+                    <Grid ColumnDefinitions="Auto,*,Auto">
+                        <Border Width="64" Height="52" Margin="0,0,16,0" VerticalAlignment="Top" IsVisible="{Binding HasPack}"
+                                Background="{Binding Look.Brush, FallbackValue={x:Null}}">
+                            <TextBlock Text="{Binding Look.ShortName, FallbackValue=''}" Classes="TitleText" FontSize="28"
+                                       Foreground="{StaticResource Neutral950}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <StackPanel Grid.Column="1" Spacing="2">
+                            <StackPanel Orientation="Horizontal" Spacing="12">
+                                <TextBlock Text="{Binding PlayerCount}" FontSize="21" Foreground="{StaticResource Neutral50}" />
+                                <components:StatusBadge Text="{Binding State}" Variant="{Binding StateVariant}" VerticalAlignment="Center" />
+                            </StackPanel>
+                            <TextBlock Text="{Binding Details}" Classes="BodyText" TextWrapping="Wrap" IsVisible="{Binding HasDetails}" />
+                            <TextBlock Text="{Binding Friends}" Classes="BodyText" TextWrapping="Wrap" IsVisible="{Binding HasFriends}"
+                                       Foreground="{StaticResource Neutral50}" />
+                            <components:ActionButton Text="{Binding PlayersText}" Variant="Label" Tone="Secondary" Padding="0" MinHeight="0"
+                                                     Margin="0,4,0,0" HorizontalAlignment="Left" Click="Players_Click" />
+                        </StackPanel>
+                        <components:ActionButton Grid.Column="2" Text="{Binding StartText}" Tone="Primary" Margin="16,0,4,0" VerticalAlignment="Center"
+                                                 IsVisible="{Binding HasPack}" IsEnabled="{Binding CanStart}" Click="Start_Click" />
+                    </Grid>
+                    <ItemsControl ItemsSource="{Binding Players}" IsVisible="{Binding IsExpanded}" Margin="0,10,0,0">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Columns="2" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="views:GamePlayerItem">
+                                <TextBlock Classes="Player" Classes.Friend="{Binding IsFriend}" Text="{Binding Text}"
+                                           ToolTip.Tip="{Binding FriendCode}" Margin="0,2,16,2" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+        </DataTemplate>
+    </UserControl.Resources>
+    <UserControl.Styles>
+        <StyleInclude Source="/Features/ModPacks/Views/ModPackTab.axaml" />
+        <Style Selector="Button.PackTab">
+            <Setter Property="Height" Value="44" />
+            <Setter Property="Padding" Value="16,0" />
+            <Setter Property="FontSize" Value="28" />
+        </Style>
+        <Style Selector="TextBlock.Player">
+            <Setter Property="FontSize" Value="19" />
+            <Setter Property="Foreground" Value="{StaticResource Neutral300}" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        </Style>
+        <Style Selector="TextBlock.Friend">
+            <Setter Property="FontWeight" Value="ExtraBold" />
+            <Setter Property="FontStyle" Value="Italic" />
+            <Setter Property="Foreground" Value="{StaticResource Neutral50}" />
+        </Style>
+    </UserControl.Styles>
+    <Grid RowDefinitions="Auto,Auto,*">
+        <Grid x:Name="Stage" Height="132" ColumnDefinitions="*,Auto" ClipToBounds="True">
+            <TextBlock Text="{loc:T mod_packs.games.title}" Classes="TitleText" FontSize="72" Margin="32,0,0,0" VerticalAlignment="Center"
+                       Foreground="{StaticResource Neutral950}" />
+            <TextBlock Grid.Column="1" x:Name="ShortNameText" Classes="TitleText" FontSize="72" Margin="0,0,32,0" VerticalAlignment="Center"
+                       Foreground="{StaticResource Neutral950}" />
+        </Grid>
+
+        <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Margin="24,20,32,12">
+            <ScrollViewer HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
+                <ItemsControl ItemsSource="{Binding Filters}" Margin="4,0" ClipToBounds="False">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Orientation="Horizontal" Spacing="4" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="views:GameFilterItem">
+                            <Button Classes="PackTab" Classes.Selected="{Binding IsSelected}" Content="{Binding Look.ShortName}"
+                                    ToolTip.Tip="{Binding Title}" AutomationProperties.Name="{Binding Title}" Click="Filter_Click" />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+            <components:ToggleCheckBox Grid.Column="1" x:Name="JoinableSwitch" Variant="Switch" Content="{loc:T mod_packs.games.only_open}"
+                                       Margin="16,0,0,0" VerticalAlignment="Center" IsCheckedChanged="Joinable_Changed" />
+        </Grid>
+
+        <ScrollViewer Grid.Row="2" ClipToBounds="True">
+            <StackPanel Margin="32,0,32,32">
+                <TextBlock x:Name="NoteText" Classes="BodyText" TextWrapping="Wrap" />
+                <TextBlock x:Name="InstallText" Classes="BodyText" TextWrapping="Wrap" IsVisible="False" />
+                <ItemsControl ItemsSource="{Binding Games}" ItemTemplate="{StaticResource GameTemplate}" />
+
+                <StackPanel x:Name="EmptyView" Margin="0,48,0,24" Spacing="12">
+                    <TextBlock x:Name="EmptyTitle" Classes="TitleText" FontSize="40" TextWrapping="Wrap" />
+                    <TextBlock x:Name="EmptyText" Classes="BodyText" FontSize="19" TextWrapping="Wrap" />
+                    <components:ActionButton x:Name="EmptyStartButton" Tone="Primary" Height="48" Margin="4,8,0,0" HorizontalAlignment="Left"
+                                             Click="EmptyStart_Click" />
+                </StackPanel>
+
+                <StackPanel x:Name="FriendsView" Margin="0,28,0,0">
+                    <TextBlock Text="{loc:T mod_packs.online.other_rooms}" Classes="TitleText" FontSize="28" />
+                    <TextBlock Text="{loc:T mod_packs.online.other_rooms_note}" Classes="BodyText" TextWrapping="Wrap" />
+                    <ItemsControl ItemsSource="{Binding FriendGames}" ItemTemplate="{StaticResource GameTemplate}" />
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

@@ -1,0 +1,101 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:loc="clr-namespace:WheelWizard.Localization"
+             xmlns:components="clr-namespace:WheelWizard.Views.Components"
+             xmlns:views="clr-namespace:WheelWizard.ModPacks.Views"
+             mc:Ignorable="d" d:DesignWidth="656" d:DesignHeight="794"
+             x:Class="WheelWizard.ModPacks.Views.ModPacksPage"
+             x:DataType="views:ModPacksPage"
+             DragDrop.AllowDrop="True" Background="Transparent">
+    <UserControl.Styles>
+        <StyleInclude Source="/Features/ModPacks/Views/ModPackTab.axaml" />
+        <StyleInclude Source="/Features/ModPacks/Views/PlayerChoice.axaml" />
+        <Style Selector="TextBlock#ShortNameText">
+            <Setter Property="ClipToBounds" Value="False" />
+        </Style>
+    </UserControl.Styles>
+
+    <Panel>
+        <Grid RowDefinitions="*,Auto,Auto">
+            <!-- The mod in front of you: its colour, short name and drawing, and the way to play it -->
+            <Panel x:Name="Stage" ClipToBounds="True">
+                <Viewbox Margin="26,-32,26,0" Height="250" ClipToBounds="False" HorizontalAlignment="Left" VerticalAlignment="Top" StretchDirection="DownOnly">
+                    <TextBlock x:Name="ShortNameText" FontSize="262" FontWeight="ExtraBold" FontStyle="Italic" LetterSpacing="-6"
+                               LineHeight="250" Foreground="{StaticResource Neutral950}" />
+                </Viewbox>
+                <Image x:Name="DrawingImage" Width="690" Margin="32,216,-80,0" HorizontalAlignment="Left" VerticalAlignment="Top" />
+                <StackPanel Width="264" Margin="32,0,0,36" Spacing="4" HorizontalAlignment="Left" VerticalAlignment="Bottom">
+                    <TextBlock x:Name="TitleText" FontSize="24" TextWrapping="Wrap" Foreground="{StaticResource Neutral950}" />
+                    <!-- Who is playing it now. Opens the games. -->
+                    <components:ActionButton x:Name="OnlineButton" Variant="Label" FontSize="18" Padding="0" MinHeight="0" HorizontalAlignment="Left"
+                                             Foreground="{StaticResource Neutral950}" IsVisible="False" Click="Online_Click" />
+                    <!-- What goes with Dolphin or WiiCompiled: what has to happen first, or how far that is -->
+                    <TextBlock x:Name="PlayerText" FontSize="18" TextWrapping="Wrap" Foreground="{StaticResource Neutral950}" IsVisible="False" />
+                    <components:ActionButton x:Name="PickGameButton" Variant="Label" Text="{loc:T mod_packs.wiicompiled.already_made}" FontSize="18" Padding="0"
+                                             MinHeight="0" HorizontalAlignment="Left" Foreground="{StaticResource Neutral950}" IsVisible="False"
+                                             Click="PickGame_Click" />
+                    <components:ActionButton x:Name="RebuildButton" Variant="Label" Text="{loc:T mod_packs.wiicompiled.rebuild}" FontSize="18" Padding="0"
+                                             MinHeight="0" HorizontalAlignment="Left" Foreground="{StaticResource Neutral950}" IsVisible="False"
+                                             Click="Rebuild_Click" />
+                    <!-- How large a mod is that is not installed yet, a newer version of it, or the way to stop installing -->
+                    <TextBlock x:Name="SizeText" FontSize="18" Foreground="{StaticResource Neutral950}" IsVisible="False" />
+                    <components:ActionButton x:Name="UpdateButton" Variant="Label" FontSize="18" Padding="0" MinHeight="0" HorizontalAlignment="Left"
+                                             Foreground="{StaticResource Neutral950}" IsVisible="False" Click="Update_Click" />
+                    <components:ActionButton x:Name="CancelButton" Variant="Label" Text="{loc:T action.cancel}" FontSize="18" Padding="0" MinHeight="0"
+                                             HorizontalAlignment="Left" Foreground="{StaticResource Neutral950}" IsVisible="False" Click="Cancel_Click" />
+                </StackPanel>
+                <StackPanel Width="344" Margin="0,0,-20,24" Spacing="12" HorizontalAlignment="Right" VerticalAlignment="Bottom">
+                    <views:PlayButton x:Name="PlayButton" Click="Play_Click" />
+                    <!-- What it is played with -->
+                    <Panel Height="40" Margin="36,0,0,0">
+                        <Border Classes="PlayerChoiceTrack" />
+                        <Grid ColumnDefinitions="*,1.15*">
+                            <RadioButton x:Name="DolphinChoice" Classes="PlayerChoice" GroupName="Player" Content="Dolphin" />
+                            <Panel Grid.Column="1" x:Name="WiiCompiledArea" Background="Transparent">
+                                <RadioButton x:Name="WiiCompiledChoice" Classes="PlayerChoice" GroupName="Player" Content="WiiCompiled" Padding="0,0,20,0"
+                                             IsCheckedChanged="Player_Changed" />
+                            </Panel>
+                        </Grid>
+                    </Panel>
+                </StackPanel>
+            </Panel>
+
+            <Grid Grid.Row="1" ColumnDefinitions="*,Auto,Auto" Height="108" Margin="16,0,32,0">
+                <ScrollViewer HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled" ClipToBounds="True"
+                              VerticalAlignment="Center">
+                    <ItemsControl ItemsSource="{Binding Packs}" Margin="6,0" ClipToBounds="False">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal" Spacing="4" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="views:ModPackItem">
+                                <Button Classes="PackTab" Classes.Selected="{Binding IsSelected}" Content="{Binding Look.ShortName}"
+                                        ToolTip.Tip="{Binding Title}" AutomationProperties.Name="{Binding Title}" Click="Pack_Click" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+                <TextBlock Grid.Column="1" x:Name="InstallingText" Classes="BodyText" Text="{loc:T mod_packs.installing}" IsVisible="False"
+                           Margin="16,0" VerticalAlignment="Center" />
+                <components:ActionButton Grid.Column="2" x:Name="AddButton" IconData="{StaticResource PlusMark}" Variant="Ghost" Tone="Secondary"
+                                         Width="48" Height="48" Margin="12,0,-12,0" VerticalAlignment="Center"
+                                         ToolTip.Tip="{loc:T mod_packs.add}" AutomationProperties.Name="{loc:T mod_packs.add}">
+                    <components:ActionButton.Flyout>
+                        <MenuFlyout FlyoutPresenterTheme="{StaticResource SplitButtonMenu}" Placement="TopEdgeAlignedRight">
+                            <components:SplitButtonItem Header="{loc:T mod_packs.from_archive}" IconData="{StaticResource FileImport}" Click="AddArchive_Click" />
+                            <components:SplitButtonItem Header="{loc:T mod_packs.from_folder}" IconData="{StaticResource Folder}" Click="AddFolder_Click" />
+                        </MenuFlyout>
+                    </components:ActionButton.Flyout>
+                </components:ActionButton>
+            </Grid>
+
+            <components:ActionButton Grid.Row="2" x:Name="OptionsButton" Variant="Label" Tone="Secondary" Text="{loc:T mod_packs.options}" FontSize="24"
+                                     Padding="0" Margin="32,0,32,28" HorizontalAlignment="Left"
+                                     Click="Options_Click" />
+        </Grid>
+    </Panel>
+</UserControl>

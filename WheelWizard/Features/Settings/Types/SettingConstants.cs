@@ -1,5 +1,6 @@
 ﻿namespace WheelWizard.Settings.Types;
 
+using System.Globalization;
 using WheelWizard.Localization;
 
 public enum DolphinShaderCompilationMode
@@ -29,7 +30,7 @@ public static class SettingValues
     public static readonly Dictionary<string, string> GFXRenderers = new() //Display name, value
     {
 #if WINDOWS
-        { "DirectX 11 (Default)", "D3D11" },
+        { "DirectX 11", "D3D11" },
         { "DirectX 12", "D3D12" },
 #endif
         { "Vulkan", "Vulkan" },
@@ -43,4 +44,12 @@ public static class SettingValues
         language => language.Code,
         language => (Func<string>)(() => LocalizationProvider.GetLanguageDisplayName(language.Code))
     );
+
+    /// <summary>
+    /// What a new install starts in: the language of the system, or English when there is no translation for it.
+    /// Read once, because applying a language replaces the culture it comes from.
+    /// </summary>
+    public static readonly string SystemLanguage = WhWzLanguages.ContainsKey(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName)
+        ? CultureInfo.CurrentUICulture.TwoLetterISOLanguageName
+        : "en";
 }

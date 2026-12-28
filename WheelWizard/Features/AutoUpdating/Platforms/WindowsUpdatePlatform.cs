@@ -1,51 +1,87 @@
+using System.ComponentModel;
 using System.Diagnostics;
 using System.IO.Abstractions;
+using System.IO.Compression;
+using WheelWizard.GitHub;
 using WheelWizard.GitHub.Domain;
+using WheelWizard.ProgramInstallation;
 using WheelWizard.Shared.Downloads;
 using WheelWizard.Shared.Processes;
 
 namespace WheelWizard.AutoUpdating.Platforms;
 
+/// <summary>An installed copy runs the new installer; a portable one replaces its own file.</summary>
 public class WindowsUpdatePlatform(
     IFileSystem fileSystem,
     IDownloadService downloads,
     IApplicationProcess application,
     IProcessLauncher processes,
-    IUpdatePresentation presentation
+    IProgramInstallation installation
 ) : IUpdatePlatform
 {
+    public const string SetupName = "BozoWizard-Setup.exe";
+    public const string PortableName = "BozoWizard-Portable.zip";
+
+    /// <summary>In the temporary folder. The installer is still running from it when the launcher closes.</summary>
+    public const string FolderName = "BozoWizard-Update";
+    private const string ProgramName = "BozoWizard.exe";
+
+    // What Windows answers when someone presses No on its administrator question.
+    private const int ElevationDeclined = 1223;
+
     public bool SupportsAutomaticUpdate => true;
+
+    private bool IsInstalled => installation.Kind == ProgramKind.Installed;
 
     public GithubAsset? GetAssetForCurrentPlatform(GithubRelease release)
     {
-        // Select the first asset ending with ".exe"
-        return release.Assets.FirstOrDefault(asset => asset.BrowserDownloadUrl.EndsWith(".exe", StringComparison.OrdinalIgnoreCase));
+        var name = IsInstalled ? SetupName : PortableName;
+        return release.Assets.FirstOrDefault(asset => asset.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
     }
 
     public async Task<OperationResult> ExecuteUpdateAsync(
-        string downloadUrl,
+        GithubAsset asset,
         IProgress<DownloadProgress>? progress = null,
         CancellationToken cancellationToken = default
     )
     {
+        // Portable programs may be anywhere, the temporary folder is always writable.
+        var folder = fileSystem.Path.Combine(fileSystem.Path.GetTempPath(), FolderName);
         try
         {
             cancellationToken.ThrowIfCancellationRequested();
-            // If running as administrator, update immediately.
-            if (application.IsAdministrator)
-                return await UpdateAsync(downloadUrl, progress, cancellationToken);
+            var file = fileSystem.Path.Combine(folder, asset.Name);
+            progress?.Report(new DownloadProgress(0, null));
+            var downloaded = await downloads.DownloadAsync(asset.BrowserDownloadUrl, file, true, progress, cancellationToken);
+            if (downloaded.IsFailure)
+                return downloaded.Error;
+            cancellationToken.ThrowIfCancellationRequested();
+            if (asset.GetSha256() is not { } checksum || !fileSystem.HasSha256(file, checksum))
+            {
+                fileSystem.File.Delete(file);
+                return Fail(t("updates.damaged"));
+            }
 
-            // Otherwise, ask if the user wants to restart as admin.
-            var restartAsAdmin = await presentation.ConfirmElevationAsync();
-
-            if (!restartAsAdmin)
-                return await UpdateAsync(downloadUrl, progress, cancellationToken);
-
-            return RestartAsAdmin();
+            if (IsInstalled)
+                StartSetup(file);
+            else if (application.ExecutablePath is { } program)
+                StartReplacing(program, file);
+            else
+                return Fail(t("message_warning.unable_update_wh_wz.extra.reason_location"));
+            application.Exit(0);
+            return Ok();
         }
         catch (OperationCanceledException)
         {
             throw;
+        }
+        catch (Win32Exception ex) when (ex.NativeErrorCode == ElevationDeclined)
+        {
+            return Fail(t("updates.declined"));
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            return new OperationError { Message = t("message_warning.unable_update_wh_wz.extra.reason_location"), Exception = ex };
         }
         catch (Exception ex)
         {
@@ -53,144 +89,48 @@ public class WindowsUpdatePlatform(
         }
     }
 
-    private OperationResult RestartAsAdmin()
-    {
-        var startInfo = new ProcessStartInfo
-        {
-            UseShellExecute = true,
-            WorkingDirectory = application.WorkingDirectory,
-            FileName = application.ExecutablePath,
-            Verb = "runas", // This verb asks for elevation.
-        };
-
-        return TryCatch(
-            () =>
+    // It waits for this program to close, and opens the new one.
+    private void StartSetup(string setup) =>
+        processes.Start(
+            new ProcessStartInfo
             {
-                processes.Start(startInfo);
-                application.Exit(0);
-            },
-            errorMessage: t("message_error.restart_admin_fail.extra")
+                FileName = setup,
+                Arguments = "/SILENT /SUPPRESSMSGBOXES /NORESTART",
+                UseShellExecute = true,
+                Verb = "runas",
+            }
         );
+
+    private void StartReplacing(string program, string archive)
+    {
+        var next = fileSystem.Path.ChangeExtension(program, null) + "_new.exe";
+        using (var stream = fileSystem.File.OpenRead(archive))
+        using (var zip = new ZipArchive(stream, ZipArchiveMode.Read))
+        using (var source = (zip.GetEntry(ProgramName) ?? throw new InvalidDataException($"{ProgramName} is missing.")).Open())
+        using (var target = fileSystem.File.Create(next))
+            source.CopyTo(target);
+        fileSystem.File.Delete(archive);
+
+        processes.Start(AfterExit.Run(application.Id, ReplaceScript(program, next)));
     }
 
-    private async Task<OperationResult> UpdateAsync(
-        string downloadUrl,
-        IProgress<DownloadProgress>? progress,
-        CancellationToken cancellationToken
-    )
+    // The old program comes back when the new one cannot take its place.
+    private static string ReplaceScript(string program, string next)
     {
-        var currentExecutablePath = application.ExecutablePath;
-        if (currentExecutablePath is null)
-            return Fail(t("message_warning.unable_update_wh_wz.extra.reason_location"));
-
-        var currentExecutableName = fileSystem.Path.GetFileNameWithoutExtension(currentExecutablePath);
-        var currentFolder = fileSystem.Path.GetDirectoryName(currentExecutablePath);
-
-        if (currentFolder is null)
-            return Fail(t("message_warning.unable_update_wh_wz.extra.reason_location"));
-
-        // Download new executable to a temporary file.
-        var newFilePath = fileSystem.Path.Combine(currentFolder, currentExecutableName + "_new.exe");
-        if (fileSystem.File.Exists(newFilePath))
-            fileSystem.File.Delete(newFilePath);
-
-        progress?.Report(new DownloadProgress(0, null));
-        var downloadResult = await downloads.DownloadAsync(downloadUrl, newFilePath, true, progress, cancellationToken);
-        if (downloadResult.IsFailure)
-            return downloadResult.Error;
-        cancellationToken.ThrowIfCancellationRequested();
-        if (!fileSystem.File.Exists(newFilePath))
-            return Fail("The downloaded update executable could not be found.");
-
-        // Create and run the PowerShell script to perform the update.
-        var scriptResult = CreateAndRunPowerShellScript(currentExecutablePath, newFilePath);
-        if (scriptResult.IsFailure)
-            return scriptResult;
-
-        application.Exit(0);
-
-        return Ok();
-    }
-
-    private OperationResult CreateAndRunPowerShellScript(string currentFilePath, string newFilePath)
-    {
-        // #todo: keep the old executable as a backup and restore it if replacing or starting the update fails.
-        var currentFolder = fileSystem.Path.GetDirectoryName(currentFilePath);
-        if (currentFolder is null)
-            return Fail(t("message_warning.unable_update_wh_wz.extra.reason_location"));
-
-        var scriptFilePath = fileSystem.Path.Combine(currentFolder, "update.ps1");
-        var originalFileName = fileSystem.Path.GetFileName(currentFilePath);
-        var newFileName = fileSystem.Path.GetFileName(newFilePath);
-
-        // #todo: (#369) include the actual exception and target path in replacement errors so failed updates can be diagnosed.
-        var scriptContent = $$"""
-
-            Write-Output 'Starting update process...'
-
-            # Wait for the original application to exit
-            while (Get-Process -Name {{ShellQuoting.QuotePowerShellArgument(fileSystem.Path.GetFileNameWithoutExtension(originalFileName))}} -ErrorAction SilentlyContinue) {
-                Write-Output 'Waiting for {{originalFileName}} to exit...'
-                Start-Sleep -Seconds 1
+        var (current, replacement, old) = (
+            ShellQuoting.QuotePowerShellArgument(program),
+            ShellQuoting.QuotePowerShellArgument(next),
+            ShellQuoting.QuotePowerShellArgument(program + ".old")
+        );
+        return $$"""
+            Remove-Item -LiteralPath {{old}} -Force -ErrorAction SilentlyContinue
+            for ($i = 0; $i -lt 20; $i++) {
+                try { Move-Item -LiteralPath {{current}} -Destination {{old}} -Force -ErrorAction Stop; break } catch { Start-Sleep -Milliseconds 500 }
             }
-
-            Write-Output 'Deleting old executable...'
-            $maxRetries = 5
-            $retryCount = 0
-            $deleted = $false
-
-            while (-not $deleted -and $retryCount -lt $maxRetries) {
-                try {
-                    Remove-Item -Path {{ShellQuoting.QuotePowerShellArgument(fileSystem.Path.Combine(currentFolder, originalFileName))}} -Force -ErrorAction Stop
-                    $deleted = $true
-                }
-                catch {
-                    Write-Output 'Failed to delete {{originalFileName}}. Retrying in 2 seconds...'
-                    Start-Sleep -Seconds 2
-                    $retryCount++
-                }
-            }
-
-            if (-not $deleted) {
-                Write-Output 'Could not delete {{originalFileName}}. Update aborted.'
-                pause
-                exit 1
-            }
-
-            Write-Output 'Renaming new executable...'
-            try {
-                Rename-Item -Path {{ShellQuoting.QuotePowerShellArgument(fileSystem.Path.Combine(
-                currentFolder,
-                newFileName
-            ))}} -NewName {{ShellQuoting.QuotePowerShellArgument(originalFileName)}} -ErrorAction Stop
-            }
-            catch {
-                Write-Output 'Failed to rename {{newFileName}} to {{originalFileName}}. Update aborted.'
-                pause
-                exit 1
-            }
-
-            Write-Output 'Starting the updated application...'
-            Start-Process -FilePath {{ShellQuoting.QuotePowerShellArgument(fileSystem.Path.Combine(currentFolder, originalFileName))}}
-
-            Write-Output 'Cleaning up...'
-            Remove-Item -Path {{ShellQuoting.QuotePowerShellArgument(scriptFilePath)}} -Force
-
-            Write-Output 'Update completed successfully.'
-
+            try { Move-Item -LiteralPath {{replacement}} -Destination {{current}} -ErrorAction Stop }
+            catch { Move-Item -LiteralPath {{old}} -Destination {{current}} -ErrorAction SilentlyContinue }
+            Remove-Item -LiteralPath {{old}} -Force -ErrorAction SilentlyContinue
+            Start-Process -FilePath {{current}}
             """;
-
-        fileSystem.File.WriteAllText(scriptFilePath, scriptContent);
-
-        var processStartInfo = new ProcessStartInfo
-        {
-            FileName = "powershell.exe",
-            ArgumentList = { "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", scriptFilePath },
-            CreateNoWindow = false,
-            UseShellExecute = false,
-            WorkingDirectory = currentFolder,
-        };
-
-        return TryCatch(() => processes.Start(processStartInfo), errorMessage: "Failed to execute the update script.");
     }
 }

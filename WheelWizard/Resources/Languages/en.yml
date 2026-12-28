@@ -1,38 +1,23 @@
 ---
 en:
   action:
-    add_friend: Add Friend
     apply: Apply
     back: Back
-    browse: Browse
     cancel: Cancel
     change: Change
     change_mii: Change Mii
-    clone: Clone
-    convert_to_patches: Convert to patches
     copy_friend_code: Copy Friend Code
-    create_issue: Create issue
     delete: Delete
     disable_all: Disable All
     do_manually: Do manually
-    download_and_install: Download and Install
     duplicate: Duplicate
     edit: Edit
-    enable_all: Enable All
     export: Export
     favorite: Favorite
-    gamebanana_page: Gamebanana page
     import: Import
-    install: Install
     keep: Keep
     keep_editing: Keep editing
-    keep_installing: Keep installing
-    launch_dolphin: Launch Dolphin
     leave: Leave
-    link:
-      discord: Talk to us!
-      github: Source code
-      support: Support us!
     maybe_later: Maybe Later
     more_actions: More actions
     'no': 'No'
@@ -41,55 +26,29 @@ en:
     open_folder: Open Folder
     play: Play
     play_anyway: Play anyway
-    play_offline: Play Offline
-    quit: Quit
     randomize: Randomize
-    recomp_install_offline: Install offline-only
-    recomp_nand_copy: Make a copy
-    recomp_nand_share: Use directly
     redo: Redo
-    refresh: Refresh
     rename: Rename
-    report: Report
-    report_problem: Report a problem
-    retry: Retry
     revert: Revert
     save: Save
     save_external_mii: Add Mii to "My Miis"
     submit: Submit
     surprise_me: Surprise me
-    un_install: Uninstall
     undo: Undo
     unfavorite: Unfavorite
     update: Update
-    upload_crash_log: "Upload crash log"
     view_custom_chars: View Custom Characters
-    view_mod: View Mod
-    view_player_rwfc: View player on RWFC
-    view_profile: View Profile
-    view_room: View Room
     'yes': 'Yes'
+    continue: "Continue"
   attribute:
     all: All
-    average_room_vr: Average VR
     br_abbreviation: BR
     br_full: Battle Rating
-    date: Date
     description: Description
-    downloads: Downloads
-    enable_matches: Matches
-    enabled: Enabled
-    end_vr: End VR
-    friend_code: Friend Code
     gender: Gender
     gender_female: Female
     gender_male: Male
-    id: ID
-    images: Images
-    is_online: Is Online
-    likes: Likes
     losses: Losses
-    match: Match
     message: Message
     mii:
       beard_type: Beard Type
@@ -150,28 +109,20 @@ en:
       mole: Mole
       nose: Nose
     mod_name: Mods Name
-    name: Name
-    net_change: Net Change
     player_count: Players
     priority: Priority
     races_played: Races played
-    sort_by: Sort by
     speed: Speed
-    start_vr: Start VR
-    status: Status
     status_offline: Offline
-    status_online: Online
-    time_online: Time Online
     title: Title
     total_games_played: Total games played
     total_games_won: Total games won
-    type: Type
-    views: Views
     vr_abbreviation: VR
     vr_full: Versus Rating
-    vr_history: VR History
     wins: Wins
   category:
+    updates: "Updates"
+    uninstall: "Uninstall"
     about: About
     appearance: Appearance
     dolphin: Dolphin
@@ -184,73 +135,14 @@ en:
       empty: No options found
       remove: Remove %{option}
       search_placeholder: Search...
-    input:
-      invalid_number: Enter a number
   empty_content:
-    no_friends: You can add friends in-game
-    no_friends_title: No friends yet!
-    no_leaderboard: There are no ranked players available right now.
-    no_leaderboard_title: No leaderboard data
-    no_mii_name: Unknown Player
     no_miis: We can't read the Mii data from your system. Make sure you started the
       game at least once
     no_miis_title: No Miis yet!
-    no_mod_selected: Select a mod in the list to view its details
-    no_mod_selected_title: No mod selected
-    no_mods: Mods can alter how the game works. Start importing your first mod by
-      clicking the button below.
-    no_mods_title: No mods found
     no_profiles: You have to play the game at least once in order to see your profiles
       listed here
-    no_rooms: You might not have internet connection, or no-one might be playing.
-    no_rooms_title: No rooms found
-    no_vr_history: Friend code is required to load VR history.
-    no_vr_history_range: No VR history found for this range yet.
-    no_vr_history_title: No VR history
-  file_picker:
-    select_mod_file: Select Mod File
-  game_mode:
-    ctgp_c: CTGP-C
-    generic_regular: Regular
-    generic_vs: Versus
-    insane_banana_slip: Banana Slip
-    insane_blue_madness: Blueshell Madness
-    insane_bob_omb: Bob-omb Blast
-    insane_bumper_karts: Bumper Karts
-    insane_crazy_items: Crazy Items
-    insane_inf_accel: Infinite Acceleration
-    insane_item_rain: Item Rain
-    insane_item_rampage: Item Rampage
-    insane_kart: Insane Kart
-    insane_mush_dash: Mushroom Dash
-    insane_rand_items: Random Items
-    insane_riibalanced: Riibalanced
-    insane_shell_break: Shell Break
-    insane_ultras_vs: Ultras VS
-    insane_unfair_items: Unfair Items
-    luminous: Luminous
-    luminous_tt: Luminous TT
-    opt_150cc: OP 150CC
-    opt_r1: OP R1
-    opt_r2: OP R2
-    opt_r3: OP R3
-    opt_r4: OP R4
-    opt_tt: OP TT
-    private_room: Private Room
-    rr_150cc: RR 150CC
-    rr_150cc_ct: RR 150CC CTs
-    rr_200cc: RR 200CC
-    rr_batte_elim: RR Elimination Battle
-    rr_battle: RR Battle
-    rr_item_rain: RR Item Rain
-    rr_tt: RR Time Trial
-    rr_vanilla: RR Vanilla
-    unknown: Unknown Mode
-    wtp_150cc: WTP 150CC
-    wtp_200cc: WTP 200CC
-    wtp_item_rain: WTP Item Rain
-    wtp_styd: WTP STYD
-    wtp_tt: WTP Time Trial
+    page_not_found_title: "Page not found"
+    page_not_found: "Whoops, the developers might have made an oopsie: the page you were trying to reach doesn't exist"
   helper_note:
     creator_name_less10: Creator name must be less than 10 characters long.
     creator_name_less11: Creator name must be less than 11 characters long.
@@ -258,63 +150,29 @@ en:
   helper_text:
     30_fps: This setting will force the game to run in 30 FPS (default is 60)
     christmas_decorations: Santa hats, snow and lights during December
-    enable_animations: This enables the animations in the Wheel Wizard app
-    enable_recomp: Uses WiiCompiled as the home-page launcher. Turn this off to use
-      Dolphin and Retro Rewind instead.
+    enable_animations: This enables the animations in the Bozo Wizard app
     end_with_exe: Path must end with .exe
     end_with_x: 'Path can end with:'
     force_disable_wiimote: This setting disables Wiimote ingame, but enables it for
       the Wii channel
-    installed_version: 'Installed version: %{version}'
-    launch_rr_on_startup: Automatically launches Retro Rewind when Wheel Wizard starts
     launch_with_dolphin: Will launch dolphins main window along with the game
     loading_miis: Shows your Mii playing with the progress bar on loading popups
-    must_set_game_path: You must select your Mario Kart Wii game file before you can
-      start playing WiiCompiled
-    must_set_paths: You must set these 3 paths before you can start playing Retro
-      Rewind
+    must_set_paths: You must set these 3 paths before you can start playing
     optional: Optional
     recommended: This setting will change certain dolphin settings to reduce stuttering
       and lag spikes
-    recomp_clone_dolphin_data: Copies Dolphin's current saves, Miis, and Wii settings
-      into private WiiCompiled data.
-    recomp_dolphin_data_not_found: Set an existing Dolphin User Folder in Location
-      Settings first. It must contain a Wii folder.
-    recomp_graphics_api: Only the graphics APIs that run WiiCompiled reliably on this
-      system are offered.
-    recomp_gx_worker: Draws the game on its own thread so it runs faster. Turn this
-      off if you get crashes or broken graphics. Takes effect the next time the game
-      starts.
-    recomp_needs_newer_windows: WiiCompiled needs Windows 10 version 1903 or newer.
-    recomp_prevent_stutters: While a shader is still compiling, the objects that need
-      it are skipped for a few frames instead of the whole game stalling until it
-      is ready. You get a tiny bit of pop-in instead of a stutter.
-    recomp_share_dolphin_data: WiiCompiled and Dolphin use the same saves, Miis, and
-      Wii settings.
-    recomp_shared_nand_warning: Do not run Dolphin and WiiCompiled at the same time
-      while sharing NAND data.
-    recomp_use_dolphin_data: Use Dolphin's existing Wii folder in place so WiiCompiled
-      shares saves, Miis, and Wii settings. A change takes effect the next time WiiCompiled
-      launches.
     renderer: Selects the graphics backend Dolphin uses to render the game.
     resolution_scale: 1x is the native resolution
-    retro_rewind_folder: Opens the folder containing the installed Retro Rewind files.
-    retro_rewind_version: 'Installed version: %{version}'
     select_dolphin_linux: Select a Dolphin executable or enter a launch command
     select_dolphin_macos: Select Dolphin.app
     topbar:
       location_warning: Settings are disabled, complete the location settings first
     v_sync: Synchronizes the game's frame rate with your display to prevent screen
       tearing.
-    wh_wz_language: Changes the language used by Wheel Wizard, not the in-game language.
-    wheel_wizard_data_folder: Choose where Wheel Wizard stores its files. Moving may
+    wh_wz_language: Changes the language used by Bozo Wizard, not the in-game language.
+    wheel_wizard_data_folder: Choose where Bozo Wizard stores its files. Moving may
       take a while.
   hover:
-    friends_online:
-      none: There are currently no friends online
-      one: There is currently 1 friend online
-      other: There are currently %{count} friends online
-    friends_page_disclaimer: To add friends you need to add them in-game.
     mii_editor:
       add: Add %{part}
       bigger: Bigger
@@ -328,38 +186,44 @@ en:
       rotate_left: Rotate left
       rotate_right: Rotate right
       smaller: Smaller
-    players_online:
-      none: There are currently no players online
-      one: There is currently 1 player online
-      other: There are currently %{count} players online
     primary_profile: The primary profile is used as reference in the wheel wizard
       client
-    region_from_game: Your save region follows the region of your Mario Kart Wii game
-      file
-    rooms_online:
-      none: There are currently no active rooms
-      one: There is currently 1 room active
-      other: There are currently %{count} rooms active
-    rooms_page_disclaimer: |-
-      Please note that this page does not offer any functionality to join a room directly.
-      To join a specific room, you'll need to either join through a friend, or hope to join it by joining the online servers.
+    region_from_game: "Every mod has its own licences: pick the mod in My mods. The region is that of your Mario Kart Wii game."
   list_title:
-    friends: Friends
     miis: Miis
-    players: Players
-    rooms: Rooms
   message_error:
-    abort_rr:
-      extra:
-        failed_update_apply: Failed to apply an update. Aborting.
-        failed_update_delete: Failed to delete files for the update. Aborting.
-        invalid_file_path: |-
-          Invalid file path detected. Please contact the developers.
-          Server error:  %{error}
-      title: Aborting RR Update
+    save_in_use:
+      extra: "Close Dolphin before changing a license. The game writes its own save and would undo the change."
     data_folder_move:
       title: Failed to move data
-      busy: Wait for the current Retro Rewind operation or data folder move to finish, then try again.
+      busy: Wait for the current installation or data folder move to finish, then try again.
+      unresolved: "Bozo Wizard couldn't resolve the selected folder. Please choose a different location."
+      old_not_deleted:
+        title: "Unable to delete old data folder"
+        extra: "The previous Bozo Wizard data folder could not be removed.\n\nOld location:\n%{old}\n\nNew location:\n%{new}\n\nSelect Revert to undo the move or Continue to keep using the new folder and leave the old files."
+      failed: "Failed to move the Bozo Wizard data folder."
+      partial:
+        title: "Revert changes?"
+        extra: "Bozo Wizard left a partial copy in:\n%{path}\n\nChoose Revert to delete it now, or Continue to leave the files in place."
+        not_removed: "Unable to remove partial files"
+      not_created: "Unable to create the selected folder: %{error}"
+      not_empty: "The selected folder must be empty. Please choose an empty folder."
+      move_failed: "Failed to move Bozo Wizard files: %{error}"
+      copy_failed: "Failed to copy Bozo Wizard files."
+      verify_failed: "Failed to verify Bozo Wizard files."
+      not_remembered: "Warning: Files were moved successfully, but failed to persist the setting: %{error}"
+      old_left: "Files were moved successfully, but the old folder '%{path}' could not be deleted. You may need to remove it manually."
+      invalid_path: "Invalid folder path: %{error}"
+      previous_unverified: "Could not verify the previous data folder: %{error}"
+      not_saved: "Failed to persist Bozo Wizard data folder setting: %{error}"
+      new_left: "Reverted to the previous folder, but failed to remove the new folder '%{path}': %{error}"
+      partial_left: "Failed to remove the partially copied folder '%{path}': %{error}"
+      no_folder: "Please select a valid folder."
+      inside: "The selected folder is inside the current Bozo Wizard data folder. Please choose a different folder."
+      contains: "The selected folder contains the current Bozo Wizard data folder. Please choose a different folder."
+      is_file: "The selected path points to a file. Please choose an empty folder instead."
+      is_drive: "Selecting a drive or root directory is not allowed. Please choose an empty folder."
+      unreadable: "Bozo Wizard can't read the selected folder: %{error}"
     failed_change_mii:
       title: Failed to Change Mii
     failed_change_name:
@@ -370,100 +234,108 @@ en:
       extra: The installation of Dolphin Emulator failed. Please try manually installing
         Flatpak Dolphin.
       title: Failed to install Dolphin
-    failed_load_leaderboard: Could not load leaderboard.
-    failed_retrieve_mod:
-      title: Failed to retrieve mod info
-    failed_vr_history: Failed to load VR history
-    game_crashed:
-      extra: "The game stopped because %{reason}. Uploading the crash log helps us find and fix the problem."
-      title: "WiiCompiled crashed"
     generic_error:
       title: An error occurred.
+      extra: "Something went wrong!"
     invalid_game_file:
       title: Not a Mario Kart Wii game
-      unreadable: Wheel Wizard couldn't read this file as a Wii disc image.
+      unreadable: Bozo Wizard couldn't read this file as a Wii disc image.
       wrong_game: This file is %{name} (%{id}). Please select a Mario Kart Wii disc
         image.
-    last_session_crashed:
-      extra: "Uploading the crash report helps us find and fix the problem. The game starts once you close this message."
-      title: "Your last Retro Rewind session crashed"
-    mod_download_fail:
-      extra: 'An error occurred during download: %{error}'
-      title: Mod download failed.
-    no_mod_folder:
-      extra: Mod folder does not exist
     restart_admin_fail:
       extra: Failed to restart with administrator rights.
+    license:
+      invalid: "Invalid license index. Please select a valid license."
+      changed: "This license changed since it was loaded. Please try again."
+      empty: "This license is empty."
+      empty_name: "Cannot set name to an empty name."
+      no_mii: "This license has no Mii data or is incomplete.\nPlease use the Mii Channel to create a Mii first."
+      save_not_ready: "Invalid save data or config is not setup properly."
+      save_invalid: "Invalid save data"
+    game_file:
+      not_set: "No game file is set."
+      not_found: "Game file not found: %{path}"
+      not_wii: "This file is not a Wii disc image."
+      no_game: "This disc has no game partition."
+      not_disc: "This file is not a GameCube or Wii disc image."
+    managed_dolphin:
+      same_folder: "This data is already the one in use."
+      cancelled: "The Dolphin download was cancelled."
+      cannot_install: "Bozo Wizard cannot install Dolphin on this system."
+      not_installed: "The managed Dolphin is not installed."
+      location_not_saved: "Bozo Wizard could not save the managed Dolphin location."
+      no_user_folder: "Dolphin was installed, but its user folder could not be found."
+      user_folder_not_saved: "Bozo Wizard could not save the managed Dolphin user folder."
+      cannot_manage: "Bozo Wizard cannot manage Dolphin on this system."
+      copy_failed: "Bozo Wizard could not copy your Dolphin data: %{error}"
+      cannot_update: "Bozo Wizard does not manage a Dolphin it can update here."
+      in_use: "Switch to another Dolphin before removing the managed one."
+      folder_in_use: "Your Dolphin still uses the folder Bozo Wizard installed Dolphin into."
+      remove_failed: "Bozo Wizard could not remove the managed Dolphin: %{error}"
+      no_build: "Dolphin does not publish a build for this system."
+      install_failed: "Bozo Wizard could not install Dolphin: %{error}"
+      still_running: "Close Dolphin and try again; it is still running from the folder Bozo Wizard needs to update."
+      swap_failed: "The new Dolphin could not be put in place: %{error}"
+    download:
+      title: "Download error"
+    dolphin_launch:
+      title: "Failed to launch Dolphin"
+      extra: "Reason: %{reason}"
+      cancelled: "Dolphin launch was cancelled."
+      updating: "Dolphin launch did not proceed because an update was requested."
+    mii:
+      copy_failed: "Failed to copy Mii"
+      db_exists: "Database already exists."
+      not_found: "Mii not found"
+      db_missing:
+        title: "RFL_DB.dat not found"
+        extra: "The RFL_DB.dat file could not be found."
+      db_corrupt:
+        title: "Corrupt Mii Database"
+        extra: "Corrupt Mii database (bad CRC 0x%{actualCrc}, expected 0x%{expectedCrc})."
+      invalid:
+        title: "Invalid Mii data"
+        extra: "The Mii '%{error}' is invalid."
+      editor: "Cant open Mii Editor"
   message_success:
     data_folder_moved:
       extra: |-
-        Wheel Wizard data is now stored in:
+        Bozo Wizard data is now stored in:
         %{path}
       title: Data folder updated
     mii_changed: Mii changed successfully
-    mod_converted_to_patches:
-      title: Converted to patches
-    mod_installed:
-      extra: Mod '%{modName}' installed successfully.
-      title: Successfully installed mod!
-    patch_conversion_notes: 'Note(s): %{amount}'
-    patch_conversion_result: Converted %{fileCount} file(s) into %{patchCount} patch
-      file(s).
-    patch_conversion_skipped: Left %{amount} file(s) unchanged because they could
-      not be converted.
-    rr_up_to_date:
-      title: Retro Rewind is up to date.
     settings_saved:
       title: Settings saved successfully!
+    data_folder_reverted:
+      title: "Data folder move reverted"
+      extra: "Bozo Wizard will continue using:\n%{path}"
+    partial_files_removed:
+      title: "Partial files removed"
+      extra: "Removed folder:\n%{path}"
+    generic:
+      extra: "Completed successfully!"
   message_warning:
     already_running:
-      title: Wheel Wizard is already running
-      extra: Another Wheel Wizard is open but not responding. Close it or wait for it to finish, then open Wheel Wizard again.
-    award_archive:
-      title: Launch blocked by Award.szs
-      mods: |-
-        A mod's Award.szs replaces both the podium models and the awards screen. This can crash Retro Rewind at the end of a cup.
-
-        Open Patches and disable the affected mods, then launch again. Each line starts with the mod name.
-
-        %{files}
-
-        To keep a mod enabled, right-click it, choose Open Folder and move only Award.szs out of the mod folder.
-      files: |-
-        A loose Award.szs replaces both the podium models and the awards screen. This can crash Retro Rewind at the end of a cup.
-
-        Move each file listed below out of the Patches folder, then launch again. You can keep your other patches.
-
-        %{files}
+      title: Bozo Wizard is already running
+      extra: Another Bozo Wizard is open but not responding. Close it or wait for it to finish, then open Bozo Wizard again.
     cannot_delete_fav_mii:
       extra: One or more of the selected Mii(s) is a favorite. Miis can only be deleted
         if they are not favorites to prevent accidental deletions.
       title: Cannot delete favorite Mii(s)
-    cant_view_mod:
-      extra:
-        not_from_browser: Cannot view mod that was not installed through the mod browser.
-        something_else: Something went wrong when trying to open the selected mod.
-      title: Cannot view this mod.
-    could_not_convert_mod:
-      title: Could not convert mod
-    discord_invite_needs_wiicompiled:
-      extra: Discord invites to Retro Rewind rooms only work with WiiCompiled. Turn on
-        WiiCompiled in Wheel Wizard's settings to accept them.
-      title: Discord invites need WiiCompiled
     dolphin_not_found:
       extra: Dolphin Emulator folder not automatically found. Please try and find
         the folder manually, click 'help' for more information.
       title: Dolphin Emulator Folder Not Found
     dolphin_could_not_close:
       title: Dolphin is still running
-      extra: Wheel Wizard is not allowed to close Dolphin. This can happen when Dolphin runs as administrator. Close Dolphin yourself, then launch again. If you can't see its window, end it in Task Manager or restart your computer.
+      extra: Bozo Wizard is not allowed to close Dolphin. This can happen when Dolphin runs as administrator. Close Dolphin yourself, then launch again. If you can't see its window, end it in Task Manager or restart your computer.
     dolphin_tool_selected:
       extra: You selected DolphinTool.exe. Please choose Dolphin.exe (the Dolphin
         emulator executable) instead.
       title: Wrong Dolphin executable selected
     dolphin_version_unverified:
       extra: |-
-        Wheel Wizard could not read the version of the Dolphin Emulator you have configured, so it cannot tell whether it has the security fixes.
+        Bozo Wizard could not read the version of the Dolphin Emulator you have configured, so it cannot tell whether it has the security fixes.
 
         Please check yourself that you are on %{minimumVersion} or newer. Older versions have a known security issue where malicious game files, mods, or cheating online players can infect your PC with malware.
       title: Could not verify your Dolphin Emulator version
@@ -471,6 +343,7 @@ en:
       extra: Can't check for updates right now. You might not be connected to the
         internet or the server might be down.
       title: Failed to check for updates
+      with_error: "An error occurred while checking for updates. Please try again later.\nError: %{error}"
     invalid_name:
       extra:
         mod_name_exists: A mod with the name '%{modName}' already exists.
@@ -478,12 +351,6 @@ en:
     invalid_paths:
       extra: Please ensure all paths are correct and try again.
       title: Invalid Paths.
-    mod_name_empty:
-      extra: Please provide a mod name.
-      title: Mod name can't be empty.
-    mod_name_invalid:
-      extra: Mod name contains invalid characters.
-      title: Mod name Invalid.
     multiple_files_selected:
       title: Multiple Files Selected
     no_connect_server:
@@ -491,108 +358,147 @@ en:
       title: Could not connect to the server
     not_find_dolphin:
       extra: Could not find Dolphin Emulator, please set the path in settings
-    not_find_game:
-      extra: Could not find the game, please set the path in settings
-    recomp_operation_cancelled:
-      extra: The operation was stopped before it finished. You can start it again
-        whenever you're ready.
-      title: WiiCompiled operation cancelled
-    recomp_unsupported_disc:
-      title: Unsupported game image
-      extra: WiiCompiled needs an original, unmodified Mario Kart Wii disc image from a supported region. Select a different game file and try again.
-    recomp_damaged_disc:
-      title: Damaged game image
-      extra: The disc image is damaged or incomplete. Verify it in Dolphin (right-click the game, then Properties, then Verify), or dump or convert it again, then select it and try again.
-    recomp_download_timeout:
-      title: WiiCompiled download timed out
-      extra: Check your internet connection and try the download again.
-    recomp_installation_busy:
-      title: WiiCompiled is already in use
-      extra: Close the running game or wait for the current installation or repair to finish, then try again.
-    recomp_steam_os:
-      title: WiiCompiled needs build tools on SteamOS
-      extra: SteamOS is missing files needed to build WiiCompiled. Install the Wheel Wizard Flatpak from Flathub, then open it and run WiiCompiled setup again.
-      link: Open Wheel Wizard on Flathub
     disk_full:
       title: Not enough disk space
-      extra: Free up space on the drives used for downloads, Wheel Wizard data and WiiCompiled, then retry. Updates need room to unpack. On Linux, check your local app data folder (usually ~/.local/share or ~/.var/app for Flatpak).
-    recomp_linux_tools:
-      title: Missing Linux build tools
-      extra: Install the C and C++ development tools for your distribution (base-devel on Arch, build-essential on Ubuntu or Debian), then retry in Wheel Wizard. You can also play with Dolphin.
-    recomp_mac_tools:
-      title: Missing macOS development files
-      extra: Install or update Xcode Command Line Tools, then retry in Wheel Wizard. If they are already installed, reinstall them.
+      extra: Free up space on the drives used for downloads and Bozo Wizard data, then retry. Updates need room to unpack. On Linux, check your local app data folder (usually ~/.local/share or ~/.var/app for Flatpak).
     download_interrupted:
       title: Download interrupted
-      extra: Check your internet connection and retry the download in Wheel Wizard.
-    recomp_app_control:
-      title: Windows blocked WiiCompiled
-      extra: Windows blocked WiiCompiled or one of its tools. Check Windows Security under App & browser control for Smart App Control, or ask your administrator to allow the blocked program. You can also choose Dolphin in Wheel Wizard.
-    unable_download_mod:
-      extra: Files could not be found.
-      title: Unable to download the mod
+      extra: Check your internet connection and retry the download in Bozo Wizard.
     unable_update_wh_wz:
       extra:
         reason_location: |-
-          Unable to update Wheel Wizard. Please ensure the application is located in a folder that can be written to.
+          Unable to update Bozo Wizard. Please ensure the application is located in a folder that can be written to.
           Could not find current folder.
         reason_network: |-
-          Unable to check if Wheel Wizard is up to date.
+          Unable to check if Bozo Wizard is up to date.
           You might be experiencing network issues.
-      title: Unable to update Wheel Wizard.
-  mod_browser:
-    all_skins: All characters and skins
-    all_types: All types
-    all_ui: All UI categories
-    apply_filters: Apply filter
-    empty_body: Try another search or adjust your filters.
-    empty_title: No matching mods
-    filters: Filters
-    load_error: Couldn't load mods from GameBanana. Check your connection and try
-      again.
-    loading: Loading mods…
-    mod_type: Mod type
-    my_mods: My mods
-    patches: Patches
-    patches_only: Patches only
-    retry: Try again
-    search_placeholder: Search mods
-    short_search: Enter at least 2 characters to search.
-    skin_types: Characters and skins
-    title: Browse mods
-    ui_types: UI categories
-  mod_library:
-    priority: Load priority
-    reorder: Drag to reorder
+      title: Unable to update Bozo Wizard.
+    no_other_miis:
+      title: "No Miis Found"
+      extra: "There are no other Miis available to select."
+  mod_packs:
+    add: 'Add mod'
+    disabled: 'Off'
+    failed: 'That did not work'
+    from_archive: 'Add from a file'
+    from_folder: 'Add from a folder'
+    games:
+      all: "All"
+      average: "average %{rating} VR"
+      full: "Full"
+      hide_players: "Hide players"
+      join: "Join"
+      join_note: "Join starts the mod. In the game, go online and look for a VS race: it only looks for the room you picked for about 3 minutes, then for any other. You get in once a race starts."
+      mirror: "Mirror"
+      no_mods: "Add a mod that is played online, such as FKW, to see its games."
+      none: "No games right now"
+      none_open: "No game you can join"
+      none_open_text: "There are games, but they are full or between races."
+      none_text: "Start the first one: go online in the game and look for others. A game shows up here as soon as two players have found each other."
+      note: "Start the mod and look for a game online. This version of the mod picks by itself which one you join."
+      only_open: "Only ones I can join"
+      race: "Race %{number}"
+      retry: "WiiLink does not answer. Trying again every minute."
+      seats: "%{players} of %{max} players"
+      show_players: "Show players"
+      start: "Start %{name}"
+      title: "Games"
+      unknown: "Its games cannot be told apart"
+      with: "With %{names}"
+    installing: 'Installing…'
+    online:
+      closed: "Between races"
+      friends:
+        one: '1 friend'
+        other: '%{count} friends'
+      loading: "Looking who is online…"
+      no_region: "This mod has no online region of its own, so its rooms look the same as all others on WiiLink. Only rooms with your friends are listed."
+      no_rooms: "No rooms right now"
+      on_server:
+        one: '1 online on WiiLink'
+        other: '%{count} online on WiiLink'
+      open: "You can join"
+      other_rooms: "Friends elsewhere"
+      other_rooms_note: "Private rooms, or rooms of other mods."
+      players:
+        one: '1 player'
+        other: '%{count} players'
+      rooms:
+        one: '1 room'
+        other: '%{count} rooms'
+      unavailable: "Online status unavailable"
+    options: 'Options'
+    remove: 'Delete %{name}?'
+    remove_extra: 'Its files are deleted from the launcher, including anything you added to its folder. Its save is kept.'
+    reset: 'Restore default options'
+    running: 'In game'
+    setup_needed: 'Set up Dolphin and the game file in the settings first.'
+    starting: 'Starting'
+    title: 'My mods'
+    install_error:
+      file_type: "Choose a .zip, .7z or .rar file."
+      unsafe_archive: "The archive contains a file outside of its own folder."
+      none_found: "No mod was found. A mod has a folder named \"riivolution\"."
+      no_folder: "There is no folder named \"riivolution\"."
+      empty_folder: "The \"riivolution\" folder has no mod in it."
+      files_missing: "The mod's files are missing: %{files}."
+      failed: "The mod could not be installed: %{error}"
+      not_a_mod: "This file does not describe a mod."
+      other_game: "This mod is for another game (%{game})."
+      no_options: "This mod has nothing to turn on."
+      unreadable: "This mod cannot be read: %{error}"
+    launch_failed: "Failed to launch %{name}: %{error}"
+    dolphin_first: "Dolphin gets installed first."
+    wiicompiled:
+      already_made: "I already have it"
+      build: "Compile"
+      build_note: "Makes a program for this PC. %{download} MB to download, %{space} GB of disk, and it takes a while."
+      build_again_note: "Makes a program for this PC. Nothing left to download."
+      rebuild: "The mod changed: compile again"
+      downloading: "Downloading what is needed. You can go on using the launcher."
+      preparing: "Getting your game ready. Only the first time."
+      compiling: "Compiling. The PC may be slower for a while."
+      busy: "Something is still being compiled or moved. Try again in a moment."
+      game_needed: "First choose the Mario Kart Wii file in the settings."
+      not_europe: "WiiCompiled needs the European (PAL) version of Mario Kart Wii."
+      no_space: "WiiCompiled needs %{size} GB of free disk space the first time."
+      source_failed: "Could not download MKW100, which makes the WiiCompiled version. Check your internet connection and try again."
+      build_failed: "Compiling failed: %{error}\n\nEverything that happened is in %{log}. Trying again goes on from what is done."
+      close_title: "Close while compiling?"
+      close_extra: "It stops, and goes on from what is done when you press Compile again."
+      missing: "%{file} is not there. Compile it first."
+      note: "Offline, with its own save. Press F10 in the game for options."
+      pick: "Choose %{file}"
+      unavailable: "There is no WiiCompiled version of this mod yet"
+      wrong_file: "The WiiCompiled version of this mod is called %{file}."
+    native:
+      install: "Install"
+      size: "%{size} MB to download"
+      update: "Update to %{version}"
+      busy: "Another mod is being installed. Try again in a moment."
+      unavailable: "The mod could not be found on GitHub. Check your internet connection and try again."
+      damaged: "The downloaded file is damaged. Try again."
   onboarding:
-    data_title: "Where should Wheel Wizard keep its files?"
-    data_body: "Retro Rewind and WiiCompiled are downloaded into this folder and need about 20 GB of free space together. You can change this later in Settings too."
-    data_free_space: "%{size} free on %{drive}"
     data_change: "Choose another folder"
-    choice_title: "Welcome to Wheel Wizard"
-    choice_body: "Let's get Retro Rewind ready. How do you want to play?"
-    choice_dolphin: "Dolphin"
-    choice_dolphin_description: "Play in the Dolphin emulator. Works on every system."
-    choice_wiicompiled: "WiiCompiled"
-    choice_wiicompiled_description: "A native PC version of the game. Smoother and faster to start."
     back: "Back"
     continue: "Continue"
     retry: "Retry"
-    report: "Report this problem"
-    report_short: "Report"
-    dolphin_title: "Set up Dolphin"
-    dolphin_body: "Wheel Wizard needs Dolphin to run Retro Rewind."
-    dolphin_detected_title: "We found Dolphin"
-    dolphin_detected_version: "Version %{version}"
-    dolphin_use_other: "Use a different Dolphin"
     dolphin_managed: "Download and manage Dolphin for me"
-    dolphin_managed_description: "Wheel Wizard installs the latest Dolphin and keeps it up to date."
-    dolphin_managed_description_flatpak: "Wheel Wizard installs the official Dolphin Flatpak and keeps it up to date."
+    dolphin_managed_description: "Bozo Wizard installs the latest Dolphin and keeps it up to date."
+    dolphin_managed_description_flatpak: "Bozo Wizard installs the official Dolphin Flatpak and keeps it up to date."
     dolphin_own: "I already have Dolphin"
     dolphin_own_description: "Select the Dolphin you already use."
+    wiicompiled: "I use WiiCompiled"
+    wiicompiled_description: "No Dolphin: each mod becomes a program for this PC, offline. You compile it on the page of the mod. Only Formula Kart Wii for now."
+    wiicompiled_not_europe: "Needs the European (PAL) version of the game."
+    mods_body_wiicompiled: "Add the file of Formula Kart Wii to play it with WiiCompiled. For other mods the launcher installs Dolphin when you play them."
+    ready_body_wiicompiled: "Press Compile on the page of the mod, then play. F10 in the game opens the options, also for the controller."
+    mod_available_dolphin: "Ready to download. Needs Dolphin."
+    mod_installed_dolphin: "Installed. Needs Dolphin."
+    mod_installed_build: "Installed. You compile it on its page."
     dolphin_enter_command: "Enter a launch command instead"
     dolphin_invalid: "This Dolphin could not be used. Please select the Dolphin program itself."
-    dolphin_user_folder_invalid: "Wheel Wizard could not find a user folder for this Dolphin."
+    dolphin_user_folder_invalid: "Bozo Wizard could not find a user folder for this Dolphin."
     dolphin_installing_title: "Installing Dolphin"
     dolphin_installing: "Installing Dolphin"
     dolphin_downloading: "Downloading Dolphin"
@@ -601,56 +507,63 @@ en:
     dolphin_install_failed: "Dolphin could not be installed."
     dolphin_select_own_instead: "Select my own Dolphin instead"
     dolphin_missing_extension_title: "Dolphin extension missing"
-    dolphin_missing_extension_body: "This Wheel Wizard Flatpak needs its Dolphin extension. Run this command, then restart Wheel Wizard:"
-    import_title: "Use your Dolphin data?"
-    import_body: "We found Dolphin data on this computer. Wheel Wizard can copy your Miis, saves and controller settings into the new Dolphin. Your existing Dolphin stays untouched."
-    import_use: "Copy my data"
-    import_fresh: "Start fresh"
+    dolphin_missing_extension_body: "This Bozo Wizard Flatpak needs its Dolphin extension. Run this command, then restart Bozo Wizard:"
     import_failed: "Your Dolphin data could not be copied."
-    game_title: "Select your game"
-    game_body: "Choose your Mario Kart Wii disc image. Wheel Wizard never uploads or changes it."
-    game_pick: "Select game file"
-    game_drop: "or drop it here"
-    nand_title: "Use your Dolphin Miis and saves?"
-    nand_body: "WiiCompiled can use the Miis and licenses from your Dolphin."
-    nand_share: "Share with Dolphin"
-    nand_share_description: "Both use the same Miis and saves. Changes show up in both."
-    nand_copy: "Copy them"
-    nand_copy_description: "WiiCompiled gets its own copy. Dolphin is never touched."
-    nand_fresh: "Start fresh"
-    nand_fresh_description: "WiiCompiled starts with its own empty data."
-    wiicompiled_title: "Installing WiiCompiled"
-    wiicompiled_waiting: "Waiting for Retro Rewind to finish downloading"
-    wiicompiled_failed: "WiiCompiled could not be installed."
-    rr_downloading: "Downloading Retro Rewind · %{percent}%"
-    rr_extracting: "Unpacking Retro Rewind · %{percent}%"
-    rr_failed: "Retro Rewind download failed"
-    rr_ready: "Retro Rewind is ready"
-    rr_missing: "Retro Rewind is not installed yet."
-    rr_installing_button: "Installing %{percent}%"
-    rr_moving: "Moving Retro Rewind · %{percent}%"
     dolphin_update_title: "Dolphin update available"
-    dolphin_update_body: "Dolphin %{version} is available. Wheel Wizard can update the Dolphin it manages for you now."
+    dolphin_update_body: "Dolphin %{version} is available. Bozo Wizard can update the Dolphin it manages for you now."
     dolphin_update_action: "Update"
     dolphin_update_later: "Later"
-    managed_dolphin_label: "Managed by Wheel Wizard"
-    managed_dolphin_switch: "Let Wheel Wizard manage Dolphin"
-    managed_dolphin_switch_question: "Wheel Wizard will install its own Dolphin and copy your Miis, saves and controller settings into it. Your current Dolphin stays untouched."
+    managed_dolphin_label: "Managed by Bozo Wizard"
+    managed_dolphin_switch: "Let Bozo Wizard manage Dolphin"
+    managed_dolphin_switch_question: "Bozo Wizard will install its own Dolphin and copy your Miis, saves and controller settings into it. Your current Dolphin stays untouched."
     managed_dolphin_remove: "Remove managed Dolphin"
-    managed_dolphin_remove_question: "This deletes the Dolphin Wheel Wizard installed, including its Miis and saves (%{size}). Your own Dolphin is not affected."
-    repair_dolphin: "Wheel Wizard can't find Dolphin. It may have been moved or removed."
-    repair_user_folder: "Wheel Wizard can't find your Dolphin folder. Is the drive it's on connected?"
-    repair_game: "Wheel Wizard can't find your game file. Is the drive it's on connected?"
-    repair_action: "Fix in Settings"
+    managed_dolphin_remove_question: "This deletes the Dolphin Bozo Wizard installed, including its Miis and saves (%{size}). Your own Dolphin is not affected."
+    game_title: "Your game"
+    game_body: "To play you need the file of your Mario Kart Wii disc. It stays on your computer and is never changed."
+    game_pick: "Select game file"
+    game_drop: "Or drop it here. %{formats} will do."
+    game_change: "%{file} · press to change it"
+    game_not_europe: "Some mods do not run on this version: HNS Plus, for one, needs the European one (PAL)."
+    dolphin_only_title: "Dolphin"
+    dolphin_only_body: "The program that runs Mario Kart Wii on a computer."
+    dolphin_title: "What you play with"
+    dolphin_body: "Dolphin runs Mario Kart Wii with every mod. WiiCompiled turns a mod into a program for your PC."
+    dolphin_current: "Keep the current Dolphin"
+    dolphin_found: "Use the Dolphin we found"
+    data_place: "Bozo Wizard's files, with the mods and a downloaded Dolphin, go here:"
+    data_place_free: "%{folder} (%{size} free)"
+    wii_title: "Your data"
+    wii_body: "Optional. If you have played before, you can bring your Miis and progress. New mods start with a copy of your progress."
+    import_use: "Copy them from my Dolphin"
+    nand_pick: "Select a NAND"
+    nand_copy: "The folder with the memory of a Wii or of another Dolphin. It is copied, and the original stays as it is."
+    nand_link: "Your Dolphin already has its own. If you pick another one, it will use and change that folder."
+    nand_invalid: "This folder is not a NAND: it has to contain the folders title and shared2. If you have a nand.bin file, open it in Dolphin first with Tools, Manage NAND."
+    nand_done: "Done. It has: %{contents}."
+    nand_done_empty: "Done. It has no Miis and no Mario Kart Wii progress."
+    nand_miis: "Miis"
+    nand_save: "Mario Kart Wii progress"
+    mods_title: "Your mods"
+    mods_body: "Pick what to start with. You can add more at any time."
+    mods_add_description: "Select a .zip, .7z or .rar file, or drop it here."
+    mod_available: "Ready to download"
+    mod_installed: "Installed"
+    mod_installed_wiicompiled: "Installed. Also plays with WiiCompiled: pick it below Play."
+    ready_title: "All set"
+    ready_body: "Only the controller is left. Without changing anything you play with the keyboard."
+    ready_again: "You can run this setup again from Settings."
+    controls: "Set up the controls"
+    controls_description: "Opens Dolphin. Press Controllers, pick yours, then close Dolphin and come back here."
+    skip: "Skip"
+    start: "Start"
+    leave: "Leave"
+    run_again: "Run the first-time setup again"
   option:
     christmas_decorations: Christmas Decorations
     dolphin_emulator_exe: Dolphin Emulator executable
     dolphin_user_path: Dolphin User Folder
     enable_animations: Enable Animations
-    enable_recomp: Enable WiiCompiled (beta)
     force_disable_wiimote: Force Disable Wiimote
-    installation_folder: Installation Folder
-    launch_rr_on_startup: Launch Retro Rewind On Startup
     launch_with_dolphin: Launch Game With Dolphin Window
     loading_miis: Loading Screen Miis
     make_primary: Make Primary
@@ -659,124 +572,35 @@ en:
     open_game_folder: Open Game Folder
     open_save_folder: Open Save Folder
     recommended: Recommended Settings
-    recomp_clone_dolphin_data: Clone Dolphin NAND
-    recomp_graphics_api: Graphics API
-    recomp_gx_worker: Separate graphics thread
-    recomp_installation: WiiCompiled Installation
-    recomp_prevent_stutters: Prevent stutters
-    recomp_resolution: Resolution
-    recomp_share_dolphin_data: Share NAND data with Dolphin
-    recomp_use_dolphin_data: Share Dolphin save data
-    reinstall: Reinstall RR
     renderer: Renderer
     reset_data_folder: Use default location
-    retro_rewind_folder: Retro Rewind Folder
-    retro_rewind_installation: Retro Rewind Installation
-    save_folder: Save Folder
     show_fps: Show FPS
     v_sync: VSync
-    wh_wz_language: Wheel Wizard Language
-    wheel_wizard_data_folder: Wheel Wizard data folder
+    wh_wz_language: Bozo Wizard Language
+    wheel_wizard_data_folder: Bozo Wizard data folder
     window_scale: Window Scale
   page_title:
-    friends: Friends
-    home: Home
-    leaderboard: Leaderboard
-    mods: My Stuff
     my_miis: My Miis
     my_profiles: My profiles
-    patches: Patches
-    room_details: Room Details
-    rooms: Rooms
     settings: Settings
-  patch:
-    incompatible_mod:
-      message: This mod is incompatible with other mods. Launching with this mod enabled
-        may cause incorrect behavior or crashes. Consider converting it to patches
-        by right-clicking the mod.
-      title: INCOMPATIBLE MOD
   placeholder:
     enter_mii_name: Enter Mii name...
-    enter_mod_name: Enter mod name...
     enter_path: Enter desired path here...
     enter_text_here: Enter text here...
-    search_for_players: Search For Players...
-    search_mod: Search for mods...
-  placement:
-    first: Champion
-    other: "#%{rank}"
-    second: 2nd Place
-    third: 3rd Place
   popup_title:
     mii_editor: Mii Editor
     mii_selector: Mii Selector
-    mod_browser: Mod Browser
-    mod_details: Mod Details
-  problem_report:
-    category: What is it about?
-    category_friends: Friends
-    category_launching: Launching the game
-    category_miis: Miis
-    category_mods: Mods
-    category_other: Something else
-    category_vr: VR or BR
-    contact: Discord name (optional)
-    contact_placeholder: Only if you're okay with us messaging you
-    counter: "%{length} / %{max}"
-    data_notice: Logs and info about your setup may be sent with your report.
-    description: What happened?
-    description_placeholder: What did you see, what did you expect, and what were you doing?
-    intro: Something not working right? Tell us what happened and we'll look into it.
-    send: Send
-    sending: Sending...
-    sent_extra: We read every report, but we can't reply here. Fixes come with Wheel Wizard updates.
-    sent_id: "Report ID: %{id} (copied)"
-    sent_id_not_copied: "Report ID: %{id}"
-    sent_title: Thanks, your report was sent!
-    title: Report a problem
+    options: "Choose an option"
   progress:
-    applying_converted_mod: Applying converted mod
-    combining_files: Combining files
-    converting_file: Converting %{fileName}
-    converting_files_count: Converting %{amount} file(s)
-    converting_mod_to_patches: Converting mod to patches
     downloading_mb: downloading %{megabytes} MB
-    downloading_mod: Downloading %{modName}
     estimated_time_remaining: 'Estimated time remaining:'
     installing_dolphin: Installing Dolphin Emulator
-    installing_mod: Installing Mod
-    installing_mods: Installing mods
-    installing_mods_count: Installing %{amount} mods
-    installing_recomp: Installing WiiCompiled
-    installing_rr: Installing Retro Rewind
-    installing_rr_first_time: Installing Retro Rewind for the first time
-    latest_wh_wz_github: Getting the latest Wheel Wizard from github releases
-    preparing_files_count: Preparing %{amount} file(s)
+    latest_wh_wz_github: Getting the latest Bozo Wizard from github releases
     processing_xof_y: Processing %{processed} of %{total} files...
-    recomp_checking_release: Looking for the latest WiiCompiled release
-    recomp_copying_nand: Copying your Dolphin data
-    recomp_downloading_setup: Downloading the WiiCompiled installer
-    recomp_finished: WiiCompiled is ready to play
-    recomp_running_setup: Running the WiiCompiled installer
-    this_may_take_a_while: This may take a while depending on your internet connection.
-    uninstalling_recomp: Uninstalling WiiCompiled
-    update_rr: Updating Retro Rewind
-    update_wh_wz: Updating Wheel Wizard
+    update_wh_wz: Updating Bozo Wizard
     updating_dolphin: Updating Dolphin Emulator
-    updating_recomp: Updating WiiCompiled
+    retrying: "Retrying... Attempt %{attempt}"
   question:
-    nand_repair:
-      title: WiiCompiled cannot read your Wii settings
-      blank: The Wii settings file is blank. If you have a backup of setting.txt from this console, select it to restore your original identity and launch.
-      serial: The serial number is too long for WiiCompiled. Select a working backup of setting.txt from this console to restore it and launch.
-      shared: Close Dolphin first. Wheel Wizard will switch to a private copy of your current saves and Miis. Dolphin stays unchanged and any older copy is backed up.
-      copy: Only the settings file in your private copy will change. Your saves and Miis will stay in place.
-      restore: Select backup
-      no_backup: No backup
-      select: Select setting.txt from this console's backup
-      generate: Create new Wii settings?
-      warning: WiiCompiled will generate a new console identity. This can affect online play. Your saves and Miis will be kept and the blank file will be backed up.
-      launch: Repair and launch
     apply_language_settings:
       extra: Do you want to apply the new language settings?
       title: This will close the current window and open a new one with the new language
@@ -785,9 +609,6 @@ en:
       extra: This change will revert in %{remainingTime} unless you decide to keep
         the change.
       title: Do you want to apply the new scale?
-    crash_patches:
-      title: Could patches be involved?
-      extra: "We detected patch files. If you're unsure what caused the crash, try playing again with patches disabled.\n\nIf it still crashes or you're confident your patches weren't involved, go ahead and upload the log."
     dolphin_flatpak:
       extra: The Flatpak version of Dolphin Emulator does not appear to be installed.
         Would you like us to install it (for your own user)?
@@ -809,89 +630,22 @@ en:
 
         Dolphin Emulator found. Would you like to use this?
       title: Dolphin Emulator Found
-    enter_mod_name:
-      title: 'Mod name:'
     enter_new_name:
       extra: 'Changing name from: %{name}'
       title: Enter new name
-    install_mod:
-      title: 'Do you want to donwload and install the mod: %{modName}?'
-    launch_clear_mods_found:
-      extra: You are about to launch the game without any mods. Do you want to clear
-        your my-stuff folder?
-      title: Mods found
-    launch_clear_patches_found:
-      extra: You are about to launch the game without mods. Do you want to clear your
-        Patches folder? Launching your game anyways will launch it with the current
-        patches folder still active!
     leave_mii_editor:
       extra: Your changes to this Mii will be lost.
       title: Leave without saving?
     move_data:
       extra: |-
-        Wheel Wizard will move its files to:
+        Bozo Wizard will move its files to:
         %{path}
         This may take a while depending on the amount of data.
-      title: Move Wheel Wizard data?
+      title: Move Bozo Wizard data?
     new_version_wh_wz:
-      extra: Version %{latestVersion} of Wheel Wizard is available (currently on %{currentVersion}).
+      extra: Version %{latestVersion} of Bozo Wizard is available (currently on %{currentVersion}).
         Do you want to update now?
-      title: Wheel Wizard Update Available
-    old_rksys_found:
-      extra: Old save data was found. Would you like to use it? (recommended)
-      title: Old rksys.dat found
-    quit_during_setup:
-      extra: An install or update is still running. Quitting now can leave the game
-        incomplete.
-      title: Quit while installing?
-    recomp_nand_mode:
-      extra: Dolphin recommends against other programs using its Wii data (NAND) directly,
-        since two programs writing to it at once can corrupt it. A copy keeps WiiCompiled
-        completely separate, but progress made in one will not appear in the other.
-      title: Copy your Dolphin data, or use it directly?
-    recomp_overwrite_dolphin_clone:
-      extra: This replaces the current clone with Dolphin's data. Saves, Miis, and
-        Wii settings changed only in WiiCompiled will be lost.
-      title: Replace the private Dolphin clone?
-    recomp_retro_wfc_unavailable:
-      extra: WiiCompiled needs the Retro WFC servers to set up online play, and they
-        are not responding right now. You can install without online play now; WiiCompiled
-        will add it automatically the next time you update once the servers are back.
-      title: Retro WFC is unreachable
-    recomp_share_dolphin_data:
-      extra: Cloning gives WiiCompiled the same current saves, Miis, and Wii settings,
-        but keeps its copy separate and is safer. Direct sharing lets Dolphin and
-        WiiCompiled write to the same NAND, which can corrupt it if both run at once.
-        Continue only if you understand the risk.
-      title: Share NAND data with Dolphin?
-    recomp_uninstall:
-      extra_copy: This removes the WiiCompiled installation, including its copy of
-        your Dolphin data. Your original Dolphin data is untouched, and Retro Rewind
-        stays installed.
-      extra_preserved: This removes the games built by Wheel Wizard and its downloaded installer.
-        WiiCompiled keeps its shared build files, settings and saves. Apps installed
-        with the standalone Mac installer and the Retro Rewind mod stay installed.
-      extra_private: This removes the WiiCompiled installation, including its private
-        Wii save data. Retro Rewind stays installed.
-      extra_shared: This removes the WiiCompiled installation. Your saves stay in
-        Dolphin's Wii folder, and Retro Rewind stays installed.
-      title: Uninstall WiiCompiled?
-    recomp_use_dolphin_nand:
-      extra: WiiCompiled can play with the saves, Miis and friend codes you already
-        use in Dolphin. If not, it starts fresh with its own Wii data.
-      title: Use your Dolphin save data?
-    reinstall_rr:
-      extra: Are you sure you want to reinstall Retro Rewind?
-      title: Reinstall Retro Rewind
-    rr_not_determined:
-      extra: Your version of Retro Rewind could not be determined. Would you like
-        to download Retro Rewind?
-      title: Download Retro Rewind
-    rr_to_old:
-      extra: Your version of Retro Rewind is too old to update. Would you like to
-        reinstall Retro Rewind?
-      title: The Retro Rewind version is too old.
-    search_mod: Search for mods...
+      title: Bozo Wizard Update Available
     sure_delete:
       extra: Deleting is permanent and cannot be undone.
       title: Are you sure you want to delete %{name}?
@@ -908,198 +662,6 @@ en:
     japan: Japan
     south_korea: South Korea
     taiwan: Taiwan
-  report_privacy:
-    accept: Accept
-    decline: No thanks
-    extra: "Reports help us fix bugs. They include logs and details about your setup, like settings, mods and file paths. These can contain your computer's username, plus anything you type in the report box.\n\n• We only use reports to fix problems in our programs.\n• We will NEVER use them to train AI models.\n• We don't track you. Apart from a random ID for your install, reports carry nothing that follows you around.\n• Only our team and our host (Cloudflare) can see them. We never sell them.\n• Reports are deleted after about 30 days.\n\nTo see or delete a report, email rr.wheelwizard@gmail.com with its report ID."
-    install_id: "Install ID: %{id}"
-    policy: Privacy policy
-    title: Before you send a report
-  rewind:
-    action:
-      close: Close
-      open: Open your Rewind
-      save_card: Save card
-      watch_again: Watch again
-    best_day:
-      best_race: "Your best single race: +%{vr} VR on %{date}."
-      body: "%{races} races and %{vr} VR won in a single day."
-      kicker: Your best day
-      title: "%{date}"
-    card:
-      best_day: Best day
-      footer: Wheel Wizard · Retro Rewind
-      main: Main
-      online_races: Online races
-      peak_vr: Peak VR
-      races: Races
-      rhythm: Racing style
-      ride: Ride
-      vr_won: VR won
-      wins: Wins
-    character:
-      baby_daisy: "Baby Daisy"
-      baby_luigi: "Baby Luigi"
-      baby_mario: "Baby Mario"
-      baby_peach: "Baby Peach"
-      birdo: "Birdo"
-      bowser: "Bowser"
-      bowser_jr: "Bowser Jr."
-      daisy: "Daisy"
-      diddy_kong: "Diddy Kong"
-      donkey_kong: "Donkey Kong"
-      dry_bones: "Dry Bones"
-      dry_bowser: "Dry Bowser"
-      funky_kong: "Funky Kong"
-      king_boo: "King Boo"
-      koopa_troopa: "Koopa Troopa"
-      luigi: "Luigi"
-      mario: "Mario"
-      peach: "Peach"
-      rosalina: "Rosalina"
-      toad: "Toad"
-      toadette: "Toadette"
-      waluigi: "Waluigi"
-      wario: "Wario"
-      yoshi: "Yoshi"
-    community:
-      favourites:
-        body: "%{name} came second with %{races}. Not even close."
-        combo: Most picked combo
-        combo_name: "%{character} + %{vehicle}"
-        every: "between one %{name} crossing a starting line and the next, all year long"
-        kicker: Everyone's favourite
-        per_day: "%{name}s on the track, every single day"
-        picks: "%{picks} picks"
-        races: "%{races} races"
-        title: "%{name} was picked"
-        track: Most played track
-        unit: times
-        years: "of nonstop racing, even if every race took just %{minutes} minutes"
-        years_unit: years
-      nonstop:
-        body: "%{weekday}s were the busiest. Nobody wanted the weekend to end."
-        kicker: Everyone together
-        pace: "between one race starting and the next, all year long"
-        per_day: "races a day, every single day"
-        players: different racers took part
-        title: All of RWFC raced
-        winner: Winner
-      peak:
-        aside: The most racers RWFC had online at once this year.
-        kicker: RWFC's biggest night
-        share: "of everyone who raced on RWFC this year was online at that very moment"
-        share_prefix: "1 in "
-        unit: racers online at once
-      since: "Counted by RWFC since %{date}."
-    empty:
-      body: Race online a few times and your Rewind fills itself up.
-      title: Nothing to rewind yet
-    finale:
-      kicker: That's a wrap
-      title: See you on the track in %{year}!
-    hint:
-      keys: "Space or → for next · ← to go back"
-      next: Click to continue
-    home_banner: Your Rewind %{year} is here
-    intro:
-      body: "Your %{year} Rewind (haha get it, rewind, retro rewind... ok)"
-      kicker: Rewind %{year}
-      offline: RWFC couldn't be reached, so this Rewind only has what's in your save.
-      title: Hey %{name}, ready to look back?
-    journey:
-      body_down: "%{vr} VR down overall. A rough one, but next year is yours."
-      body_up: "%{vr} VR up overall, with %{gained} VR won along the way."
-      kicker: Your VR journey
-      peak: Peak %{vr} VR on %{date}
-      title: From %{start} to %{end}
-    lifetime:
-      around_earth: That's %{times}× around the Earth.
-      distance: Kilometres driven
-      first_place: Of the time in 1st
-      hits_dealt: Item hits landed
-      hits_taken: Item hits taken
-      kicker: Since your license was made
-      title: "%{races} races, %{wins} wins"
-      tricks: Tricks pulled off
-    loading: Rewinding your year…
-    main:
-      character: "%{name} drove %{share}% of your races."
-      kicker: Your main
-      vehicle: The %{name} carried you through %{share}% of them.
-    marathon:
-      body: On %{date}, never more than 20 minutes off the track.
-      kicker: Your longest session
-      streak:
-        one: "Longest winning streak: 1 race that won VR."
-        other: "Longest winning streak: %{count} races in a row that won VR."
-      title: races in one go
-    races:
-      body: Spread over %{days} days since %{from}. %{weekday}s were your busiest.
-      kicker: Online races this year
-      title: You lined up for
-      unit: races
-      wins: "%{wins} of them won you VR."
-    rank:
-      body: on the RWFC leaderboard, with %{vr} VR right now.
-      kicker: Where you stand
-      title: "#%{rank}"
-    rhythm:
-      day_racer:
-        body: Most of your races happened between noon and 6 PM.
-        title: Daytime driver
-      early_bird:
-        body: Mornings are race time for you. Coffee in one hand, Wii Wheel in the other.
-        title: Early bird
-      kicker: When you race
-      night_owl:
-        body: Most of your races started after 10 PM. Who needs sleep anyway?
-        title: Night owl
-      peak_hour: Your favourite hour to race was %{hour}.
-      prime_time:
-        body: Evenings are when you hit the track the most.
-        title: Prime-time racer
-    save:
-      failed: The card couldn't be saved.
-      saved: Rewind card saved
-      title: Save your Rewind card
-    vehicle:
-      bit_bike: "Bit Bike"
-      blue_falcon: "Blue Falcon"
-      booster_seat: "Booster Seat"
-      bullet_bike: "Bullet Bike"
-      cheep_charger: "Cheep Charger"
-      classic_dragster: "Classic Dragster"
-      daytripper: "Daytripper"
-      dolphin_dasher: "Dolphin Dasher"
-      flame_flyer: "Flame Flyer"
-      flame_runner: "Flame Runner"
-      honeycoupe: "Honeycoupe"
-      jet_bubble: "Jet Bubble"
-      jetsetter: "Jetsetter"
-      mach_bike: "Mach Bike"
-      magikruiser: "Magikruiser"
-      mini_beast: "Mini Beast"
-      offroader: "Offroader"
-      phantom: "Phantom"
-      piranha_prowler: "Piranha Prowler"
-      quacker: "Quacker"
-      shooting_star: "Shooting Star"
-      sneakster: "Sneakster"
-      spear: "Spear"
-      sprinter: "Sprinter"
-      standard_bike_l: "Standard Bike L"
-      standard_bike_m: "Standard Bike M"
-      standard_bike_s: "Standard Bike S"
-      standard_kart_l: "Standard Kart L"
-      standard_kart_m: "Standard Kart M"
-      standard_kart_s: "Standard Kart S"
-      sugarscoot: "Sugarscoot"
-      super_blooper: "Super Blooper"
-      tiny_titan: "Tiny Titan"
-      wario_bike: "Wario Bike"
-      wild_wing: "Wild Wing"
-      zip_zip: "Zip Zip"
   section:
     general: General
     graphics: Graphics
@@ -1107,14 +669,9 @@ en:
     language: Language
     location_paths: Location Settings
     performance: Performance Settings
-    recomp: WiiCompiled (beta)
-    recomp_dolphin_data: Dolphin Data
-    recomp_video: Video
     renderer: Renderer Settings
     resolution: Resolution
-    retro_rewind: Retro Rewind
-    setup: Setup
-    wh_wz_appearance: Wheel Wizard appearance
+    wh_wz_appearance: Bozo Wizard appearance
     wii: Wii Settings
   snackbar_error:
     mii_failure_create: Failed to create Mii '%{error}'
@@ -1131,42 +688,22 @@ en:
     deleted: Deleted '%{name}'
     deleted_miis: Deleted %{amount} Miis
     dolphin_updated: Dolphin Emulator has been updated
-    friend_added: Added %{name} to your friend list.
     link_opened: Opened link
-    mii_added: Mii has been added to your Miis
     name_change: Successfully changed name to '%{name}'
     profile_set_primary: Set profile as primary
     saved_mii: Saved Mii '%{name}' to file '%{fileName}'
   snackbar_warning:
-    add_existing_friend: This friend is already in your list.
-    add_own_fc: You cannot add your own friend code.
-    cant_save_mii: Can't Save Mii
-    empty_fc: Friend code cannot be empty.
-    friend_list_full: Your friend list is full.
-    invalid_fc: Friend code must be exactly 12 digits.
-    license_invalid: Invalid license selected.
-    license_invalid_self: Select a valid license before adding friends.
-    mii_invalid: This player has no valid Mii data.
-    no_active_room: Could not find an active room for this player.
     no_mii_delete: It seems there where no Miis to delete
     no_mii_export: It seems there where no Miis to export
-    nonexisting_fc: Nonexisting friend code.
   state:
-    config_not_finished: Config Not Finished
+    default: "Default"
     custom: Custom
     error: Error
     extracting: Extracting files...
-    waiting_for_retro_rewind: Waiting for Retro Rewind or a data folder move to finish...
-    installed: Installed
-    installing: Installing...
     loading: Loading...
-    loading_leaderboard: Loading leaderboard...
-    no_dolphin_extension: No Dolphin Extension
     no_license: No license
     no_name: No name
     no_profiles: No profiles
-    no_recomp_extension: No Wiicompiled Extension
-    no_server: No Server
     primary: Primary
     success: Success
     unknown: Unknown
@@ -1177,42 +714,13 @@ en:
       custom: Using custom location.
       default: Using default location.
       moving: Moving data, please wait...
-    recomp_dolphin_clone_available: 'Private clone: %{path}'
-    recomp_dolphin_clone_missing: No private clone has been created.
-    recomp_dolphin_data_cloned: Dolphin data cloned for WiiCompiled
-    recomp_dolphin_data_copied: Using a copy of your Dolphin data at %{path}
-    recomp_dolphin_data_linked: Sharing Dolphin data from %{path}
-    recomp_dolphin_data_not_found: Dolphin data not found
-    recomp_dolphin_data_not_linked: Not linked. WiiCompiled will use its private Wii
-      data.
-    recomp_not_installed: WiiCompiled is not installed yet. Install it from the home
-      page first.
-    recomp_uninstalled: WiiCompiled has been uninstalled
   text:
-    brsar_entry: "%{fileType} entry %{entryId}"
-    brsar_entry_with_rwar: "%{fileType} entry %{entryId} + RWAR"
-    crash_report_id: "Uploaded as %{id}. The ID is copied to your clipboard; mention it when you report the crash."
-    crash_report_id_not_copied: "Uploaded as %{id}. Mention this ID when you report the crash."
-    crash_report_notice: "Crash logs can contain information about your play session."
-    crash_report_uploaded: "Uploaded"
-    crash_upload_failed: "The upload did not go through. Try again later, or create an issue and attach the logs."
-    external_reference: External reference
-    external_reference_with_path: 'External reference: %{path}'
     language_translated_by: 'This language is translated by: %{translators}'
-    live_rwfc: Live from RWFC
-    made_by_string: |-
-      Made by: %{firstAuthor}
-      And %{secondAuthor}
-    modified_archive_member: Modified archive member
-    new_archive_member: New archive member
     pick_your_mii: Pick your Mii
     pick_your_mii_extra: Click one to start, or roll the dice.
-    powered_gamebanana: Powered By GameBanana
     thanks_translators: 'Thanks a lot to all the translators:'
-    top_3_podium: Top 3 Podium
     wh_wz_translation_percentage: Translations for this language are %{percentage}%
       complete
-    whole_file_override: Whole-file override
   time:
     days:
       one: 1 day
@@ -1220,16 +728,9 @@ en:
     hours:
       one: 1 hour
       other: "%{count}  hours"
-    last_24_hours: Last 24 hours
-    last_30_days: Last 30 days
-    last_60_days: Last 60 days
-    last_7_days: Last 7 days
-    lifetime: Lifetime
-    lifetime_history: Lifetime history
     minutes:
       one: 1 minute
       other: "%{count} minutes"
-    past_n_days_with_range: Past %{days} days (%{fromDate} to %{toDate})
     seconds:
       one: 1 second
       other: "%{count} seconds"
@@ -1253,30 +754,78 @@ en:
       spanish: Spanish
       turkish: Turkish
       z_translators: "-"
-  warning:
-    brsar_external_count: "%{amount} BRSAR file entries are external references and
-      cannot be exported."
-    brsar_file_id_external: BRSAR fileId %{fileId} is an external file reference and
-      cannot be exported.
-    brsar_file_id_unresolved: BRSAR fileId %{fileId} could not be resolved to a supported
-      embedded sound file.
-    brsar_file_id_unsupported_magic: BRSAR fileId %{fileId} changed, but it resolves
-      to %{fileType} and Pulsar only supports RBNK/RSEQ/RWSD loose overrides.
-    brsar_no_supported_differences: No supported RBNK/RSEQ/RWSD differences were found
-      against the built-in game baseline.
-    brsar_unresolved_count: "%{amount} embedded BRSAR file entries could not be resolved
-      confidently."
-    brsar_unsupported_summary: Only RBNK/RSEQ/RWSD entries can be exported. The scanned
-      archive also contains %{fileTypes}.
-    file_deletion_not_exportable: "%{fileName} exists only in the original archive.
-      File deletions are not exportable as loose patches."
-    file_name_differs_from_archive_tag: The selected file name differs from the original
-      archive tag "%{archiveTag}.szs".
-    file_not_in_built_in_baseline: "%{fileName} is not present in the built-in game
-      baseline."
-    no_szs_differences: No SZS differences were found against the built-in game baseline.
-    szs_matches_baseline: The selected SZS matches the built-in game baseline exactly.
-    unsupported_loose_override_extension: "%{fileName} uses an unsupported loose override
-      extension (.kcl, .kmp, .slt)."
-    whole_file_baseline: This SZS is stored as a whole-file baseline. Exporting a
-      whole-file override.
+  file_picker:
+    data_folder: "Select Bozo Wizard data folder"
+    executables: "Executable files"
+    dolphin: "Select Dolphin Emulator"
+    games: "Game files"
+    mario_kart: "Select Mario Kart Wii Game File"
+    dolphin_user_folder: "Select Dolphin User Path"
+    import_miis: "Select Mii file(s)"
+    export_mii: "Save Mii as file"
+  dolphin_command:
+    change: "Change Dolphin executable"
+    select_file: "Select executable file"
+    enter: "Enter launch command"
+    title: "Enter Dolphin launch command"
+    extra: "Enter the terminal command Bozo Wizard should use to launch Dolphin."
+    example: "Example: %{command}"
+    empty: "Enter a launch command."
+  about:
+    tagline: "One launcher for many Mario Kart Wii mods."
+    license: "It is a modified version of Wheel Wizard, and like it free software under the GNU General Public License, version 3."
+    read_license: "Read the license"
+    wheel_wizard: "Created by Patchzy and WantToBeeMe of Team Wheel Wizard, with contributions from Ruben, Lasagna, Matellush and Jamie."
+    wheel_wizard_note: "They did not make Bozo Wizard and do not offer support for it."
+    wheel_wizard_link: "View Wheel Wizard on GitHub"
+    translators: "Translators"
+    translators_text: "Most of the translations come from the Wheel Wizard translator team, managed by Eppe."
+    barlow: "Barlow Condensed Font"
+    barlow_text: "Bozo Wizard is set in Barlow Condensed, licensed under"
+    roboto: "Roboto Classic Font"
+    roboto_text: "Bozo Wizard uses the Roboto font, licensed under"
+    source_code: "source code"
+    icons: "Icons"
+    icons_from: "Bozo Wizard uses icons from"
+    icon_first: "The"
+    icon_wheel: " Car Wheel icon"
+    icon_second: " and the"
+    icon_tire: " Flat Tire icon"
+    icons_author: "Both icons were created by Delapouite."
+  manual_update:
+    title: "New Bozo Wizard version"
+    window_title: "Update available"
+    extra: "There is a new Bozo Wizard version available!\nVersion %{latest} (You are currently on %{current})"
+    linux: "Update Bozo Wizard through your package manager.\n\nRelease details:"
+    other: "You can manually update it by going to the GitHub releases at:"
+  updates:
+    check: "Check for updates"
+    checking: "Checking..."
+    current: "Up to date"
+    available: "Version %{version} is out"
+    check_failed: "Could not check right now. Try again later."
+    from_file: "Added from a file. To update it, add the new file: choices and saves are kept."
+    installing: "Installing..."
+    damaged: "The download is not what was published. Nothing was changed, try again later."
+    declined: "Windows was not allowed to update. Nothing was changed."
+  uninstall:
+    intro: "Choose how much to remove. Your game and a Dolphin you installed yourself are never touched."
+    keep_saves: "Keep my saves and Miis"
+    keep_saves_extra: "They stay in the data folder and come back if you install again."
+    mods: "Only the mods"
+    mods_extra: "The mods and what you compiled. Settings stay."
+    settings: "Mods and settings"
+    settings_extra: "Also the settings and the Dolphin the launcher downloaded. Bozo Wizard starts again as if just installed."
+    everything: "Everything"
+    everything_extra: "Mods, settings and Bozo Wizard itself."
+    everything_extra_files: "Mods and settings. Then delete the program's folder yourself."
+    action: "Remove"
+    everything_action: "Uninstall"
+    frees: "Frees %{size}"
+    mods_question: "Remove all mods?"
+    settings_question: "Remove mods and settings?"
+    everything_question: "Uninstall Bozo Wizard?"
+    saves_stay: "Saves and Miis stay in %{folder}."
+    saves_go: "Saves and Miis are deleted too, and cannot be recovered."
+    busy: "First close the game and wait for downloads and builds to finish."
+    declined: "Windows was not allowed to uninstall. Nothing was deleted."

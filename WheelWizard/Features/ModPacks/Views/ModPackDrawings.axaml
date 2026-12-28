@@ -1,0 +1,69 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- One flat drawing per known mod, seen from the side and made to sit on its colour. -->
+    <DrawingImage x:Key="ModPackDrawing_fkw">
+        <DrawingGroup>
+            <GeometryDrawing Brush="Transparent" Geometry="M0 0H540V150H0Z" />
+            <GeometryDrawing Brush="#7d0a1c"><EllipseGeometry Center="270,142" RadiusX="250" RadiusY="7" /></GeometryDrawing>
+            <GeometryDrawing Brush="#d5d8de" Geometry="F1 M26 34H92V48H26Z M60 48H72V92H58Z" />
+            <GeometryDrawing Brush="#ffffff" Geometry="F1 M52 122L58 88C108 84 140 78 170 52C186 38 212 40 222 58L236 74H282C350 80 420 94 492 114L496 124Z" />
+            <GeometryDrawing Brush="#d5d8de" Geometry="F1 M120 104C190 92 300 94 400 108L396 124H112Z" />
+            <GeometryDrawing Brush="#f4c430" Geometry="F1 M170 52C186 38 212 40 222 58L226 64C206 54 186 58 164 72Z" />
+            <GeometryDrawing Brush="#f4c430"><EllipseGeometry Center="256,62" RadiusX="16" RadiusY="16" /></GeometryDrawing>
+            <GeometryDrawing Brush="#17181c" Geometry="F1 M256 54H273V65H256Z" />
+            <GeometryDrawing Geometry="M232 74C246 40 282 44 304 78"><GeometryDrawing.Pen><Pen Brush="#17181c" Thickness="6" LineCap="Round" /></GeometryDrawing.Pen></GeometryDrawing>
+            <GeometryDrawing Brush="#d5d8de" Geometry="F1 M440 118H524L530 132H428Z" />
+            <GeometryDrawing Brush="#17181c"><EllipseGeometry Center="112,106" RadiusX="36" RadiusY="36" /></GeometryDrawing>
+            <GeometryDrawing Brush="#17181c"><EllipseGeometry Center="410,108" RadiusX="34" RadiusY="34" /></GeometryDrawing>
+            <GeometryDrawing Brush="#8a8f99"><EllipseGeometry Center="112,106" RadiusX="17" RadiusY="17" /></GeometryDrawing>
+            <GeometryDrawing Brush="#8a8f99"><EllipseGeometry Center="410,108" RadiusX="16" RadiusY="16" /></GeometryDrawing>
+            <GeometryDrawing Brush="#17181c"><EllipseGeometry Center="112,106" RadiusX="6" RadiusY="6" /></GeometryDrawing>
+            <GeometryDrawing Brush="#17181c"><EllipseGeometry Center="410,108" RadiusX="6" RadiusY="6" /></GeometryDrawing>
+        </DrawingGroup>
+    </DrawingImage>
+    <DrawingImage x:Key="ModPackDrawing_hns">
+        <DrawingGroup>
+            <GeometryDrawing Brush="Transparent" Geometry="M0 0H540V150H0Z" />
+            <GeometryDrawing Brush="#122a86"><EllipseGeometry Center="350,142" RadiusX="180" RadiusY="7" /></GeometryDrawing>
+            <GeometryDrawing Brush="#5a78f0" Geometry="F1 M96 92L540 6V146H400Z" />
+            <GeometryDrawing Brush="#17181c" Geometry="F1 M14 90L64 80L70 104L20 114Z" />
+            <GeometryDrawing Brush="#c9d3ff" Geometry="F1 M62 74L94 68L104 108L70 112Z" />
+            <GeometryDrawing Brush="#c9d3ff"><EllipseGeometry Center="226,108" RadiusX="34" RadiusY="34" /></GeometryDrawing>
+            <GeometryDrawing Brush="#c9d3ff"><EllipseGeometry Center="286,76" RadiusX="44" RadiusY="44" /></GeometryDrawing>
+            <GeometryDrawing Brush="#c9d3ff"><EllipseGeometry Center="366,62" RadiusX="50" RadiusY="50" /></GeometryDrawing>
+            <GeometryDrawing Brush="#c9d3ff"><EllipseGeometry Center="440,84" RadiusX="42" RadiusY="42" /></GeometryDrawing>
+            <GeometryDrawing Brush="#c9d3ff"><EllipseGeometry Center="484,112" RadiusX="30" RadiusY="30" /></GeometryDrawing>
+            <GeometryDrawing Brush="#c9d3ff" Geometry="F1 M200 104H510V142H200Z" />
+            <GeometryDrawing Brush="#ffffff"><EllipseGeometry Center="280,112" RadiusX="30" RadiusY="30" /></GeometryDrawing>
+            <GeometryDrawing Brush="#ffffff"><EllipseGeometry Center="350,108" RadiusX="36" RadiusY="36" /></GeometryDrawing>
+            <GeometryDrawing Brush="#ffffff"><EllipseGeometry Center="426,114" RadiusX="30" RadiusY="30" /></GeometryDrawing>
+            <GeometryDrawing Brush="#ffffff" Geometry="F1 M252 112H456V142H252Z" />
+            <GeometryDrawing Brush="#ffffff"><EllipseGeometry Center="336,66" RadiusX="13" RadiusY="17" /></GeometryDrawing>
+            <GeometryDrawing Brush="#ffffff"><EllipseGeometry Center="372,66" RadiusX="13" RadiusY="17" /></GeometryDrawing>
+            <GeometryDrawing Brush="#17181c"><EllipseGeometry Center="331,68" RadiusX="7" RadiusY="7" /></GeometryDrawing>
+            <GeometryDrawing Brush="#17181c"><EllipseGeometry Center="367,68" RadiusX="7" RadiusY="7" /></GeometryDrawing>
+        </DrawingGroup>
+    </DrawingImage>
+    <DrawingImage x:Key="ModPackDrawing_hns_plus">
+        <DrawingGroup>
+            <GeometryDrawing Brush="Transparent" Geometry="M0 0H540V150H0Z" />
+            <GeometryDrawing Brush="#3d0f69"><EllipseGeometry Center="350,142" RadiusX="180" RadiusY="7" /></GeometryDrawing>
+            <GeometryDrawing Brush="#9b5be0" Geometry="F1 M96 92L540 6V146H400Z" />
+            <GeometryDrawing Brush="#17181c" Geometry="F1 M14 90L64 80L70 104L20 114Z" />
+            <GeometryDrawing Brush="#dfc9ff" Geometry="F1 M62 74L94 68L104 108L70 112Z" />
+            <GeometryDrawing Brush="#dfc9ff"><EllipseGeometry Center="226,108" RadiusX="34" RadiusY="34" /></GeometryDrawing>
+            <GeometryDrawing Brush="#dfc9ff"><EllipseGeometry Center="286,76" RadiusX="44" RadiusY="44" /></GeometryDrawing>
+            <GeometryDrawing Brush="#dfc9ff"><EllipseGeometry Center="366,62" RadiusX="50" RadiusY="50" /></GeometryDrawing>
+            <GeometryDrawing Brush="#dfc9ff"><EllipseGeometry Center="440,84" RadiusX="42" RadiusY="42" /></GeometryDrawing>
+            <GeometryDrawing Brush="#dfc9ff"><EllipseGeometry Center="484,112" RadiusX="30" RadiusY="30" /></GeometryDrawing>
+            <GeometryDrawing Brush="#dfc9ff" Geometry="F1 M200 104H510V142H200Z" />
+            <GeometryDrawing Brush="#ffffff"><EllipseGeometry Center="280,112" RadiusX="30" RadiusY="30" /></GeometryDrawing>
+            <GeometryDrawing Brush="#ffffff"><EllipseGeometry Center="350,108" RadiusX="36" RadiusY="36" /></GeometryDrawing>
+            <GeometryDrawing Brush="#ffffff"><EllipseGeometry Center="426,114" RadiusX="30" RadiusY="30" /></GeometryDrawing>
+            <GeometryDrawing Brush="#ffffff" Geometry="F1 M252 112H456V142H252Z" />
+            <GeometryDrawing Brush="#ffffff"><EllipseGeometry Center="336,66" RadiusX="13" RadiusY="17" /></GeometryDrawing>
+            <GeometryDrawing Brush="#ffffff"><EllipseGeometry Center="372,66" RadiusX="13" RadiusY="17" /></GeometryDrawing>
+            <GeometryDrawing Brush="#17181c"><EllipseGeometry Center="331,68" RadiusX="7" RadiusY="7" /></GeometryDrawing>
+            <GeometryDrawing Brush="#17181c"><EllipseGeometry Center="367,68" RadiusX="7" RadiusY="7" /></GeometryDrawing>
+        </DrawingGroup>
+    </DrawingImage>
+</ResourceDictionary>

@@ -24,7 +24,7 @@
             <Setter Property="Background" Value="{StaticResource Neutral900}" />
             <Setter Property="BorderBrush" Value="{StaticResource Neutral700}" />
             <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="CornerRadius" Value="14" />
+            <Setter Property="CornerRadius" Value="0" />
             <Setter Property="Padding" Value="6" />
             <Setter Property="BoxShadow" Value="0 6 22 0 #59000000" />
             <Setter Property="Transitions">
@@ -106,23 +106,23 @@
                                IconData="{StaticResource ArrowLeft}"
                                Text="{loc:T page_title.my_miis}"
                                VerticalAlignment="Top" HorizontalAlignment="Left"
-                               FontSize="16" Click="BackButton_OnClick"  Tone="Secondary" Variant="Link" Padding="0" MinHeight="0"/>
+                               FontSize="18" Click="BackButton_OnClick"  Tone="Secondary" Variant="Link" Padding="0" MinHeight="0"/>
 
         <Grid ColumnDefinitions="*,Auto">
             <Grid.RowDefinitions>
-                <RowDefinition Height="{StaticResource TopRowSize}" />
+                <RowDefinition Height="95" />
                 <RowDefinition />
             </Grid.RowDefinitions>
         <Grid x:Name="TitleNameHost" Grid.Row="0" Grid.Column="0" Margin="3,12,12,12" VerticalAlignment="Bottom">
         <TextBlock x:Name="TitleNameMeasure" Text="{Binding Text, ElementName=NameField}"
-                   FontSize="23" FontWeight="Bold" FontFamily="{Binding FontFamily, ElementName=TitleNameField}"
+                   FontSize="23" FontWeight="SemiBold" FontFamily="{Binding FontFamily, ElementName=TitleNameField}"
                    Padding="2,0" MinWidth="16" HorizontalAlignment="Left" Opacity="0" IsHitTestVisible="False" />
         <components:InputField x:Name="TitleNameField" Variant="Borderless"
                                Width="{Binding Bounds.Width, ElementName=TitleNameMeasure}"
                                MaxWidth="{Binding Bounds.Width, ElementName=TitleNameHost}"
                                Text="{Binding Text, ElementName=NameField, Mode=TwoWay}"
                                Placeholder="{loc:T placeholder.enter_mii_name}"
-                               FontSize="23" FontWeight="Bold" Foreground="{StaticResource Neutral400}"
+                               FontSize="23" FontWeight="SemiBold" Foreground="{StaticResource Neutral400}"
                                Padding="0" MinHeight="0" MinWidth="0" HorizontalAlignment="Left"
                                VerticalAlignment="Bottom" />
         </Grid>
@@ -172,7 +172,7 @@
                 HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,40,0,0">
             <StackPanel Spacing="10">
                 <Grid ColumnDefinitions="*,Auto">
-                    <TextBlock Classes="TitleText" FontSize="18" Text="{loc:T attribute.mii_section.info}" VerticalAlignment="Center" />
+                    <TextBlock Classes="TitleText" FontSize="20" Text="{loc:T attribute.mii_section.info}" VerticalAlignment="Center" />
                     <!-- Icon and colour come from styles only: set on the button itself they'd win over .favorite. -->
                     <components:ActionButton x:Name="FavoriteButton" Grid.Column="1" Click="FavoriteButton_OnClick"
                                            ToolTip.Tip="{loc:T action.favorite}" Tone="Brand" Variant="Link" Padding="0" MinHeight="0">
@@ -226,7 +226,7 @@
                             <components:ActionButton x:Name="ColorButton" Classes="CardSwitch"
                                     HorizontalAlignment="Center" VerticalAlignment="Center"
                                     Click="ColorButton_OnClick" ToolTip.Tip="{loc:T hover.mii_editor.color}">
-                                <Border x:Name="ColorDot" Width="28" Height="28" CornerRadius="14" IsHitTestVisible="False" />
+                                <Border x:Name="ColorDot" Width="28" Height="28" CornerRadius="0" IsHitTestVisible="False" />
                             </components:ActionButton>
                         </Grid>
                     </Grid>
@@ -250,7 +250,7 @@
         </StackPanel>
         <Grid IsHitTestVisible="False" ZIndex="10">
             <Grid.RowDefinitions>
-                <RowDefinition Height="{StaticResource TopRowSize}" />
+                <RowDefinition Height="95" />
                 <RowDefinition />
             </Grid.RowDefinitions>
             <Border x:Name="EditorHeaderDivider" Grid.Row="0" Height="1" VerticalAlignment="Bottom"

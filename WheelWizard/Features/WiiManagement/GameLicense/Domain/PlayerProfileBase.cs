@@ -1,5 +1,4 @@
 using System.ComponentModel;
-using WheelWizard.WheelWizardData.Domain;
 using WheelWizard.WiiManagement.GameLicense;
 using WheelWizard.WiiManagement.MiiManagement.Domain.Mii;
 
@@ -27,22 +26,6 @@ public abstract class PlayerProfileBase : INotifyPropertyChanged
     public required Mii? Mii { get; set; }
 
     public string RegionName => GameLicenseDisplay.GetRegionName(RegionId);
-
-    private bool _isOnline;
-    public bool IsOnline
-    {
-        get => _isOnline;
-        set
-        {
-            if (value == _isOnline)
-                return;
-            _isOnline = value;
-            OnPropertyChanged(nameof(IsOnline));
-        }
-    }
-
-    public BadgeVariant[] BadgeVariants { get; set; } = [];
-    public bool HasBadges => BadgeVariants.Length != 0;
 
     public string NameOfMii => Mii?.Name.ToString() ?? string.Empty;
 

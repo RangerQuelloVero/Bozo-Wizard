@@ -7,28 +7,19 @@ using Avalonia.Media;
 using Avalonia.Threading;
 using WheelWizard.AutoUpdating;
 using WheelWizard.Branding;
-using WheelWizard.CrashReporting;
-using WheelWizard.Localization;
-using WheelWizard.Mods;
-using WheelWizard.Mods.Views;
+using WheelWizard.MiiImages.Domain;
+using WheelWizard.ModPacks;
+using WheelWizard.ModPacks.Views;
 using WheelWizard.Onboarding;
 using WheelWizard.Onboarding.Views;
-using WheelWizard.RrRooms;
-using WheelWizard.RrRooms.Views;
 using WheelWizard.Settings;
 using WheelWizard.Settings.Types;
 using WheelWizard.Settings.Views;
 using WheelWizard.Shared.Calendar;
-using WheelWizard.Shared.MessageTranslations;
-using WheelWizard.Shared.Polling;
 using WheelWizard.Views.Components;
 using WheelWizard.Views.Dialogs;
 using WheelWizard.Views.Shell.Controls;
 using WheelWizard.Views.Shell.Navigation;
-using WheelWizard.Views.Shell.Views;
-using WheelWizard.WheelWizardData;
-using WheelWizard.WheelWizardData.Domain;
-using WheelWizard.WheelWizardData.Views;
 using WheelWizard.WiiManagement.GameLicense;
 using WheelWizard.WiiManagement.MiiManagement.Domain.Mii;
 using WheelWizard.WiiManagement.MiiManagement.Views;
@@ -36,7 +27,7 @@ using WheelWizard.WiiManagement.MiiManagement.Views.Editor;
 
 namespace WheelWizard.Views.Shell;
 
-public partial class Layout : BaseWindow, IPollingListener
+public partial class Layout : BaseWindow
 {
     private INavigationService Navigation { get; }
     private readonly IAutoUpdaterSingletonService _autoUpdater;
@@ -45,15 +36,9 @@ public partial class Layout : BaseWindow, IPollingListener
 
     public const double WindowHeight = 876;
     public const double WindowWidth = 656;
-    private const int TesterClicksRequired = 10;
-
-    // so this is not really "Secret" its just ment to hold out people who are not meant to be testers
-    // if you came here to find it, it will be useless to you, you can not actually download or play
-    // testing builds since they are behind authentication walls.
-    // but have fun with the beta button :)
-    private const string TesterSecretPhrase = "WhenSonicInRR?";
+    private static readonly Thickness PageMargin = new(32, 0, 32, 10);
     private static readonly TimeSpan PageSwapDuration = TimeSpan.FromMilliseconds(250);
-    private static readonly IPageTransition RoomsPageTransition = new CompositePageTransition
+    private static readonly IPageTransition EditorPageTransition = new CompositePageTransition
     {
         PageTransitions =
         [
@@ -62,15 +47,9 @@ public partial class Layout : BaseWindow, IPollingListener
         ],
     };
 
-    private int _testerClickCount;
-    private bool _testerPromptOpen;
-    private bool _devSuccessStatusIconOverride;
+    private Mii? _currentMii;
     private IDisposable? _settingsSignalSubscription;
     private readonly TaskCompletionSource _loaded = new();
-
-    private LiveRoomsService LiveRooms { get; }
-
-    private LiveStatusService LiveStatus { get; }
 
     private IBrandingSingletonService BrandingService { get; }
 
@@ -80,95 +59,68 @@ public partial class Layout : BaseWindow, IPollingListener
 
     private ISettingsSignalBus SettingsSignalBus { get; }
 
-    private IModManager ModManagerService { get; }
-
     private IOnboardingService Onboarding { get; }
 
-    private ICrashReportDialog Reports { get; }
-
     private ISeasonalCalendar Calendar { get; }
+    private IWiiCompiledBuilder Builder { get; }
 
     public Layout(
         INavigationService navigation,
-        LiveRoomsService liveRooms,
-        LiveStatusService liveStatus,
         IBrandingSingletonService brandingService,
         IGameLicenseSingletonService gameLicenseService,
         ISettingsManager settingsService,
         ISettingsSignalBus settingsSignalBus,
-        IModManager modManagerService,
         IAutoUpdaterSingletonService autoUpdater,
         IOnboardingService onboarding,
-        ICrashReportDialog reports,
-        ISeasonalCalendar calendar
+        ISeasonalCalendar calendar,
+        IWiiCompiledBuilder builder
     )
     {
+        Builder = builder;
         Onboarding = onboarding;
-        Reports = reports;
         Calendar = calendar;
         Navigation = navigation;
-        LiveRooms = liveRooms;
-        LiveStatus = liveStatus;
         BrandingService = brandingService;
         GameLicenseService = gameLicenseService;
         SettingsService = settingsService;
         SettingsSignalBus = settingsSignalBus;
-        ModManagerService = modManagerService;
         InitializeComponent();
         CompleteGrid.SizeChanged += (_, e) =>
         {
             if (ContentArea.Content is SettingsPage settingsPage)
-                settingsPage.UpdateLayoutWidth(e.NewSize.Width - 64 - ContentArea.Margin.Left - ContentArea.Margin.Right);
+                settingsPage.UpdateLayoutWidth(e.NewSize.Width - PageMargin.Left - PageMargin.Right);
         };
         _autoUpdater = autoUpdater;
         _autoUpdater.UpdateAvailable += OnUpdateAvailable;
-        UpdateVersionBadge();
+        UpdateUpdateButton();
 
         Navigation.PageChanged += Navigation_OnPageChanged;
-        foreach (var button in SidePanelButtons.Children.OfType<SidebarRadioButton>())
-            button.NavigationRequested += (_, pageType) => NavigateFromSidebar(pageType);
-        SidebarCurrentUserProfile.ProfileRequested += (_, _) => NavigateFromSidebar(typeof(UserProfilePage));
-        UpdateSidebarProfile();
+        foreach (var tab in NavigationTabs.Children.OfType<NavigationTab>())
+            tab.NavigationRequested += (_, pageType) => NavigateFromHeader(pageType);
+        UpdateCurrentProfile();
 
         ClampSavedWindowScaleToCurrentScreen();
         OnSettingChanged(SettingsService.SAVED_WINDOW_SCALE);
         _settingsSignalSubscription = SettingsSignalBus.Subscribe(OnSettingSignal);
-        UpdateTestingButtonVisibility();
 
         FairyLights.IsVisible = Calendar.IsChristmas;
         FairyLights.Twinkle = SettingsService.ENABLE_ANIMATIONS.Get();
-
-        UpdateMadeByText();
-        LocalizationProvider.LanguageChanged += OnLanguageChanged;
-
-        LiveStatus.Subscribe(this);
-        LiveRooms.Subscribe(this);
-        GameLicenseService.Subscribe(this);
-        ModManagerService.PropertyChanged += ModManager_PropertyChanged;
-        _ = ReloadModsAndShowErrorsAsync();
-        UpdateOtherSectionVisibility();
-        if (SettingsService.SIDEBAR_COLLAPSED.Get())
-            _ = SetSidebarCollapsedAsync(true, animate: false);
     }
 
     protected override void OnLoaded(RoutedEventArgs e)
     {
         base.OnLoaded(e);
         Title = BrandingService.Branding.DisplayName;
-        VersionTagText.Text = $"v{BrandingService.Branding.Version}";
-        UpdateModsButtonText();
-        // UpdateModsActionIndicator();
+        TitleLabel.Text = BrandingService.Branding.DisplayName;
 
         OpenInitialPage();
-        LiveStatus.Start();
-        LiveRooms.Start();
         _loaded.TrySetResult();
     }
 
     /// <summary>Opens the first page unless one is open already; call before showing the window so its first frame has content.</summary>
     public void OpenInitialPage()
     {
-        // Doing this on opening would take the page out of the window again, and Home does not survive that.
+        // Doing this on opening would take the page out of the window again, which not every page survives.
         InstallModalHost();
         if (Navigation.CurrentPage is { } page)
         {
@@ -178,7 +130,7 @@ public partial class Layout : BaseWindow, IPollingListener
         else if (Onboarding.IsRequired)
             Navigation.NavigateTo<OnboardingPage>();
         else
-            Navigation.NavigateTo<HomePage>();
+            Navigation.NavigateTo<ModPacksPage>();
     }
 
     public Task WaitUntilLoadedAsync(CancellationToken cancellationToken) => _loaded.Task.WaitAsync(cancellationToken);
@@ -187,57 +139,19 @@ public partial class Layout : BaseWindow, IPollingListener
     {
         _autoUpdater.UpdateAvailable -= OnUpdateAvailable;
         Navigation.PageChanged -= Navigation_OnPageChanged;
-        DetachLiveSubscriptions();
         _settingsSignalSubscription?.Dispose();
         _settingsSignalSubscription = null;
-        LocalizationProvider.LanguageChanged -= OnLanguageChanged;
-        ModManagerService.PropertyChanged -= ModManager_PropertyChanged;
         base.OnClosed(e);
     }
 
-    private void OnUpdateAvailable(object? sender, EventArgs e) => Dispatcher.UIThread.Post(UpdateVersionBadge);
+    private void OnUpdateAvailable(object? sender, EventArgs e) => Dispatcher.UIThread.Post(UpdateUpdateButton);
 
-    private void UpdateVersionBadge()
+    private void UpdateUpdateButton()
     {
-        var available = _autoUpdater.IsUpdateAvailable;
-        VersionTagBorder.Classes.Set("UpdateAvailable", available);
-        VersionTagBorder.IsHitTestVisible = available;
-        VersionTagBorder.Focusable = available;
-        VersionUpdateIcon.IsVisible = available;
+        UpdateButton.IsVisible = _autoUpdater.IsUpdateAvailable;
     }
 
-    private async void VersionTag_OnClick(object? sender, RoutedEventArgs e) => await _autoUpdater.ShowAvailableUpdateAsync();
-
-    private void OnLanguageChanged(object? sender, EventArgs e)
-    {
-        UpdateModsButtonText();
-        UpdateMadeByText();
-        UpdatePlayerAndRoomCount();
-        UpdateLiveAlert();
-    }
-
-    private void UpdateMadeByText()
-    {
-        var completeString = t("text.made_by_string", new { firstAuthor = "Patchzy", secondAuthor = "WantToBeeMe" });
-        MadeBy.Text = completeString;
-    }
-
-    private void ModManager_PropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
-    {
-        //todo: after patches is more stable, uncomment this
-        // if (e.PropertyName == nameof(ModManager.Mods))
-        //     UpdateModsActionIndicator();
-    }
-
-    private async Task ReloadModsAndShowErrorsAsync()
-    {
-        var reloadResult = await ModManagerService.ReloadAsync();
-        if (reloadResult.IsFailure)
-        {
-            await _loaded.Task;
-            MessageTranslationHelper.ShowMessage(reloadResult.Error);
-        }
-    }
+    private async void UpdateButton_OnClick(object? sender, RoutedEventArgs e) => await _autoUpdater.ShowAvailableUpdateAsync();
 
     private void OnSettingSignal(SettingChangedSignal signal) => OnSettingChanged(signal.Setting);
 
@@ -264,14 +178,7 @@ public partial class Layout : BaseWindow, IPollingListener
             FairyLights.Twinkle = SettingsService.ENABLE_ANIMATIONS.Get();
 
         if (setting == SettingsService.CHRISTMAS_DECORATIONS)
-        {
             FairyLights.IsVisible = Calendar.IsChristmas;
-            // Every other Mii is on a page, which is made anew when it's opened.
-            SidebarMii.RefreshCurrentMii();
-        }
-
-        if (setting == SettingsService.TESTING_MODE_ENABLED)
-            UpdateTestingButtonVisibility();
     }
 
     private void ClampSavedWindowScaleToCurrentScreen()
@@ -285,38 +192,22 @@ public partial class Layout : BaseWindow, IPollingListener
     private double GetUsableWindowScale(double requestedScale) =>
         ViewUtils.GetUsableWindowScale(requestedScale, new Size(WindowWidth, WindowHeight), this);
 
-    private void UpdateModsButtonText()
-    {
-        ModsButton.Text = t("page_title.patches");
-    }
-
-    //todo: after patches is more stable, uncomment this
-    // private void UpdateModsActionIndicator()
-    // {
-    //     ModsButton.WarningVisible = ModManagerService.Mods.Any(mod => mod.HasIncompatibleFiles);
-    //     ModsButton.WarningTip = "Some mods need to be converted to patches.";
-    // }
-
     private void Navigation_OnPageChanged(object? sender, UserControl page) => NavigateToPage(page);
 
     /// <summary>
     /// The current page may ask before letting you go (see <see cref="INavigationGuard"/>); until it does, the
-    /// sidebar keeps showing the page you're on.
+    /// header keeps showing the page you're on.
     /// </summary>
-    private void NavigateFromSidebar(Type pageType)
+    private void NavigateFromHeader(Type pageType)
     {
         Navigation.NavigateTo(pageType);
         if (Navigation.CurrentPage is { } current && current.GetType() != pageType)
-            UpdateSidebarSelection(current);
+            UpdateHeaderSelection(current);
     }
 
     private bool _closeConfirmed;
     private bool _closePromptOpen;
-    private int _closeGuards;
     private int _closeBlocks;
-
-    /// <summary>While guarded, closing the window asks before abandoning the running work.</summary>
-    public void SetCloseGuarded(bool guarded) => _closeGuards = Math.Max(0, _closeGuards + (guarded ? 1 : -1));
 
     /// <summary>While blocked, the user cannot close the window at all, for work that must not be cut off halfway.</summary>
     public void SetCloseBlocked(bool blocked) => _closeBlocks = Math.Max(0, _closeBlocks + (blocked ? 1 : -1));
@@ -330,7 +221,7 @@ public partial class Layout : BaseWindow, IPollingListener
             return;
         }
 
-        var confirm = GetCloseConfirmation(e);
+        var confirm = GetCloseConfirmation();
         if (confirm == null)
         {
             base.OnClosing(e);
@@ -355,186 +246,72 @@ public partial class Layout : BaseWindow, IPollingListener
         }
     }
 
-    private Func<Task<bool>>? GetCloseConfirmation(WindowClosingEventArgs e)
+    private Func<Task<bool>>? GetCloseConfirmation()
     {
         if (_closeConfirmed)
             return null;
-        var setup = _closeGuards > 0 && !e.IsProgrammatic && e.CloseReason == WindowCloseReason.WindowClosing;
-        var page = Navigation.CurrentPage is INavigationGuard { HasUnsavedWork: true } guard ? guard : null;
-        if (!setup && page == null)
+        if (Navigation.CurrentPage is INavigationGuard { HasUnsavedWork: true } page)
+            return page.ConfirmLeaveAsync;
+        if (Builder.Running == null)
             return null;
-        return async () => (!setup || await ConfirmQuitDuringSetupAsync()) && (page == null || await page.ConfirmLeaveAsync());
+        return () =>
+            new YesNoWindow()
+                .SetMainText(t("mod_packs.wiicompiled.close_title"))
+                .SetExtraText(t("mod_packs.wiicompiled.close_extra"))
+                .AwaitAnswer();
     }
-
-    private static Task<bool> ConfirmQuitDuringSetupAsync() =>
-        new YesNoWindow()
-            .SetMainText(t("question.quit_during_setup.title"))
-            .SetExtraText(t("question.quit_during_setup.extra"))
-            .SetButtonText(t("action.quit"), t("action.keep_installing"))
-            .SetButtonTones(ActionButtonTone.Danger, ActionButtonTone.Secondary)
-            .AwaitAnswer();
 
     public void NavigateToPage(UserControl page)
     {
         var oldPage = ContentArea.Content as Control;
-        var isRoomsToDetails = oldPage is RoomsPage && page is RoomDetailsPage;
-        var isDetailsToRooms = oldPage is RoomDetailsPage && page is RoomsPage;
         var isMiisToEditor = oldPage is MiiListPage && page is MiiEditorPage;
         var isEditorToMiis = oldPage is MiiEditorPage && page is MiiListPage;
 
-        ContentArea.PageTransition = isRoomsToDetails || isDetailsToRooms || isMiisToEditor || isEditorToMiis ? RoomsPageTransition : null;
-        ContentArea.IsTransitionReversed = isDetailsToRooms || isEditorToMiis;
+        ContentArea.PageTransition = isMiisToEditor || isEditorToMiis ? EditorPageTransition : null;
+        ContentArea.IsTransitionReversed = isEditorToMiis;
         if (page is SettingsPage settingsPage)
             settingsPage.UpdateLayoutWidth(
-                (CompleteGrid.Bounds.Width > 0 ? CompleteGrid.Bounds.Width : WindowWidth)
-                    - 64
-                    - ContentArea.Margin.Left
-                    - ContentArea.Margin.Right
+                (CompleteGrid.Bounds.Width > 0 ? CompleteGrid.Bounds.Width : WindowWidth) - PageMargin.Left - PageMargin.Right
             );
+        ContentArea.Margin = page is IFullBleedPage ? default : PageMargin;
         ContentArea.Content = page;
-        UpdateSidebarSelection(page);
-        _ = LockSidebarAsync(page is ILockedSidebarPage);
+        UpdateHeaderSelection(page);
         // A page that has to be finished first keeps the rest of the app visible but out of reach.
         var blocking = page is IBlockingPage;
-        SidebarGrid.IsEnabled = !blocking;
-        SidebarGrid.Opacity = blocking ? 0.35 : 1;
+        Header.IsEnabled = !blocking;
+        Header.Opacity = blocking ? 0.35 : 1;
     }
 
-    private void UpdateSidebarSelection(UserControl page)
+    private void UpdateHeaderSelection(UserControl page)
     {
-        // Update the IsChecked state of the SidebarRadioButtons
-        foreach (var child in SidePanelButtons.Children)
+        var section = page switch
         {
-            if (child is not SidebarRadioButton button)
-                continue;
-
-            var buttonPageType = button.PageType;
-            button.IsChecked = buttonPageType == page.GetType();
-
-            // TODO: make a better way to have these type of exceptions
-            if (button.PageType == typeof(RoomsPage) && typeof(RoomDetailsPage) == page.GetType())
-                button.IsChecked = true;
-            if (button.PageType == typeof(ModsPage) && page is ModBrowserPage)
-                button.IsChecked = true;
-            if (button.PageType == typeof(MiiListPage) && page is MiiEditorPage)
-                button.IsChecked = true;
-        }
+            ModPackOptionsPage => typeof(ModPacksPage),
+            MiiEditorPage => typeof(MiiListPage),
+            _ => page.GetType(),
+        };
+        foreach (var tab in NavigationTabs.Children.OfType<NavigationTab>())
+            tab.IsChecked = tab.PageType == section;
     }
 
-    public void OnUpdate(ObservablePollingService sender)
+    private void MenuPage_Click(object? sender, RoutedEventArgs e)
     {
-        switch (sender)
-        {
-            case LiveRoomsService liveRooms:
-                UpdatePlayerAndRoomCount(liveRooms);
-                break;
-            case LiveStatusService liveAlerts:
-                UpdateLiveAlert(liveAlerts);
-                break;
-        }
-    }
-
-    public void UpdateFriendCount()
-    {
-        var friends = GameLicenseService.ActiveCurrentFriends;
-        var onlineCount = friends.Count(friend => friend.IsOnline);
-        FriendsButton.BoxText = $"{onlineCount}/{friends.Count}";
-        FriendsButton.BoxTip = onlineCount == 0 ? t("hover.friends_online.none") : t("hover.friends_online", count: onlineCount);
+        if (sender is Control { Tag: Type pageType })
+            NavigateFromHeader(pageType);
     }
 
     /// <summary>
-    /// The Mii that keeps you company on loading popups: the current license's (as shown in the sidebar), or null with
+    /// The Mii that keeps you company on loading popups: the current license's, or null with
     /// animations or loading popup Miis turned off.
     /// </summary>
-    public Mii? LoadingCompanionMii =>
-        SettingsService.ENABLE_ANIMATIONS.Get() && SettingsService.LOADING_MIIS.Get() ? SidebarCurrentUserProfile.Mii : null;
+    public Mii? LoadingCompanionMii => SettingsService.ENABLE_ANIMATIONS.Get() && SettingsService.LOADING_MIIS.Get() ? _currentMii : null;
 
-    public void UpdateSidebarProfile()
+    /// <summary>Reads the current license again, e.g. after another profile was chosen.</summary>
+    public void UpdateCurrentProfile()
     {
-        GameLicenseService.RefreshOnlineStatus();
         GameLicenseService.LoadLicense();
-        var user = GameLicenseService.ActiveUser;
-        SidebarCurrentUserProfile.DisplayProfile(user.NameOfMii, user.FriendCode, user.Mii);
-    }
-
-    public void DetachLiveSubscriptions()
-    {
-        LiveRooms.Unsubscribe(this);
-        LiveStatus.Unsubscribe(this);
-        GameLicenseService.Unsubscribe(this);
-    }
-
-    public void UpdatePlayerAndRoomCount() => UpdatePlayerAndRoomCount(LiveRooms);
-
-    public void UpdatePlayerAndRoomCount(LiveRoomsService sender)
-    {
-        var playerCount = sender.PlayerCount;
-        RoomsButton.BoxText = playerCount.ToString();
-        RoomsButton.BoxTip = playerCount == 0 ? t("hover.players_online.none") : t("hover.players_online", count: playerCount);
-        UpdateFriendCount();
-    }
-
-    public void UpdateLiveAlert() => UpdateLiveAlert(LiveStatus);
-
-    public bool DevSuccessStatusIconOverride => _devSuccessStatusIconOverride;
-
-    public void SetDevSuccessStatusIconOverride(bool enabled)
-    {
-        _devSuccessStatusIconOverride = enabled;
-        UpdateLiveAlert(LiveStatus);
-    }
-
-    private void UpdateLiveAlert(LiveStatusService sender)
-    {
-        var hasVariant = sender.Status?.Variant != null && sender.Status.Variant != WhWzStatusVariant.None;
-        var hasCustomIcon = !_devSuccessStatusIconOverride && !string.IsNullOrEmpty(sender.Status?.Icon);
-        var visible = _devSuccessStatusIconOverride || hasVariant || hasCustomIcon;
-
-        LiveStatusBorder.IsVisible = visible;
-        if (!visible)
-            return;
-
-        ToolTip.SetTip(LiveStatusBorder, sender.Status?.Message ?? "Success status (developer preview)");
-        LiveStatusBorder.Classes.Clear();
-        LiveStatusBorder.Classes.Add("BottomSidebarIcon");
-
-        if (_devSuccessStatusIconOverride)
-        {
-            LiveStatusIcon.ClearValue(PathIcon.DataProperty);
-            LiveStatusIcon.ClearValue(PathIcon.ForegroundProperty);
-            LiveStatusBorder.Classes.Add("Success");
-        }
-        // If custom icon is provided, use it instead of variant
-        else if (hasCustomIcon)
-        {
-            // Clear any variant-based classes
-            LiveStatusBorder.Classes.Add("Custom");
-
-            // Find the PathIcon in the LiveStatusBorder and update it dynamically
-            if (this.FindControl<PathIcon>("LiveStatusIcon") is { } pathIcon)
-            {
-                // Parse the SVG path data
-                var geometry = Geometry.Parse(sender.Status!.Icon!);
-                pathIcon.Data = geometry;
-
-                // Apply custom color if provided, otherwise use a default
-                if (!string.IsNullOrEmpty(sender.Status.Color))
-                {
-                    pathIcon.Foreground = new SolidColorBrush(Color.Parse(sender.Status.Color));
-                }
-                else
-                {
-                    pathIcon.Foreground = new SolidColorBrush(Colors.White);
-                }
-            }
-        }
-        else
-        {
-            LiveStatusIcon.ClearValue(PathIcon.DataProperty);
-            LiveStatusIcon.ClearValue(PathIcon.ForegroundProperty);
-            // Use variant-based styling
-            LiveStatusBorder.Classes.Add(sender.Status!.Variant.ToString()!);
-        }
+        // A license without a Mii shows the locked one.
+        _currentMii = LockedMii.For(GameLicenseService.ActiveUser.Mii);
     }
 
     private void TopBar_PointerPressed(object? sender, PointerPressedEventArgs e)
@@ -543,120 +320,11 @@ public partial class Layout : BaseWindow, IPollingListener
             BeginMoveDrag(e);
     }
 
-    private async void TitleLabel_OnPointerPressed(object? sender, PointerPressedEventArgs e)
-    {
-        if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed || Modals.HasModals)
-            return;
-
-        e.Handled = true;
-
-        if (SettingsService.Get<bool>(SettingsService.TESTING_MODE_ENABLED))
-            return;
-
-        if (_testerPromptOpen)
-            return;
-
-        _testerClickCount++;
-        if (_testerClickCount < TesterClicksRequired)
-            return;
-
-        _testerClickCount = 0;
-        _testerPromptOpen = true;
-
-        try
-        {
-            var result = await new TextInputWindow()
-                .SetMainText("Welcome tester, write your secret phrase")
-                .SetPlaceholderText("Secret phrase")
-                .SetButtonText("Cancel", "Submit")
-                .ShowDialog();
-
-            if (string.IsNullOrWhiteSpace(result))
-                return;
-
-            if (result == TesterSecretPhrase)
-            {
-                SettingsService.Set(SettingsService.TESTING_MODE_ENABLED, true);
-                ShowSnackbar("Testing mode enabled", ViewUtils.SnackbarType.Success);
-            }
-            else
-            {
-                ShowSnackbar("Incorrect secret phrase", ViewUtils.SnackbarType.Danger);
-            }
-        }
-        finally
-        {
-            _testerPromptOpen = false;
-        }
-    }
-
-    private void UpdateTestingButtonVisibility()
-    {
-        TestingButton.IsVisible = SettingsService.Get<bool>(SettingsService.TESTING_MODE_ENABLED);
-        UpdateOtherSectionVisibility();
-    }
-
-    private void UpdateOtherSectionVisibility()
-    {
-        OtherSectionText.IsVisible = TestingButton.IsVisible;
-    }
-
     public void HideDevelopmentFeatures()
     {
-        UpdateOtherSectionVisibility();
         if (ContentArea.Content is SettingsPage settingsPage)
             settingsPage.HideDevelopmentFeatures();
     }
-
-    private void SidebarInfoButton_OnPointerPressed(object? sender, PointerPressedEventArgs e)
-    {
-        SidebarInfoContextMenu.Open();
-        e.Handled = true;
-    }
-
-    private void SidebarSettingsButton_OnPointerPressed(object? sender, PointerPressedEventArgs e)
-    {
-        Navigation.NavigateTo<SettingsPage>();
-        e.Handled = true;
-    }
-
-    private void SidebarProfileBlock_OnPointerEntered(object? sender, PointerEventArgs e)
-    {
-        SidebarProfileBlock.Background = GetResourceBrush("Neutral800");
-        SidebarProfileBlock.BorderBrush = GetResourceBrush("Brand400");
-        SidebarProfileHoverEffect.IsVisible = true;
-    }
-
-    private void SidebarProfileBlock_OnPointerExited(object? sender, PointerEventArgs e)
-    {
-        SidebarProfileBlock.Background = Brushes.Transparent;
-        SidebarProfileBlock.BorderBrush = GetResourceBrush("Neutral600");
-        SidebarProfileHoverEffect.IsVisible = false;
-    }
-
-    private void SidebarProfileBlock_OnPointerMoved(object? sender, PointerEventArgs e)
-    {
-        var position = e.GetPosition(sender as Control);
-        SidebarProfileHoverEffect.Margin = new(
-            position.X - (SidebarProfileHoverEffect.Width / 2),
-            position.Y - (SidebarProfileHoverEffect.Height / 2),
-            0,
-            0
-        );
-    }
-
-    private static IBrush GetResourceBrush(string resourceName) =>
-        new SolidColorBrush((Color)Application.Current!.FindResource(resourceName)!);
-
-    private void Discord_Click(object? sender, RoutedEventArgs e) => ViewUtils.OpenLink(BrandingService.Branding.DiscordUrl.ToString());
-
-    private void Github_Click(object? sender, RoutedEventArgs e) => ViewUtils.OpenLink(BrandingService.Branding.RepositoryUrl.ToString());
-
-    private async void ReportProblem_Click(object? sender, RoutedEventArgs e) => await Reports.ShowProblemReportAsync();
-
-    private void Support_Click(object? sender, RoutedEventArgs e) => ViewUtils.OpenLink(BrandingService.Branding.SupportUrl.ToString());
-
-    private void SupportUs_OnClick(object? sender, RoutedEventArgs e) => ViewUtils.OpenLink(BrandingService.Branding.SupportUrl.ToString());
 
     public bool CompleteContentEnabled => InteractionContent.IsEnabled;
 
@@ -664,16 +332,8 @@ public partial class Layout : BaseWindow, IPollingListener
 
     public void ShowSettings() => Navigation.NavigateTo<SettingsPage>();
 
-    public void OpenCommunityLink(string link) =>
-        ViewUtils.OpenLink(
-            link switch
-            {
-                "github" => BrandingService.Branding.RepositoryUrl.ToString(),
-                "discord" => BrandingService.Branding.DiscordUrl.ToString(),
-                "support" => BrandingService.Branding.SupportUrl.ToString(),
-                _ => throw new ArgumentOutOfRangeException(nameof(link)),
-            }
-        );
+    /// <summary>The project this launcher is based on.</summary>
+    public void OpenProject() => ViewUtils.OpenLink(BrandingService.Branding.RepositoryUrl.ToString());
 
     private void About_Click(object? sender, RoutedEventArgs e) => Navigation.NavigateTo<SettingsPage>(typeof(AppInfo));
 

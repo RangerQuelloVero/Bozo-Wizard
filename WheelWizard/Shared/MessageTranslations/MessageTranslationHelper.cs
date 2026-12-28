@@ -34,30 +34,12 @@ public enum MessageTranslation
     Warning_StanderdWarning = 2000,
     Warning_InvalidPathSettings = 1001,
     Warning_UnkownRendererSelected = 2002,
-    Warning_CouldNotFindRoom = 2003,
     Warning_CantDeleteFavMii = 1004,
-    Warning_CantViewMod_NotFromBrowser = 1005,
-    Warning_CantViewMod_SomethingWrong = 2006,
     Warning_NoMiisFound = 1007,
     Warning_DolphinNotFound = 2008,
-    Warning_ModNameCantEmpty = 1009,
-    Warning_ModNameInvalid = 1010,
-    Warning_UnableToDownloadMod_Files = 1011,
     Warning_DolphinToolSelected = 1012,
-    Warning_RecompOperationCancelled = 2013,
-    Warning_DiscordInviteNeedsWiiCompiled = 1014,
-    Warning_RecompSteamOs = 1015,
-    Warning_RecompInstallationBusy = 1016,
-    Warning_RecompDownloadTimeout = 1017,
-    Warning_RecompUnsupportedDisc = 1018,
-    Warning_AwardArchiveInMod = 1019,
-    Warning_AwardArchiveInPatches = 1020,
-    Warning_RecompBlockedByAppControl = 1021,
-    Warning_RecompDamagedDisc = 1022,
     Warning_NotEnoughDiskSpace = 1023,
-    Warning_RecompLinuxTools = 1024,
     Warning_DownloadInterrupted = 1025,
-    Warning_RecompMacTools = 1026,
     Warning_DolphinCouldNotClose = 1027,
 
     #endregion
@@ -72,7 +54,6 @@ public enum MessageTranslation
     // 32xx = External program Errors
     // - 320x = Dolphin related Errors
     Error_StanderdError = 3000,
-    Error_ModDownloadFailed = 3001,
 
     Error_MiiDBAlreadyExists = 3100,
     Error_UpdateMiiDb_InvalidClId = 3101,
@@ -108,7 +89,7 @@ public static class MessageTranslationHelper
         {
             #region Successes
 
-            MessageTranslation.Success_StanderdSuccess => ("Success", "Completed successfully!"),
+            MessageTranslation.Success_StanderdSuccess => (t("state.success"), t("message_success.generic.extra")),
             MessageTranslation.Success_PathSettingsSaved => (
                 t("message_success.settings_saved.title"),
                 t("message_success.settings_saved.title")
@@ -118,38 +99,18 @@ public static class MessageTranslationHelper
 
             #region Warnings
 
-            MessageTranslation.Warning_StanderdWarning => ("Warning", "Something went wrong!"),
-            MessageTranslation.Warning_AwardArchiveInMod => (
-                t("message_warning.award_archive.title"),
-                t("message_warning.award_archive.mods")
-            ),
-            MessageTranslation.Warning_AwardArchiveInPatches => (
-                t("message_warning.award_archive.title"),
-                t("message_warning.award_archive.files")
-            ),
+            MessageTranslation.Warning_StanderdWarning => (t("state.warning"), t("message_error.generic_error.extra")),
             MessageTranslation.Warning_InvalidPathSettings => (
                 t("message_warning.invalid_paths.title"),
                 t("message_warning.invalid_paths.extra")
             ),
             MessageTranslation.Warning_UnkownRendererSelected => ("Unknown renderer selected", "Unknown renderer selected: %{renderer}"),
-            MessageTranslation.Warning_CouldNotFindRoom => (
-                "Couldn't find the room",
-                "Whoops, could not find the room that this player is supposedly playing in"
-            ),
             MessageTranslation.Warning_CantDeleteFavMii => (
                 t("message_warning.cannot_delete_fav_mii.title"),
                 t("message_warning.cannot_delete_fav_mii.extra")
             ),
 
-            MessageTranslation.Warning_CantViewMod_SomethingWrong => (
-                t("message_warning.cant_view_mod.title"),
-                t("message_warning.cant_view_mod.extra.something_else")
-            ),
-            MessageTranslation.Warning_CantViewMod_NotFromBrowser => (
-                t("message_warning.cant_view_mod.title"),
-                t("message_warning.cant_view_mod.extra.not_from_browser")
-            ),
-            MessageTranslation.Warning_NoMiisFound => ("No Miis Found", "There are no other Miis available to select."),
+            MessageTranslation.Warning_NoMiisFound => (t("message_warning.no_other_miis.title"), t("message_warning.no_other_miis.extra")),
             MessageTranslation.Warning_DolphinNotFound => (
                 t("message_warning.dolphin_not_found.title"),
                 t("message_warning.dolphin_not_found.extra")
@@ -162,92 +123,45 @@ public static class MessageTranslationHelper
                 t("message_warning.dolphin_could_not_close.title"),
                 t("message_warning.dolphin_could_not_close.extra")
             ),
-            MessageTranslation.Warning_ModNameCantEmpty => (
-                t("message_warning.mod_name_empty.title"),
-                t("message_warning.mod_name_empty.extra")
-            ),
-            MessageTranslation.Warning_ModNameInvalid => (
-                t("message_warning.mod_name_invalid.title"),
-                t("message_warning.mod_name_invalid.extra")
-            ),
-            MessageTranslation.Warning_UnableToDownloadMod_Files => (
-                t("message_warning.unable_download_mod.title"),
-                t("message_warning.unable_download_mod.extra")
-            ),
-            MessageTranslation.Warning_RecompOperationCancelled => (
-                t("message_warning.recomp_operation_cancelled.title"),
-                t("message_warning.recomp_operation_cancelled.extra")
-            ),
-            MessageTranslation.Warning_RecompUnsupportedDisc => (
-                t("message_warning.recomp_unsupported_disc.title"),
-                t("message_warning.recomp_unsupported_disc.extra")
-            ),
-            MessageTranslation.Warning_RecompDamagedDisc => (
-                t("message_warning.recomp_damaged_disc.title"),
-                t("message_warning.recomp_damaged_disc.extra")
-            ),
-            MessageTranslation.Warning_RecompDownloadTimeout => (
-                t("message_warning.recomp_download_timeout.title"),
-                t("message_warning.recomp_download_timeout.extra")
-            ),
-            MessageTranslation.Warning_RecompInstallationBusy => (
-                t("message_warning.recomp_installation_busy.title"),
-                t("message_warning.recomp_installation_busy.extra")
-            ),
-            MessageTranslation.Warning_RecompSteamOs => (
-                t("message_warning.recomp_steam_os.title"),
-                t("message_warning.recomp_steam_os.extra")
-            ),
             MessageTranslation.Warning_NotEnoughDiskSpace => (t("message_warning.disk_full.title"), t("message_warning.disk_full.extra")),
-            MessageTranslation.Warning_RecompLinuxTools => (
-                t("message_warning.recomp_linux_tools.title"),
-                t("message_warning.recomp_linux_tools.extra")
-            ),
-            MessageTranslation.Warning_RecompMacTools => (
-                t("message_warning.recomp_mac_tools.title"),
-                t("message_warning.recomp_mac_tools.extra")
-            ),
             MessageTranslation.Warning_DownloadInterrupted => (
                 t("message_warning.download_interrupted.title"),
                 t("message_warning.download_interrupted.extra")
-            ),
-            MessageTranslation.Warning_RecompBlockedByAppControl => (
-                t("message_warning.recomp_app_control.title"),
-                t("message_warning.recomp_app_control.extra")
-            ),
-            MessageTranslation.Warning_DiscordInviteNeedsWiiCompiled => (
-                t("message_warning.discord_invite_needs_wiicompiled.title"),
-                t("message_warning.discord_invite_needs_wiicompiled.extra")
             ),
 
             #endregion
 
             #region Errors
 
-            MessageTranslation.Error_StanderdError => ("Standard Error", "Something went wrong!"),
-            MessageTranslation.Error_ModDownloadFailed => (
-                t("message_error.mod_download_fail.title"),
-                t("message_error.mod_download_fail.extra")
+            MessageTranslation.Error_StanderdError => (t("message_error.generic_error.title"), t("message_error.generic_error.extra")),
+            MessageTranslation.Error_FailedCopyMii => (t("message_error.mii.copy_failed"), "%{error}"),
+            MessageTranslation.Error_MiiDBAlreadyExists => (
+                t("message_error.failed_create_mii_db.title"),
+                t("message_error.mii.db_exists")
             ),
-            MessageTranslation.Error_FailedCopyMii => ("Failed to copy Mii", "%{error}"),
-            MessageTranslation.Error_MiiDBAlreadyExists => (t("message_error.failed_create_mii_db.title"), "Database already exists."),
             MessageTranslation.Error_UpdateMiiDb_InvalidClId => ("Invalid Client ID.", "The client ID attached to this Mii is invalid."),
             MessageTranslation.Error_UpdateMiiDb_BlockSizeInvalid => ("Mii block size invalid.", null),
             MessageTranslation.Error_UpdateMiiDb_NoBlockFound => ("Mii block not found.", null),
-            MessageTranslation.Error_UpdateMiiDb_MiiNotFound => ("Mii not found", null),
+            MessageTranslation.Error_UpdateMiiDb_MiiNotFound => (t("message_error.mii.not_found"), null),
             MessageTranslation.Error_UpdateMiiDb_InvalidMac => ("Invalid MAC Address", "The MAC attached to this Mii is invalid."),
-            MessageTranslation.Error_UpdateMiiDb_RFLdbNotFound => ("RFL_DB.dat not found", "The RFL_DB.dat file could not be found."),
+            MessageTranslation.Error_UpdateMiiDb_RFLdbNotFound => (
+                t("message_error.mii.db_missing.title"),
+                t("message_error.mii.db_missing.extra")
+            ),
             MessageTranslation.Error_UpdateMiiDb_CorruptDb => (
-                "Corrupt Mii Database",
-                "Corrupt Mii database (bad CRC 0x%{actualCrc}, expected 0x%{expectedCrc})."
+                t("message_error.mii.db_corrupt.title"),
+                t("message_error.mii.db_corrupt.extra")
             ),
             MessageTranslation.Error_MiiSerializer_MiiNotNull => ("Mii cannot be null", null),
             MessageTranslation.Error_MiiSerializer_MiiId0 => ("Mii ID cannot be 0", null),
             MessageTranslation.Error_MiiSerializer_MiiDataLength => ("Invalid Mii data length.", null),
             MessageTranslation.Error_MiiSerializer_MiiDataEmpty => ("Mii data is empty.", null),
-            MessageTranslation.Error_MiiSerializer_InvalidMiiData => ("Invalid Mii data", "The Mii '%{error}' is invalid."),
+            MessageTranslation.Error_MiiSerializer_InvalidMiiData => (
+                t("message_error.mii.invalid.title"),
+                t("message_error.mii.invalid.extra")
+            ),
 
-            MessageTranslation.Error_MiiEditor_CantOpenEditor => ("Cant open Mii Editor", "%{error}"),
+            MessageTranslation.Error_MiiEditor_CantOpenEditor => (t("message_error.mii.editor"), "%{error}"),
 
             MessageTranslation.Error_FailedInstallDolphin => (
                 t("message_error.failed_install_dolphin.title"),
@@ -318,8 +232,6 @@ public static class MessageTranslationHelper
 
         if ((int)msg >= 2000)
             box.SetTag($"{(int)msg}");
-        if (msg == MessageTranslation.Warning_RecompSteamOs)
-            box.SetLink(ViewUtils.WheelWizardFlathubUrl, t("message_warning.recomp_steam_os.link"));
 
         return box;
     }

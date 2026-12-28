@@ -1,0 +1,42 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:components="clr-namespace:WheelWizard.Views.Components"
+        xmlns:shellControls="clr-namespace:WheelWizard.Views.Shell.Controls">
+    <Style Selector="shellControls|NavigationTab">
+        <Setter Property="GroupName" Value="Navigation" />
+        <Setter Property="FontFamily" Value="{StaticResource DefaultFont}" />
+        <Setter Property="FontSize" Value="20" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{StaticResource Neutral500}" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="VerticalAlignment" Value="Stretch" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Panel Background="Transparent">
+                    <TextBlock Name="PART_Label" Text="{TemplateBinding Text}" Foreground="{TemplateBinding Foreground}" VerticalAlignment="Center" />
+                    <Border Name="PART_Mark" Height="5" Margin="0,0,0,6" VerticalAlignment="Bottom" IsVisible="False"
+                            Background="{StaticResource Neutral50}" RenderTransform="skewX(-7deg)" />
+                </Panel>
+            </ControlTemplate>
+        </Setter>
+        <Style Selector="^:pointerover, ^:checked, ^:focus-visible">
+            <Setter Property="Foreground" Value="{StaticResource Neutral50}" />
+        </Style>
+        <Style Selector="^:checked /template/ Border#PART_Mark, ^:focus-visible /template/ Border#PART_Mark">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+    </Style>
+
+    <!-- The menu at the end of the row is a button, but reads as one more place to go. -->
+    <Style Selector="components|ActionButton.NavigationMenu">
+        <Setter Property="FontSize" Value="20" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="FontStyle" Value="Normal" />
+        <Setter Property="Foreground" Value="{StaticResource Neutral500}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Padding" Value="0" />
+    </Style>
+    <Style Selector="components|ActionButton.NavigationMenu:pointerover">
+        <Setter Property="Foreground" Value="{StaticResource Neutral50}" />
+    </Style>
+</Styles>

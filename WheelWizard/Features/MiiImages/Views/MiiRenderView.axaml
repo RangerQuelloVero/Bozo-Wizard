@@ -6,7 +6,7 @@
              x:Class="WheelWizard.MiiImages.Views.MiiRenderView">
 
     <Border Padding="6"
-            CornerRadius="6"
+            CornerRadius="0"
             BorderThickness="1"
             x:Name="ImageBorder"
             BorderBrush="{StaticResource BackgroundLineColor}"

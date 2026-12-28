@@ -10,37 +10,22 @@ using WheelWizard.Views.Shell.Navigation;
 
 namespace WheelWizard.Settings.Views;
 
-public partial class SettingsPage : UserControl, ILockedSidebarPage
+public partial class SettingsPage : UserControl
 {
     // Reveal the navigation by clipping; keep the settings content stationary during the shell resize.
     public void UpdateLayoutWidth(double availableWidth) => SettingsRoot.Width = availableWidth;
 
     private IModalFactory Popups { get; }
 
-    private ISettingsManager SettingsService { get; }
-
-    private ISettingsSignalBus SettingsSignalBus { get; }
-
     private IPageFactory Pages { get; }
-    private IDisposable? _settingsSignalSubscription;
     private bool _navigationReady;
 
-    public SettingsPage(
-        IModalFactory popups,
-        ISettingsManager settingsService,
-        ISettingsSignalBus settingsSignalBus,
-        IPageFactory pages,
-        Type? initialPage = null
-    )
+    public SettingsPage(IModalFactory popups, IPageFactory pages, Type? initialPage = null)
     {
         Popups = popups;
-        SettingsService = settingsService;
-        SettingsSignalBus = settingsSignalBus;
         Pages = pages;
         InitializeComponent();
         VersionInfoSidebar.Content = Pages.Create<SettingsVersionInfo>();
-        UpdateTabVisibility();
-        _settingsSignalSubscription = SettingsSignalBus.Subscribe(OnSettingChanged);
 
         DevButton.IsVisible = DevelopmentMode.IsEnabled;
 
@@ -48,40 +33,6 @@ public partial class SettingsPage : UserControl, ILockedSidebarPage
         SettingsContent.Content = initialSettingsPage;
         SetCheckedSidebarButton(initialSettingsPage);
         _navigationReady = true;
-    }
-
-    protected override void OnUnloaded(RoutedEventArgs e)
-    {
-        _settingsSignalSubscription?.Dispose();
-        _settingsSignalSubscription = null;
-        base.OnUnloaded(e);
-    }
-
-    private void OnSettingChanged(SettingChangedSignal signal)
-    {
-        if (signal.Setting == SettingsService.ENABLE_RECOMP)
-            UpdateTabVisibility();
-    }
-
-    /// <summary>
-    /// In recomp mode the WiiCompiled tab is the video/data settings surface and Dolphin's Video tab
-    /// is hidden: those settings only affect Dolphin and would silently do nothing for the recomp.
-    /// </summary>
-    private void UpdateTabVisibility()
-    {
-        var recompMode = SettingsService.IsRecompModeActive();
-        RecompSettingsTab.IsVisible = recompMode;
-        VideoSettingsTab.IsVisible = !recompMode;
-
-        // Never leave the content on a tab that just disappeared.
-        var hiddenSelected =
-            (recompMode && SettingsContent.Content is VideoSettings) || (!recompMode && SettingsContent.Content is RecompSettings);
-        if (!hiddenSelected)
-            return;
-
-        var fallback = Pages.Create<WhWzSettings>();
-        SettingsContent.Content = fallback;
-        SetCheckedSidebarButton(fallback);
     }
 
     private void SettingsNavigation_OnSelectionChanged(object? sender, SelectionChangedEventArgs e)

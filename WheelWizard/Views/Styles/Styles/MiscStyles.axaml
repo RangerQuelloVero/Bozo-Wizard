@@ -9,14 +9,14 @@
 
     <Styles.Resources>
         <ControlTheme x:Key="WheelWizardScrollThumb" TargetType="Thumb">
-            <Setter Property="Background" Value="{StaticResource Neutral900}" />
+            <Setter Property="Background" Value="{StaticResource Neutral700}" />
             <Setter Property="Template">
                 <ControlTemplate>
-                    <Border Background="{TemplateBinding Background}" CornerRadius="3" />
+                    <Border Background="{TemplateBinding Background}" />
                 </ControlTemplate>
             </Setter>
             <Style Selector="^:pointerover, ^:pressed">
-                <Setter Property="Background" Value="{StaticResource Neutral700}" />
+                <Setter Property="Background" Value="{StaticResource Neutral600}" />
             </Style>
         </ControlTheme>
         <ControlTheme x:Key="WheelWizardScrollBar" TargetType="ScrollBar">
@@ -97,16 +97,16 @@
         <Setter Property="Padding" Value="10,5" />
     </Style>
     <Style Selector="Border.SettingsRowTop">
-        <Setter Property="CornerRadius" Value="12,12,5,5" />
+        <Setter Property="CornerRadius" Value="0" />
     </Style>
     <Style Selector="Border.SettingsRowMiddle">
-        <Setter Property="CornerRadius" Value="5" />
+        <Setter Property="CornerRadius" Value="0" />
     </Style>
     <Style Selector="Border.SettingsRowBottom">
-        <Setter Property="CornerRadius" Value="5,5,12,12" />
+        <Setter Property="CornerRadius" Value="0" />
     </Style>
     <Style Selector="Border.SettingsRowSingle">
-        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="CornerRadius" Value="0" />
     </Style>
 
     <Style Selector="Border.SettingsBottomSpacer">
@@ -144,7 +144,7 @@
     </Style>
     
     <Style Selector="ListBoxItem Border.BoxItemBackground">
-        <Setter Property="CornerRadius" Value="6"/>
+        <Setter Property="CornerRadius" Value="0"/>
         <Setter Property="Margin" Value="0,3"/>
         <Setter Property="Padding" Value="7,0"/>
         <Setter Property="Background" Value="{StaticResource Neutral900}"/>
@@ -158,8 +158,8 @@
     </Style>
 
     <Style Selector="ToolTip">
-        <Setter Property="Background" Value="{StaticResource BlackIsh}"/>
-        <Setter Property="Foreground" Value="{StaticResource Neutral300}"/>
+        <Setter Property="Background" Value="{StaticResource Neutral50}"/>
+        <Setter Property="Foreground" Value="{StaticResource Neutral950}"/>
         <Setter Property="BorderThickness" Value="0"/>
         <Setter Property="MaxWidth" Value="520"/>
         <Setter Property="Padding" Value="10,6"/>
@@ -247,13 +247,13 @@
         </Style.Animations>
     </Style>
     <Style Selector="ToolTip TextBlock">
-        <Setter Property="Foreground" Value="{StaticResource Neutral300}"/>
+        <Setter Property="Foreground" Value="{StaticResource Neutral950}"/>
         <Setter Property="TextWrapping" Value="Wrap"/>
         <Setter Property="TextTrimming" Value="None"/>
     </Style>
 
     <Style Selector="ContextMenu">
-        <Setter Property="Background" Value="{StaticResource BlackIsh}"/>
+        <Setter Property="Background" Value="{StaticResource Neutral950}"/>
         <Setter Property="Foreground" Value="{StaticResource Neutral300}"/>
         <Setter Property="BorderThickness" Value="0"/>
     </Style>

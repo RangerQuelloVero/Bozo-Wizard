@@ -10,9 +10,7 @@ public static class WiiManagementExtensions
     {
         services.AddSingleton<IWiiRemoteConfigurationService, WiiRemoteConfigurationService>();
         services.AddSingleton<ISaveRegionService, SaveRegionService>();
-        services.AddSingleton<IRrRatingReader, RrRatingReader>();
         services.AddSingleton<IMiiDbService, MiiDbService>();
-        services.AddSingleton<IGameNandLocator, GameNandLocator>();
         services.AddSingleton<IMiiRepositoryService, MiiRepositoryServiceService>();
         services.AddSingleton<IGameLicenseSingletonService, GameLicenseSingletonService>();
         return services;

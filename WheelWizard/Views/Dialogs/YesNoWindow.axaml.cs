@@ -20,7 +20,7 @@ public partial class YesNoWindow : ModalContent
     private TaskCompletionSource<bool>? _tcs;
 
     public YesNoWindow()
-        : base("Wheel Wizard")
+        : base("Bozo Wizard")
     {
         InitializeComponent();
         IsDismissible = true;

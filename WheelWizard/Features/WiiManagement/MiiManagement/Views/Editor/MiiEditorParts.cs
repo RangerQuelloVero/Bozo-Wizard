@@ -182,8 +182,8 @@ public static class MiiEditorParts
 
     private static IEnumerable<MiiPartDefinition> Build()
     {
-        var skin = new SolidColorBrush(ViewUtils.Colors.Neutral50);
-        var skinBorder = new SolidColorBrush(ViewUtils.Colors.Neutral300);
+        var skin = new SolidColorBrush(ViewUtils.Colors.Neutral950);
+        var skinBorder = new SolidColorBrush(ViewUtils.Colors.Neutral600);
         var black = new SolidColorBrush(ViewUtils.Colors.Black);
         var none = new SolidColorBrush(ViewUtils.Colors.Danger400);
 
@@ -196,16 +196,16 @@ public static class MiiEditorParts
 
         void HairIcon(MultiColoredIcon b)
         {
-            b.Color1 = new SolidColorBrush(ViewUtils.Colors.Neutral100);
+            b.Color1 = skin;
             b.Color2 = skinBorder;
             b.Color3 = Brushes.Black;
-            b.Color4 = new SolidColorBrush(ViewUtils.Colors.Brand800);
-            b.Color5 = new SolidColorBrush(ViewUtils.Colors.Brand900);
+            b.Color4 = new SolidColorBrush(ViewUtils.Colors.Neutral500);
+            b.Color5 = new SolidColorBrush(ViewUtils.Colors.Neutral600);
         }
 
         void EyeIcon(MultiColoredIcon b)
         {
-            b.Color1 = new SolidColorBrush(ViewUtils.Colors.Neutral50);
+            b.Color1 = skin;
             b.Color2 = Brushes.Black;
             b.Color3 = Brushes.Black;
         }

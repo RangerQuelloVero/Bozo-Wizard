@@ -58,7 +58,7 @@ public sealed class DolphinDiscoveryService(
             var flatpakDirectory = fileSystem.Directory.Exists(layout.LinuxDolphinFlatpakAppDataFolderPath)
                 ? layout.LinuxDolphinFlatpakDataDir
                 : null;
-            // Sandboxed Wheel Wizard prefers a discovered Flatpak installation; outside the sandbox,
+            // Sandboxed Bozo Wizard prefers a discovered Flatpak installation; outside the sandbox,
             // the selected Dolphin command determines whether Flatpak or native data is appropriate.
             return
                 layout.IsFlatpakSandboxed() && flatpakDirectory != null

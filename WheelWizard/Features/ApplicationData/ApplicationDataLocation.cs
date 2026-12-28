@@ -151,13 +151,13 @@ public sealed class ApplicationDataLocation : IApplicationDataLocation
             }
             catch (Exception ex)
             {
-                errorMessage = $"Unable to create the selected folder: {ex.Message}";
+                errorMessage = t("message_error.data_folder_move.not_created", new { error = ex.Message });
                 return false;
             }
         }
         else if (!_fileSystem.IsDirectoryEmpty(normalizedTarget))
         {
-            errorMessage = "The selected folder must be empty. Please choose an empty folder.";
+            errorMessage = t("message_error.data_folder_move.not_empty");
             return false;
         }
 
@@ -169,17 +169,17 @@ public sealed class ApplicationDataLocation : IApplicationDataLocation
         }
         catch (Exception ex)
         {
-            errorMessage = $"Failed to move Wheel Wizard files: {ex.Message}";
+            errorMessage = t("message_error.data_folder_move.move_failed", new { error = ex.Message });
             return false;
         }
 
         switch (moveResult.Outcome)
         {
             case DirectoryMoveOutcome.CopyFailed:
-                errorMessage = moveResult.ErrorMessage ?? "Failed to copy Wheel Wizard files.";
+                errorMessage = moveResult.ErrorMessage ?? t("message_error.data_folder_move.copy_failed");
                 return false;
             case DirectoryMoveOutcome.VerificationFailed:
-                var failureMessage = moveResult.ErrorMessage ?? "Failed to verify Wheel Wizard files.";
+                var failureMessage = moveResult.ErrorMessage ?? t("message_error.data_folder_move.verify_failed");
                 if (moveResult.VerificationFailures.Count > 0)
                     failureMessage += $"\n{string.Join("\n", moveResult.VerificationFailures)}";
                 errorMessage = failureMessage;
@@ -189,7 +189,7 @@ public sealed class ApplicationDataLocation : IApplicationDataLocation
             case DirectoryMoveOutcome.SourceDeletionFailed:
                 break;
             default:
-                errorMessage = "Unknown outcome while moving Wheel Wizard files.";
+                errorMessage = "Unknown outcome while moving Bozo Wizard files.";
                 return false;
         }
 
@@ -207,15 +207,13 @@ public sealed class ApplicationDataLocation : IApplicationDataLocation
         {
             // Log the persistence failure but don't fail the operation since files are already moved
             // and the in-memory setting is updated
-            errorMessage = $"Warning: Files were moved successfully, but failed to persist the setting: {ex.Message}";
+            errorMessage = t("message_error.data_folder_move.not_remembered", new { error = ex.Message });
             // Still return true since the operation succeeded where it matters
         }
 
         if (moveResult.Outcome == DirectoryMoveOutcome.SourceDeletionFailed)
         {
-            var deletionWarning =
-                moveResult.ErrorMessage
-                ?? $"Files were moved successfully, but the old folder '{currentPath}' could not be deleted. You may need to remove it manually.";
+            var deletionWarning = moveResult.ErrorMessage ?? t("message_error.data_folder_move.old_left", new { path = currentPath });
 
             errorMessage = string.IsNullOrEmpty(errorMessage) ? deletionWarning : $"{errorMessage} {deletionWarning}";
         }
@@ -239,7 +237,7 @@ public sealed class ApplicationDataLocation : IApplicationDataLocation
         }
         catch (Exception ex)
         {
-            errorMessage = $"Invalid folder path: {ex.Message}";
+            errorMessage = t("message_error.data_folder_move.invalid_path", new { error = ex.Message });
             return false;
         }
 
@@ -264,7 +262,7 @@ public sealed class ApplicationDataLocation : IApplicationDataLocation
         }
         catch (Exception ex)
         {
-            errorMessage = $"Could not verify the previous data folder: {ex.Message}";
+            errorMessage = t("message_error.data_folder_move.previous_unverified", new { error = ex.Message });
             return false;
         }
 
@@ -279,7 +277,7 @@ public sealed class ApplicationDataLocation : IApplicationDataLocation
         }
         catch (Exception ex)
         {
-            errorMessage = $"Failed to persist Wheel Wizard data folder setting: {ex.Message}";
+            errorMessage = t("message_error.data_folder_move.not_saved", new { error = ex.Message });
             return false;
         }
 
@@ -291,7 +289,7 @@ public sealed class ApplicationDataLocation : IApplicationDataLocation
             }
             catch (Exception ex)
             {
-                errorMessage = $"Reverted to the previous folder, but failed to remove the new folder '{normalizedNew}': {ex.Message}";
+                errorMessage = t("message_error.data_folder_move.new_left", new { path = normalizedNew, error = ex.Message });
                 return false;
             }
         }
@@ -310,7 +308,7 @@ public sealed class ApplicationDataLocation : IApplicationDataLocation
         }
         catch (Exception ex)
         {
-            errorMessage = $"Invalid folder path: {ex.Message}";
+            errorMessage = t("message_error.data_folder_move.invalid_path", new { error = ex.Message });
             return false;
         }
 
@@ -323,7 +321,7 @@ public sealed class ApplicationDataLocation : IApplicationDataLocation
         }
         catch (Exception ex)
         {
-            errorMessage = $"Failed to remove the partially copied folder '{normalizedDestination}': {ex.Message}";
+            errorMessage = t("message_error.data_folder_move.partial_left", new { path = normalizedDestination, error = ex.Message });
             return false;
         }
 
@@ -345,7 +343,7 @@ public sealed class ApplicationDataLocation : IApplicationDataLocation
 
         if (string.IsNullOrWhiteSpace(requestedPath))
         {
-            errorMessage = "Please select a valid folder.";
+            errorMessage = t("message_error.data_folder_move.no_folder");
             return false;
         }
 
@@ -355,7 +353,7 @@ public sealed class ApplicationDataLocation : IApplicationDataLocation
         }
         catch (Exception ex)
         {
-            errorMessage = $"Invalid folder path: {ex.Message}";
+            errorMessage = t("message_error.data_folder_move.invalid_path", new { error = ex.Message });
             return false;
         }
 
@@ -369,25 +367,25 @@ public sealed class ApplicationDataLocation : IApplicationDataLocation
 
         if (_fileSystem.Path.IsDescendantPath(normalizedTarget, currentPath))
         {
-            errorMessage = "The selected folder is inside the current Wheel Wizard data folder. Please choose a different folder.";
+            errorMessage = t("message_error.data_folder_move.inside");
             return false;
         }
 
         if (_fileSystem.Path.IsDescendantPath(currentPath, normalizedTarget))
         {
-            errorMessage = "The selected folder contains the current Wheel Wizard data folder. Please choose a different folder.";
+            errorMessage = t("message_error.data_folder_move.contains");
             return false;
         }
 
         if (_fileSystem.File.Exists(normalizedTarget))
         {
-            errorMessage = "The selected path points to a file. Please choose an empty folder instead.";
+            errorMessage = t("message_error.data_folder_move.is_file");
             return false;
         }
 
         if (_fileSystem.Path.IsRootDirectory(normalizedTarget))
         {
-            errorMessage = "Selecting a drive or root directory is not allowed. Please choose an empty folder.";
+            errorMessage = t("message_error.data_folder_move.is_drive");
             return false;
         }
 
@@ -395,13 +393,13 @@ public sealed class ApplicationDataLocation : IApplicationDataLocation
         {
             if (_fileSystem.Directory.Exists(normalizedTarget) && !_fileSystem.IsDirectoryEmpty(normalizedTarget))
             {
-                errorMessage = "The selected folder must be empty. Please choose an empty folder.";
+                errorMessage = t("message_error.data_folder_move.not_empty");
                 return false;
             }
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            errorMessage = $"Wheel Wizard can't read the selected folder: {ex.Message}";
+            errorMessage = t("message_error.data_folder_move.unreadable", new { error = ex.Message });
             return false;
         }
 

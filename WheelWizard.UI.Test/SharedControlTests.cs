@@ -853,9 +853,9 @@ public class SharedControlTests
     }
 
     [AvaloniaFact]
-    public void SidebarButton_NavigatesFromKeyboardActivation()
+    public void NavigationTab_NavigatesFromKeyboardActivation()
     {
-        var button = new SidebarRadioButton { PageType = typeof(TextInputWindow) };
+        var button = new NavigationTab { PageType = typeof(TextInputWindow) };
         Type? requested = null;
         button.NavigationRequested += (_, page) => requested = page;
         using var window = new UiTestWindow { Content = button };
@@ -947,41 +947,6 @@ public class SharedControlTests
         window.KeyPress(Key.Space, RawInputModifiers.None, PhysicalKey.Space, " ");
         window.KeyRelease(Key.Space, RawInputModifiers.None, PhysicalKey.Space, " ");
         Assert.Equal(1, clicks);
-    }
-
-    [AvaloniaFact]
-    public void HoverGlow_MovesWithoutChangingButtonLayout()
-    {
-        foreach (
-            Control button in new Control[]
-            {
-                new SidebarRadioButton(),
-                new DropdownItem { Content = "Option" },
-                new ActionButton { Text = "Example" },
-            }
-        )
-        {
-            using var window = new UiTestWindow
-            {
-                Content = button,
-                Width = 300,
-                Height = 200,
-            };
-            window.Show();
-            window.UpdateLayout();
-            var before = button.Bounds;
-            var desired = button.DesiredSize;
-            var glow = Assert.Single(button.GetVisualDescendants().OfType<HoverGlow>());
-            var transform = Assert.IsType<TranslateTransform>(glow.RenderTransform);
-            window.MouseMove(button.TranslatePoint(new Point(10, 10), window)!.Value);
-            var initialX = transform.X;
-            window.MouseMove(button.TranslatePoint(new Point(button.Bounds.Width - 2, 15), window)!.Value);
-            window.UpdateLayout();
-            Assert.NotEqual(initialX, transform.X);
-            Assert.Equal(before, button.Bounds);
-            Assert.Equal(desired, button.DesiredSize);
-            Assert.False(glow.IsHitTestVisible);
-        }
     }
 
     [AvaloniaFact]

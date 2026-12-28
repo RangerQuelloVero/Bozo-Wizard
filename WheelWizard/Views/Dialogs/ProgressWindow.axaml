@@ -19,9 +19,17 @@
 
         <!-- Goal Description -->
         <Border Grid.Row="0" Background="{StaticResource Brand500}" Margin="{StaticResource NegativeEdgeGap}" x:Name="GoalBorder">
+            <Border.Styles>
+                <Style Selector="components|ActionButton">
+                    <Setter Property="Foreground" Value="{StaticResource Neutral950}" />
+                </Style>
+                <Style Selector="components|ActionButton:pointerover">
+                    <Setter Property="Background" Value="Transparent" />
+                </Style>
+            </Border.Styles>
             <components:ModalHeading Margin="{StaticResource EdgeGap}">
                 <SelectableTextBlock x:Name="GoalTextBlock"
-                                     Classes="TitleText" FontSize="18" TextTrimming="CharacterEllipsis"
+                                     Classes="TitleText" FontSize="20" TextTrimming="CharacterEllipsis"
                                      HorizontalAlignment="Stretch" VerticalAlignment="Center"
                                      Foreground="{StaticResource Brand50}" />
             </components:ModalHeading>
@@ -32,9 +40,9 @@
             <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                 <StackPanel HorizontalAlignment="Stretch" VerticalAlignment="Top">
                     <SelectableTextBlock Classes="BodyText" x:Name="ExtraTextBlock"
-                                         FontSize="14" TextWrapping="Wrap" HorizontalAlignment="Left" Margin="0,10,0,0" />
+                                         FontSize="17" TextWrapping="Wrap" HorizontalAlignment="Left" Margin="0,10,0,0" />
                     <SelectableTextBlock Classes="BodyText" x:Name="LiveTextBlock"
-                                         FontSize="14" TextWrapping="Wrap" HorizontalAlignment="Left" Margin="0,10,0,0" />
+                                         FontSize="17" TextWrapping="Wrap" HorizontalAlignment="Left" Margin="0,10,0,0" />
                 </StackPanel>
             </ScrollViewer>
 

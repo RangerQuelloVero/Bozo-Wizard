@@ -1,4 +1,5 @@
-﻿using WheelWizard.GitHub.Domain;
+using WheelWizard.Branding;
+using WheelWizard.GitHub.Domain;
 using WheelWizard.Shared.Services;
 
 namespace WheelWizard.GitHub;
@@ -6,7 +7,7 @@ namespace WheelWizard.GitHub;
 public interface IGitHubSingletonService
 {
     /// <summary>
-    /// Get the releases for a GitHub repository.
+    /// Get Bozo Wizard's own releases.
     /// </summary>
     Task<OperationResult<List<GithubRelease>>> GetReleasesAsync();
 
@@ -18,7 +19,8 @@ public interface IGitHubSingletonService
 
 public class GitHubSingletonService(IApiCaller<IGitHubApi> apiService) : IGitHubSingletonService
 {
-    public async Task<OperationResult<List<GithubRelease>>> GetReleasesAsync() => await GetReleasesAsync("TeamWheelWizard", "WheelWizard");
+    public async Task<OperationResult<List<GithubRelease>>> GetReleasesAsync() =>
+        await GetReleasesAsync(LauncherRepository.Owner, LauncherRepository.Name, 10);
 
     public async Task<OperationResult<List<GithubRelease>>> GetReleasesAsync(string owner, string repository, int count = 3)
     {

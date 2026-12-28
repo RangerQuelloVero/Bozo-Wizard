@@ -47,7 +47,7 @@
     </UserControl.Styles>
     <Grid>
         <Grid.RowDefinitions>
-            <RowDefinition Height="{StaticResource TopRowSize}" />
+            <RowDefinition Height="95" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
         <Border Background="{StaticResource BackgroundLineColor}" Height="1"

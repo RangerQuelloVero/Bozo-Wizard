@@ -25,9 +25,11 @@ public static class ApplicationDataComposition
     public static IApplicationDataLocation CreateLocation(IFileSystem fileSystem, IRuntimeEnvironment environment)
     {
         var directories = new ApplicationDataDirectories(fileSystem, environment);
-        IApplicationDataLocationStore store = environment.IsWindows
-            ? new WindowsApplicationDataLocationStore()
-            : new FileApplicationDataLocationStore(fileSystem, directories);
+        // The registry is shared, so a portable copy would follow the folder that was chosen in the installed one.
+        IApplicationDataLocationStore store =
+            environment.IsWindows && !directories.IsPortable
+                ? new WindowsApplicationDataLocationStore()
+                : new FileApplicationDataLocationStore(fileSystem, directories);
         return new ApplicationDataLocation(fileSystem, directories, store, new DirectoryTransferService(fileSystem));
     }
 }

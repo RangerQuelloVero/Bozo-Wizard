@@ -13,18 +13,18 @@ using WheelWizard.Shared.Processes;
 
 namespace WheelWizard.DolphinInstaller;
 
-/// <summary>How Wheel Wizard can manage Dolphin on this machine.</summary>
+/// <summary>How Bozo Wizard can manage Dolphin on this machine.</summary>
 public enum ManagedDolphinKind
 {
     Unsupported,
 
-    /// <summary>Windows and macOS: the official build, unpacked into Wheel Wizard's data folder.</summary>
+    /// <summary>Windows and macOS: the official build, unpacked into Bozo Wizard's data folder.</summary>
     Portable,
 
     /// <summary>Native Linux: the official Flatpak, installed for the current user.</summary>
     Flatpak,
 
-    /// <summary>The Wheel Wizard Flatpak ships its own Dolphin extension; only its user folder is ours.</summary>
+    /// <summary>The Bozo Wizard Flatpak ships its own Dolphin extension; only its user folder is ours.</summary>
     Bundled,
 }
 
@@ -51,7 +51,8 @@ public interface IManagedDolphinService
     void SyncSettings();
 
     /// <summary>Copies Miis, saves, controller and graphics settings from another Dolphin into the managed one.</summary>
-    OperationResult ImportUserData(string sourceWiiFolderPath, string sourceConfigFolderPath);
+    /// <param name="sourceConfigFolderPath">Null to take only the NAND, not the controller profiles.</param>
+    OperationResult ImportUserData(string sourceWiiFolderPath, string? sourceConfigFolderPath);
 
     /// <summary>The newer release when the managed Dolphin is out of date, otherwise <see langword="null"/>.</summary>
     Task<DolphinRelease?> CheckForUpdateAsync(CancellationToken cancellationToken = default);
@@ -141,7 +142,7 @@ public sealed class ManagedDolphinService(
                     return install;
                 // The last steps do not stop halfway, so a cancelled install can still complete. Whoever cancelled has
                 // moved on, so it stays installed without taking over the Dolphin settings.
-                return cancellationToken.IsCancellationRequested ? Fail("The Dolphin download was cancelled.") : Activate();
+                return cancellationToken.IsCancellationRequested ? Fail(t("message_error.managed_dolphin.cancelled")) : Activate();
             case ManagedDolphinKind.Flatpak:
                 progress?.Report(new(t("onboarding.dolphin_installing"), 0));
                 var flatpak = await linuxInstaller.InstallFlatpakDolphin(
@@ -150,10 +151,10 @@ public sealed class ManagedDolphinService(
                 return flatpak.IsFailure ? flatpak : Activate();
             case ManagedDolphinKind.Bundled:
                 return environment.IsMissingDolphinFlatpakExtension(fileSystem)
-                    ? Fail("The Dolphin extension for the Wheel Wizard Flatpak is not installed.")
+                    ? Fail("The Dolphin extension for the Bozo Wizard Flatpak is not installed.")
                     : Activate();
             default:
-                return Fail("Wheel Wizard cannot install Dolphin on this system.");
+                return Fail(t("message_error.managed_dolphin.cannot_install"));
         }
     }
 
@@ -167,29 +168,29 @@ public sealed class ManagedDolphinService(
                 {
                     var executable = FindExecutable();
                     if (executable is null)
-                        return Fail("The managed Dolphin is not installed.");
+                        return Fail(t("message_error.managed_dolphin.not_installed"));
                     EnsureUserFolder();
                     var location = environment.IsWindows ? executable : ShellQuoting.QuoteUnixArgument(executable);
                     if (!settings.Set(settings.DOLPHIN_LOCATION, location) || !settings.Set(settings.USER_FOLDER_PATH, UserFolderPath))
-                        return Fail("Wheel Wizard could not save the managed Dolphin location.");
+                        return Fail(t("message_error.managed_dolphin.location_not_saved"));
                     break;
                 }
                 case ManagedDolphinKind.Flatpak:
                 {
                     var userFolder = discovery.FindUserDirectory(FlatpakCommand, string.Empty);
                     if (string.IsNullOrWhiteSpace(userFolder))
-                        return Fail("Dolphin was installed, but its user folder could not be found.");
+                        return Fail(t("message_error.managed_dolphin.no_user_folder"));
                     if (!settings.Set(settings.DOLPHIN_LOCATION, FlatpakCommand) || !settings.Set(settings.USER_FOLDER_PATH, userFolder))
-                        return Fail("Wheel Wizard could not save the managed Dolphin location.");
+                        return Fail(t("message_error.managed_dolphin.location_not_saved"));
                     break;
                 }
                 case ManagedDolphinKind.Bundled:
                     EnsureUserFolder();
                     if (!settings.Set(settings.USER_FOLDER_PATH, UserFolderPath))
-                        return Fail("Wheel Wizard could not save the managed Dolphin user folder.");
+                        return Fail(t("message_error.managed_dolphin.user_folder_not_saved"));
                     break;
                 default:
-                    return Fail("Wheel Wizard cannot manage Dolphin on this system.");
+                    return Fail(t("message_error.managed_dolphin.cannot_manage"));
             }
 
             settings.Set(settings.DOLPHIN_MANAGED, true);
@@ -229,7 +230,7 @@ public sealed class ManagedDolphinService(
             settings.Set(settings.USER_FOLDER_PATH, UserFolderPath);
     }
 
-    public OperationResult ImportUserData(string sourceWiiFolderPath, string sourceConfigFolderPath)
+    public OperationResult ImportUserData(string sourceWiiFolderPath, string? sourceConfigFolderPath)
     {
         try
         {
@@ -241,9 +242,9 @@ public sealed class ManagedDolphinService(
             fileSystem.Directory.CreateDirectory(configFolder);
 
             if (fileSystem.Directory.Exists(sourceWiiFolderPath) && !fileSystem.Path.PathsEqual(sourceWiiFolderPath, wiiFolder))
-                CopyDirectory(sourceWiiFolderPath, wiiFolder);
+                ReplaceWiiFolder(sourceWiiFolderPath, wiiFolder);
 
-            if (fileSystem.Path.PathsEqual(sourceConfigFolderPath, configFolder))
+            if (sourceConfigFolderPath is null || fileSystem.Path.PathsEqual(sourceConfigFolderPath, configFolder))
                 return Ok();
             foreach (var file in ImportedConfigFiles)
             {
@@ -260,7 +261,7 @@ public sealed class ManagedDolphinService(
         catch (Exception exception)
         {
             logger.LogError(exception, "Importing Dolphin data failed");
-            return Fail($"Wheel Wizard could not copy your Dolphin data: {exception.Message}");
+            return Fail(t("message_error.managed_dolphin.copy_failed", new { error = exception.Message }));
         }
     }
 
@@ -292,7 +293,7 @@ public sealed class ManagedDolphinService(
                 FlatpakAppId,
                 new Progress<int>(percent => progress?.Report(new(t("onboarding.dolphin_updating"), percent)))
             ),
-            _ => Fail("Wheel Wizard does not manage a Dolphin it can update here."),
+            _ => Fail(t("message_error.managed_dolphin.cannot_update")),
         };
 
     public long GetInstalledSize()
@@ -316,10 +317,10 @@ public sealed class ManagedDolphinService(
     public OperationResult Remove()
     {
         if (IsActive)
-            return Fail("Switch to another Dolphin before removing the managed one.");
+            return Fail(t("message_error.managed_dolphin.in_use"));
         // Deleting the folder would take that Dolphin's saves and Miis with it.
         if (IsUsedByConfiguredDolphin())
-            return Fail("Your Dolphin still uses the folder Wheel Wizard installed Dolphin into.");
+            return Fail(t("message_error.managed_dolphin.folder_in_use"));
         try
         {
             if (fileSystem.Directory.Exists(RootFolderPath))
@@ -328,7 +329,7 @@ public sealed class ManagedDolphinService(
         }
         catch (Exception exception)
         {
-            return Fail($"Wheel Wizard could not remove the managed Dolphin: {exception.Message}");
+            return Fail(t("message_error.managed_dolphin.remove_failed", new { error = exception.Message }));
         }
     }
 
@@ -345,7 +346,7 @@ public sealed class ManagedDolphinService(
 
         var artifact = releases.SelectArtifact(release.Value);
         if (artifact is null)
-            return Fail("Dolphin does not publish a build for this system.");
+            return Fail(t("message_error.managed_dolphin.no_build"));
 
         var stagingFolder = fileSystem.Path.Combine(RootFolderPath, "App.new");
         var archivePath = fileSystem.Path.Combine(DownloadFolderPath, fileSystem.Path.GetFileName(new Uri(artifact.Url).AbsolutePath));
@@ -395,12 +396,12 @@ public sealed class ManagedDolphinService(
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
-            return Fail("The Dolphin download was cancelled.");
+            return Fail(t("message_error.managed_dolphin.cancelled"));
         }
         catch (Exception exception)
         {
             logger.LogError(exception, "Installing the managed Dolphin failed");
-            return Fail($"Wheel Wizard could not install Dolphin: {exception.Message}");
+            return Fail(t("message_error.managed_dolphin.install_failed", new { error = exception.Message }));
         }
         finally
         {
@@ -479,7 +480,7 @@ public sealed class ManagedDolphinService(
         }
         catch (IOException)
         {
-            return Fail("Close Dolphin and try again; it is still running from the folder Wheel Wizard needs to update.");
+            return Fail(t("message_error.managed_dolphin.still_running"));
         }
 
         try
@@ -490,7 +491,7 @@ public sealed class ManagedDolphinService(
         {
             if (fileSystem.Directory.Exists(previous) && !fileSystem.Directory.Exists(AppFolderPath))
                 fileSystem.Directory.Move(previous, AppFolderPath);
-            return Fail($"The new Dolphin could not be put in place: {exception.Message}");
+            return Fail(t("message_error.managed_dolphin.swap_failed", new { error = exception.Message }));
         }
 
         TryDeleteFolder(previous);
@@ -534,6 +535,32 @@ public sealed class ManagedDolphinService(
     {
         fileSystem.Directory.CreateDirectory(UserFolderPath);
         fileSystem.Directory.CreateDirectory(fileSystem.Path.Combine(UserFolderPath, "Config"));
+    }
+
+    /// <summary>Copies first, so a failure leaves the old folder in place. That one is kept next to the new one.</summary>
+    private void ReplaceWiiFolder(string source, string wiiFolder)
+    {
+        if (fileSystem.Path.IsDescendantPath(source, wiiFolder) || fileSystem.Path.IsDescendantPath(wiiFolder, source))
+            throw new IOException(t("message_error.managed_dolphin.same_folder"));
+
+        var staged = wiiFolder + ".new";
+        if (fileSystem.Directory.Exists(staged))
+            fileSystem.Directory.Delete(staged, recursive: true);
+        CopyDirectory(source, staged);
+
+        if (fileSystem.Directory.Exists(wiiFolder))
+        {
+            if (fileSystem.Directory.EnumerateFiles(wiiFolder, "*", SearchOption.AllDirectories).Any())
+            {
+                var number = 1;
+                while (fileSystem.Directory.Exists($"{wiiFolder}.old{number}"))
+                    number++;
+                fileSystem.Directory.Move(wiiFolder, $"{wiiFolder}.old{number}");
+            }
+            else
+                fileSystem.Directory.Delete(wiiFolder, recursive: true);
+        }
+        fileSystem.Directory.Move(staged, wiiFolder);
     }
 
     private void CopyDirectory(string source, string destination)

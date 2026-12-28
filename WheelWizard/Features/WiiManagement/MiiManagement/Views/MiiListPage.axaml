@@ -116,7 +116,7 @@
                                                 <MenuItem Header="{loc:T action.edit}"
                                                           CommandParameter="{Binding}" Click="EditContextMenu_OnClick"
                                                           IsEnabled="{Binding HasMii}" />
-                                                <MenuItem Header="Duplicate"
+                                                <MenuItem Header="{loc:T action.duplicate}"
                                                           CommandParameter="{Binding}" Click="DuplicateContextMenu_OnClick"
                                                           IsEnabled="{Binding HasMii}" />
                                                 <MenuItem Header="{loc:T action.export}"

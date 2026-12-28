@@ -1,18 +1,18 @@
 using System.Text;
 using Microsoft.Extensions.Logging.Abstractions;
+using Testably.Abstractions;
 using Testably.Abstractions.Testing;
-using WheelWizard.CustomDistributions;
 using WheelWizard.Dolphin.Paths;
 using WheelWizard.Models.Enums;
-using WheelWizard.RrRooms;
 using WheelWizard.Settings;
+using WheelWizard.Settings.Types;
 using WheelWizard.Shared.Binary;
 using WheelWizard.Shared.Platform;
-using WheelWizard.Shared.Polling;
 using WheelWizard.Shared.Processes;
 using WheelWizard.WiiManagement;
 using WheelWizard.WiiManagement.GameLicense;
 using WheelWizard.WiiManagement.MiiManagement;
+using WheelWizard.WiiManagement.MiiManagement.Domain.Mii;
 
 namespace WheelWizard.Test.Features.WiiManagement;
 
@@ -48,49 +48,86 @@ public class RegionLicenseTests
     {
         var (service, fs, _) = Create();
         AddSave(fs, MarioKartWiiEnums.Regions.Europe);
-        fs.Directory.CreateDirectory("/saves/RMCJ");
-        fs.File.WriteAllText("/saves/RMCJ/rksys.dat", "RKSD0006");
+        var truncated = SavePath(fs, MarioKartWiiEnums.Regions.Japan);
+        fs.Directory.CreateDirectory(fs.Path.GetDirectoryName(truncated)!);
+        fs.File.WriteAllText(truncated, "RKSD0006");
         Assert.Empty(service.GetRegionLicenses());
     }
 
-    [Theory]
-    [InlineData(1208)]
-    [InlineData(1216)] // Includes the pending race marker.
-    public void LoadLicense_PrefersCurrentRatingsAfterMigration(int fileSize)
+    [Fact]
+    public void LoadLicense_ReadsTheGamesNormalSave()
     {
         var (service, fs, _) = Create();
-        AddSave(fs, MarioKartWiiEnums.Regions.Europe, 0);
-        var legacy = new byte[1608];
-        Convert.FromHexString("5252525400010064000000014248000042C8000000000001").CopyTo(legacy, 0);
-        fs.Directory.CreateDirectory("/nand/shared2/Pulsar/RetroRewind6");
-        fs.File.WriteAllBytes("/nand/shared2/Pulsar/RetroRewind6/RRRating.pul", legacy);
-        Assert.True(service.LoadLicense().IsSuccess);
-        Assert.Equal((5000u, 10000u), (service.GetUserData(0).Vr, service.GetUserData(0).Br));
+        AddSave(fs, MarioKartWiiEnums.Regions.Europe, 1);
+        var path = SavePath(fs, MarioKartWiiEnums.Regions.Europe);
+        var data = fs.File.ReadAllBytes(path);
+        BigEndianBinary.WriteUInt16BigEndian(data, Slot(1) + 0xB0, 7350);
+        BigEndianBinary.WriteUInt16BigEndian(data, Slot(1) + 0xB2, 6200);
+        fs.File.WriteAllBytes(path, data);
 
-        var current = new byte[fileSize];
-        Convert.FromHexString("5252525400020064").CopyTo(current, 0);
-        BigEndianBinary.WriteUInt32BigEndian(current, 1196, 1);
-        BigEndianBinary.WriteUInt32BigEndian(current, 1200, 25862);
-        BigEndianBinary.WriteUInt32BigEndian(current, 1204, 75001);
-        fs.Directory.CreateDirectory("/nand/shared2/Pulsar/RRRating");
-        fs.File.WriteAllBytes("/nand/shared2/Pulsar/RRRating/RRRating.pul", current);
         Assert.True(service.LoadLicense().IsSuccess);
-        Assert.Equal((25862u, 75001u), (service.GetUserData(0).Vr, service.GetUserData(0).Br));
+
+        Assert.Equal(4, service.LicenseCollection.Users.Count);
+        Assert.Equal("0000-0000-0000", service.GetUserData(0).FriendCode);
+        Assert.NotEqual("0000-0000-0000", service.GetUserData(1).FriendCode);
+        Assert.Equal((7350u, 6200u), (service.GetUserData(1).Vr, service.GetUserData(1).Br));
     }
 
-    [Theory]
-    [InlineData(1207, 2, 100)]
-    [InlineData(1608, 3, 100)]
-    [InlineData(1208, 2, 99)]
-    [InlineData(1208, 1, 100)]
-    public void ReadRating_RejectsInvalidLayout(int size, ushort version, ushort capacity)
+    [Fact]
+    public void ChangeMii_KeepsWhatTheGameSavedMeanwhile_AndOnlyChangesThatLicense()
     {
-        var data = new byte[size];
-        BigEndianBinary.WriteUInt32BigEndian(data, 0, 0x52525254);
-        BigEndianBinary.WriteUInt16BigEndian(data, 4, version);
-        BigEndianBinary.WriteUInt16BigEndian(data, 6, capacity);
-        BigEndianBinary.WriteUInt32BigEndian(data, 8, 1);
-        Assert.Null(new RrRatingReader().ReadRatingFromFile(data, 1));
+        var mii = NewMii();
+        var (service, fs, _) = Create(mii);
+        AddSave(fs, MarioKartWiiEnums.Regions.Europe, 0, 1);
+        Assert.True(service.LoadLicense().IsSuccess);
+
+        // A race was finished after the launcher read the save.
+        var path = SavePath(fs, MarioKartWiiEnums.Regions.Europe);
+        var played = fs.File.ReadAllBytes(path);
+        BigEndianBinary.WriteUInt16BigEndian(played, Slot(1) + 0xB0, 9999);
+        fs.File.WriteAllBytes(path, played);
+
+        Assert.True(service.ChangeMii(1, mii).IsSuccess);
+
+        var expected = (byte[])played.Clone();
+        BigEndianBinary.WriteUInt32BigEndian(expected, Slot(1) + 0x28, mii.MiiId);
+        var system = mii.SystemId0 << 24 | mii.SystemId1 << 16 | mii.SystemId2 << 8 | mii.SystemId3;
+        BigEndianBinary.WriteUInt32BigEndian(expected, Slot(1) + 0x2C, (uint)system);
+        Array.Clear(expected, Slot(1) + 0x14, 20);
+        Encoding.BigEndianUnicode.GetBytes(mii.Name.ToString()).CopyTo(expected, Slot(1) + 0x14);
+        GameLicenseSingletonService.FixRksysCrc(expected);
+        Assert.Equal(expected, fs.File.ReadAllBytes(path));
+    }
+
+    [Fact]
+    public void ChangeMii_WhileDolphinRuns_LeavesTheSaveAlone()
+    {
+        var mii = NewMii();
+        var (service, fs, _) = Create(mii, dolphinRunning: true);
+        AddSave(fs, MarioKartWiiEnums.Regions.Europe, 0);
+        var path = SavePath(fs, MarioKartWiiEnums.Regions.Europe);
+        var before = fs.File.ReadAllBytes(path);
+        Assert.True(service.LoadLicense().IsSuccess);
+
+        Assert.True(service.ChangeMii(0, mii).IsFailure);
+
+        Assert.Equal(before, fs.File.ReadAllBytes(path));
+    }
+
+    [Fact]
+    public void ChangeMii_OnALicenseThatIsNotThereAnymore_LeavesTheSaveAlone()
+    {
+        var mii = NewMii();
+        var (service, fs, _) = Create(mii);
+        AddSave(fs, MarioKartWiiEnums.Regions.Europe, 0);
+        Assert.True(service.LoadLicense().IsSuccess);
+        AddSave(fs, MarioKartWiiEnums.Regions.Europe, 2);
+        var path = SavePath(fs, MarioKartWiiEnums.Regions.Europe);
+        var before = fs.File.ReadAllBytes(path);
+
+        Assert.True(service.ChangeMii(0, mii).IsFailure);
+
+        Assert.Equal(before, fs.File.ReadAllBytes(path));
     }
 
     private static void AddSave(MockFileSystem fs, MarioKartWiiEnums.Regions region, params int[] slots)
@@ -104,40 +141,53 @@ public class RegionLicenseTests
             Encoding.BigEndianUnicode.GetBytes($"Slot {slot + 1}").CopyTo(data, offset + 0x14);
             BigEndianBinary.WriteUInt32BigEndian(data, offset + 0x5C, (uint)(slot + 1));
         }
-        var path = $"/saves/{GameRegion.GetGameId(region)}/rksys.dat";
+        var path = SavePath(fs, region);
         fs.Directory.CreateDirectory(fs.Path.GetDirectoryName(path)!);
         fs.File.WriteAllBytes(path, data);
     }
 
-    private static (GameLicenseSingletonService, MockFileSystem, ISettingsManager) Create()
+    private static int Slot(int index) => 8 + index * 0x8CC0;
+
+    private static string SavePath(MockFileSystem fs, MarioKartWiiEnums.Regions region) => fs.Path.GetSaveFilePath("/nand", region);
+
+    private static Mii NewMii() => MiiFactory.CreateRandomMii(new RealRandomSystem().Random.New(5));
+
+    private static (GameLicenseSingletonService, MockFileSystem, ISettingsManager) Create(Mii? mii = null, bool dolphinRunning = false)
     {
         var fs = new MockFileSystem();
-        var paths = Substitute.For<ICustomDistributionPaths>();
-        paths.SaveFolderPath.Returns("/saves");
         var settings = Substitute.For<ISettingsManager>();
+        settings.GAME_REGION.Returns(new WhWzSetting<MarioKartWiiEnums.Regions>("RR_Region", MarioKartWiiEnums.Regions.Europe));
+        settings.Get(Arg.Any<Setting<MarioKartWiiEnums.Regions>>()).Returns(call => call.Arg<Setting<MarioKartWiiEnums.Regions>>().Get());
+        settings.PathsSetupCorrectly().Returns(true);
         var miis = Substitute.For<IMiiDbService>();
         miis.GetByAvatarId(Arg.Any<uint>()).Returns(Fail("Missing Mii"));
+        if (mii is not null)
+            miis.GetByAvatarId(mii.MiiId).Returns(Ok(mii));
         var dolphinPaths = Substitute.For<IDolphinPaths>();
-        var gameNand = Substitute.For<IGameNandLocator>();
-        gameNand.Current.Returns(new GameNand("/nand", GameNandKind.Dolphin));
+        dolphinPaths.WiiFolderPath.Returns("/nand");
+        dolphinPaths.ExecutablePath.Returns("/Dolphin/Dolphin.exe");
         var saveRegions = Substitute.For<ISaveRegionService>();
-        saveRegions.ResolveActiveRegion("/saves").Returns(MarioKartWiiEnums.Regions.Europe);
+        saveRegions.ResolveActiveRegion().Returns(MarioKartWiiEnums.Regions.Europe);
+        var saves = Substitute.For<IGameSaves>();
+        saves
+            .GetActiveSaveFilePath(Arg.Any<MarioKartWiiEnums.Regions>())
+            .Returns(call => SavePath(fs, call.Arg<MarioKartWiiEnums.Regions>()));
+        var processes = Substitute.For<IProcessLauncher>();
+        processes.GetProcessIds(Arg.Any<string>()).Returns([]);
+        if (dolphinRunning)
+            processes.GetProcessIds("Dolphin").Returns([42]);
+        var environment = Substitute.For<IRuntimeEnvironment>();
+        environment.IsWindows.Returns(true);
         var service = new GameLicenseSingletonService(
             miis,
             fs,
-            Substitute.For<IRrBadgeSingletonService>(),
-            new RrRatingReader(),
             settings,
             saveRegions,
+            saves,
             dolphinPaths,
-            gameNand,
-            paths,
-            Substitute.For<IRoomPresence>(),
-            Substitute.For<IProcessLauncher>(),
-            Substitute.For<IRuntimeEnvironment>(),
+            processes,
+            environment,
             Substitute.For<IUnixProcessService>(),
-            Substitute.For<IPollingScheduler>(),
-            System.TimeProvider.System,
             NullLogger<GameLicenseSingletonService>.Instance
         );
         return (service, fs, settings);

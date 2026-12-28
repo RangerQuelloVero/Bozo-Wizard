@@ -69,7 +69,7 @@
                             IsVisible="{TemplateBinding MiiName, Converter={x:Static StringConverters.IsNotNullOrEmpty} }">
                         <TextBlock Classes="TinyText" HorizontalAlignment="Center" VerticalAlignment="Center"
                                    Margin="5,3"
-                                   Text="{TemplateBinding MiiName}" />
+                                   Foreground="{StaticResource Neutral950}" Text="{TemplateBinding MiiName}" />
                     </Border>
                 </Grid>
             </ControlTemplate>

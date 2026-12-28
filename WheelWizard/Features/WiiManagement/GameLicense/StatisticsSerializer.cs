@@ -7,8 +7,7 @@ public static class StatisticsSerializer
 {
     private static readonly string[] CupNames = { "Mushroom", "Flower", "Star", "Special", "Shell", "Banana", "Leaf", "Lightning" };
 
-    // On retro rewind these are different, but for the original game these are the engine classes.
-    // So whenever we display we should check if the game is retro rewind or not.
+    // For the original game these are the engine classes.
     private static readonly string[] EngineClasses = { "50cc", "100cc", "150cc", "Mirror" };
 
     public static LicenseStatistics ParseStatistics(byte[] rksysData, int rkpdOffset)

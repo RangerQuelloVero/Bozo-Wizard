@@ -1,100 +1,82 @@
-<p align="center">
-  <img src="https://img.shields.io/github/v/release/TeamWheelWizard/WheelWizard?color=green&style=for-the-badge" alt="GitHub release (latest by date)" />
-  <img src="https://img.shields.io/github/downloads/TeamWheelWizard/WheelWizard/total?color=green&style=for-the-badge" alt="GitHub Downloads (all assets, all releases)" />
-  <a href="https://discord.gg/vZ7T2wJnsq">
-    <img src="https://img.shields.io/discord/1253384439937896560?color=7289da&style=for-the-badge" alt="Discord" />
-  </a>
-</p>
+# Bozo Wizard
 
-<p align="center"><a href="https://github.com/TeamWheelWizard/WheelWizard">Wheel wizard</a> by <span>Patchzy and WantToBeeMe</span> is licensed under <a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="license noopener noreferrer" style="display:inline-block;">GNU General Public License v3.0</a></p>
+One launcher for many Mario Kart Wii mods. Add a mod, press Play: no folders to sort out, no Dolphin settings to look up.
+Every mod works the same way, and an author does not have to prepare anything for it.
 
-<p align="center">
-  <a href="https://flathub.org/apps/io.github.TeamWheelWizard.WheelWizard">
-    <img src="https://flathub.org/api/badge?svg&locale=en" alt="Get it on Flathub" width="240" />
-  </a>
-</p>
+## What it does
 
-# Wheel Wizard
+- **Mods:** add a mod from an archive or a folder, choose its options and start it in Dolphin. Updating a mod keeps its
+  options and saves.
+- **Native mods:** offered by the launcher itself, installed and updated in one click from their author's GitHub releases.
+  The first one is [HNS Plus](https://github.com/NITROBOZO/HNS-Plus). The list is in
+  `WheelWizard/Features/ModPacks/Native/NativeMod.cs`; the release needs an archive whose checksum GitHub publishes.
+- **Dolphin or WiiCompiled:** a mod that also exists as a program for the PC can be played with either, with the switch
+  below Play. The program comes from [MKW100](https://github.com/vinichenzo279-wq/mkw100), for now only for FKW, on Windows
+  and with the European game. It is offline and has its own options and save. Compile on the mod's page makes it: the
+  launcher downloads what it needs into its own folder, installs nothing in Windows and can stop and continue later. The
+  steps and the pinned versions are in `WheelWizard/Features/ModPacks/WiiCompiled`.
+- **Matches:** who is online, which rooms are open and which friends are in them, for mods that play on WiiLink.
+  A mod that supports it can be started straight into a chosen room.
+- **Miis and licences:** edit your Miis and see the licences of the mod you picked.
+- **Saves:** every mod has its own, in `ModPackSaves`. It starts as a copy of the game's save, which is never changed; a
+  native mod with its own server starts empty.
+- **First start:** a short guide asks for the game, installs Dolphin for you or uses the one you already have, brings your
+  Miis and progress if you want them, and adds your first mods. Who picks WiiCompiled needs no Dolphin;
+  the launcher installs it later by itself, when Dolphin is chosen or a mod needs it. You can run it again from Settings.
 
-<p align="center">
-  <img src="https://github.com/TeamWheelWizard/.github/blob/main/images/WheelWizard_text_icon.png" alt="Wheel Wizard Logo" width="500"/>
-</p>
+- **Updates:** at start the launcher looks for a newer version of itself on this repository's releases. Settings → Updates
+  shows the launcher and every installed mod, and updates them. Downloads are only used when their checksum matches.
+- **Uninstalling:** Settings → Uninstall removes only the mods, also the settings, or everything. Saves and Miis are kept
+  unless you say otherwise. Your game and your own Dolphin are never touched.
 
-## Mario Kart Mod Manager & Retro Rewind Auto Updater
+## Getting it
 
-Wheel Wizard, our mod manager, is created for the sole purpose of convenience. Technically, these mods and Retro Rewind are all doable without this app, but this app makes it possible with just a few clicks. It still has a lot of features in the planning stage and is fully in development, so keep an eye out for updates.
+From the [releases](https://github.com/RangerQuelloVero/Bozo-Wizard/releases), for Windows 10 and 11 (64 bit):
 
-## Requirements
+- `BozoWizard-Setup.exe` installs it in Program Files and the Start menu. Its data is in `%APPDATA%\BozoWizard`.
+- `BozoWizard-Portable.zip` needs no installation: unpack it anywhere, everything stays in that folder.
 
-In order to play, a Mario Kart Wii game backup, dumped by you, is required. Accepted formats are .iso, .gcm, .gcz, .ciso, .wbfs, .wia and .rvz. Depending on what you like to play, a specific game version may be required.
+Windows may warn that the program is not known, since it is not signed.
 
-| Retro Rewind in Dolphin | Wiicompiled                                                           |
-|-------------------------|-----------------------------------------------------------------------|
-| Any region              | PAL (Europe & Australia), NTSC-U (America) or NTSC-J (Japan & Taiwan) |
+## What you need
 
+A Mario Kart Wii disc image dumped by you: `.iso`, `.gcm`, `.gcz`, `.ciso`, `.wbfs`, `.wia` or `.rvz`.
 
-## Free and Open Source
+## Building
 
-Wheel Wizard was made by [patchzy](https://github.com/patchzyy) and [wanttobeeme](https://github.com/wanttobeeme). This application is completely free to use. You can go to the [latest releases](https://github.com/TeamWheelWizard/WheelWizard/releases) and download the executable there. Once installed, the app will automatically notify you when updates are available.
+With the .NET 10 SDK:
 
-Feel free to join our community on [Discord](https://discord.gg/vZ7T2wJnsq) for support and discussions! If you see any bugs, this is also the place to be :P
+```
+dotnet publish WheelWizard -c Release -r win-x64 --self-contained -o out
+```
 
+`installer/build.ps1` makes the installer and the portable version in `artifacts`. It downloads
+[Inno Setup](https://jrsoftware.org/isinfo.php) into that folder if you do not pass one with `-InnoSetup`.
 
-| <img src="https://github.com/TeamWheelWizard/.github/blob/main/images/screenshots/home_page.png" alt="Wheel Wizard Logo" width="450"/> | <img src="https://github.com/TeamWheelWizard/.github/blob/main/images/screenshots/rooms_page.png" alt="Wheel Wizard Logo" width="450"/> |
-|--|--|
-| <img src="https://github.com/TeamWheelWizard/.github/blob/main/images/screenshots/profile_page.png" alt="Wheel Wizard Logo" width="450"/> | <img src="https://github.com/TeamWheelWizard/.github/blob/main/images/screenshots/mii_page.png" alt="Wheel Wizard Logo" width="450"/> |
+The project and its folders still carry the name `WheelWizard`. Look and wording follow [DESIGN.md](DESIGN.md). It builds on
+Linux and macOS too, but there are no packages for them yet.
 
-| <img src="https://github.com/TeamWheelWizard/.github/blob/main/images/screenshots/mods_browser.png" alt="Wheel Wizard Logo" width="450"/> |  <img src="https://github.com/TeamWheelWizard/.github/blob/main/images/screenshots/miieditor_page.png" alt="Wheel Wizard Logo" width="450"/> |
-|--|--|
+### Publishing a version
 
----
+1. Raise `<Version>` in `WheelWizard/WheelWizard.csproj`.
+2. Push a tag with the same number, such as `v0.2.0`. GitHub tests it, makes both files and publishes the release.
 
-## Antivirus Warning
+Launchers only see releases while this repository is public. Where they look is in
+`WheelWizard/Features/Branding/LauncherRepository.cs`.
 
-### False Positive Detections
+## Where it comes from
 
-Some antivirus software, including Windows Defender, may incorrectly flag Wheel Wizard as a virus or trojan. 
-This is a common issue with new software releases and is known as a "false positive." 
-Rest assured, Wheel Wizard is safe to use.
+Bozo Wizard is a modified version of [Wheel Wizard](https://github.com/TeamWheelWizard/WheelWizard) by
+[Patchzy](https://github.com/patchzyy) and [WantToBeeMe](https://github.com/wanttobeeme). It is a separate project:
+please do not ask the Wheel Wizard team for help with it.
 
-### Why This Happens
+Like the original, it is licensed under the [GNU General Public License v3.0](LICENSE): you may use, change and share it,
+as long as what you share comes with its source under the same licence.
 
-- Antivirus programs sometimes mistakenly identify new or less common software as potentially harmful.
-- These false detections can vary between different antivirus programs and even between scans.
-- The inconsistency in these detections (e.g., being labeled as both a "virus" and a "trojan") further indicates that these are likely false positives.
-
-### What You Can Do
-
-1. **Ensure you're using the latest version** of Wheel Wizard, as we continually work to address these issues.
-2. If you encounter a warning, you can submit the Wheel Wizard executable to Microsoft for analysis [here](https://www.microsoft.com/en-us/wdsi/filesubmission). This helps improve detection accuracy.
-3. You may need to add an exception for Wheel Wizard in your antivirus software to prevent it from interfering with the application.
-4. If you dont trust us, you may either build the program yourself (we have included a build.bat in our source code)
-5. Or you can run the program through [virustotal](https://www.virustotal.com/gui/home/upload) and see it will pass 99% of checks
-   
-### What We're Doing About It
-
-- We're actively working on submitting each release to Microsoft and other antivirus vendors for review.
-- This process should help reduce false positive detections in future scans.
-- We're exploring options for code signing, which may help prevent these issues in the long term.
-
-### Trust and Verification
-
-We understand that security is paramount when downloading software. We encourage users to:
-
-- Verify that you're downloading Wheel Wizard from our official GitHub repository.
-- Check the code yourself if you have concerns – we're open source for a reason!
-- Join our [Discord community](https://discord.gg/vZ7T2wJnsq) if you have any questions or concerns.
-
-Remember, while we assure you of our software's safety, it's always good practice to exercise caution when downloading and running new applications.
-
-## License
-
-Wheel Wizard is licensed under the [GNU General Public License v3.0](https://www.gnu.org/licenses/gpl-3.0.html).  
-You are free to use, modify, and distribute this software, provided any derivative works are also licensed under the GPL v3.0.
-
-## Sources
-
-Retro Rewind was made by ZPL. More information about Retro Rewind can be found on the [Tockdom Wiki](https://wiki.tockdom.com/wiki/Retro_Rewind).
-Huge parts from the mii renderer were inspired and ported from [ariankordi's branch](https://github.com/ariankordi/FFL-Testing) of abood's [FFL-Testing](https://github.com/aboood40091/FFL-Testing) project. You can find their website [here](https://mii-unsecure.ariankordi.net/).
-Some of the icons used in Wheel Wizard are from [Game Icons](https://game-icons.net/about.html). Specifically, the [car wheel icon](https://game-icons.net/1x1/delapouite/car-wheel.html) and the [flat tire icon](https://game-icons.net/1x1/delapouite/flat-tire.html), both created by Delapouite.
-Also thanks Chadderz' for the specials icons in ["Chadderz' Terrible Mario Kart Font"](https://wiki.tockdom.com/wiki/CTMKF)
+- Much of the Mii renderer was ported from [ariankordi's branch](https://github.com/ariankordi/FFL-Testing) of abood's
+  [FFL-Testing](https://github.com/aboood40091/FFL-Testing).
+- The [car wheel](https://game-icons.net/1x1/delapouite/car-wheel.html) and
+  [flat tire](https://game-icons.net/1x1/delapouite/flat-tire.html) icons are by Delapouite, from
+  [Game Icons](https://game-icons.net/about.html).
+- The special icons come from Chadderz' ["Terrible Mario Kart Font"](https://wiki.tockdom.com/wiki/CTMKF).
+- The typeface is Barlow Condensed, under the SIL Open Font License.

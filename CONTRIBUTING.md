@@ -1,12 +1,12 @@
 # Contributors Guidelines
 
-This document summarizes the most important points for those who want to contribute to our little app, Wheel Wizard!
+This document summarizes the most important points for those who want to contribute to our little app, Bozo Wizard!
 
 ## Adding New Features
 
 Before you start adding new features, ensure that:
 
-1. **Functionality is Desired:** The feature should solve a problem that multiple users have encountered or wanted in Wheel Wizard.
+1. **Functionality is Desired:** The feature should solve a problem that multiple users have encountered or wanted in Bozo Wizard.
 3. **Useful PRs:** Even if your PR doesn't get merged, it should be useful for future work by another developer.
 
 ## Pull Request Guidelines

@@ -15,7 +15,7 @@ Prefer native Avalonia properties, events, commands, and flyouts. Add a custom p
 - `Button`: native `Click`, `Command`, `CommandParameter`, `Content`, and `Flyout`; `Text` and `IconData` provide the common label shortcut. `Variant` and `Size` select appearance.
 - `LinkButton`, `TileButton`, and `ListActionButton`: button appearances with the same native activation contract. A list action does not know which page it opens; the caller owns that action.
 - `TextField`: labeled text entry with a two-way `Text` binding, `PlaceholderText`, and optional `ErrorText`. A nonblank error message displays the error state; null, empty, or whitespace clears it. The caller owns validation and submission rules. There is no warning validation state or separate error flag to synchronize.
-- `StatusBadge`: generic status rendering. Community roles and special community counts live in WheelWizardData's views.
+- `StatusBadge`: generic status rendering. What the status means is up to the caller.
 - `HoverGlow`: pointer-following decoration shared by button templates. Render transforms keep its movement out of layout.
 
 Use property selectors for appearance variants and pseudo-classes for interaction state. Preserve the caller's data context. Templates own presentation; callers own feature actions.

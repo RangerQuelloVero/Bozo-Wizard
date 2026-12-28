@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.IO.Abstractions;
 using System.Runtime.InteropServices;
+using WheelWizard.GitHub;
 using WheelWizard.GitHub.Domain;
 using WheelWizard.Shared.Downloads;
 using WheelWizard.Shared.Processes;
@@ -21,18 +22,18 @@ public class LinuxUpdatePlatform(
         string identifier;
         if (application.Architecture == Architecture.Arm || application.Architecture == Architecture.Arm64)
         {
-            identifier = "WheelWizard_arm64_Linux";
+            identifier = "BozoWizard_arm64_Linux";
         }
         else
         {
-            identifier = "WheelWizard_Linux";
+            identifier = "BozoWizard_Linux";
         }
 
         return release.Assets.FirstOrDefault(asset => asset.BrowserDownloadUrl.Contains(identifier, StringComparison.OrdinalIgnoreCase));
     }
 
     public async Task<OperationResult> ExecuteUpdateAsync(
-        string downloadUrl,
+        GithubAsset asset,
         IProgress<DownloadProgress>? progress = null,
         CancellationToken cancellationToken = default
     )
@@ -56,12 +57,17 @@ public class LinuxUpdatePlatform(
                 fileSystem.File.Delete(newFilePath);
 
             progress?.Report(new DownloadProgress(0, null));
-            var downloadResult = await downloads.DownloadAsync(downloadUrl, newFilePath, true, progress, cancellationToken);
+            var downloadResult = await downloads.DownloadAsync(asset.BrowserDownloadUrl, newFilePath, true, progress, cancellationToken);
             if (downloadResult.IsFailure)
                 return downloadResult.Error;
             cancellationToken.ThrowIfCancellationRequested();
             if (!fileSystem.File.Exists(newFilePath))
                 return Fail("The downloaded update executable could not be found.");
+            if (asset.GetSha256() is not { } checksum || !fileSystem.HasSha256(newFilePath, checksum))
+            {
+                fileSystem.File.Delete(newFilePath);
+                return Fail(t("updates.damaged"));
+            }
 
             // Create and run the shell script to perform the update.
             var scriptResult = CreateAndRunShellScript(currentExecutablePath, newFilePath);

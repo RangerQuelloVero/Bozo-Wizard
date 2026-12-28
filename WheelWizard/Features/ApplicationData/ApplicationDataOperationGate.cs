@@ -1,6 +1,6 @@
 namespace WheelWizard.ApplicationData;
 
-// Relocation and Retro Rewind updates must use the same data folder for their whole operation.
+// Relocation and anything that installs files must use the same data folder for their whole operation.
 public sealed class ApplicationDataOperationGate
 {
     private readonly SemaphoreSlim _gate = new(1, 1);

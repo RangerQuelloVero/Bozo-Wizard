@@ -178,7 +178,7 @@ public partial class MiiListPage : UserControl
         var miiFiles = await FilePicker.OpenFilePickerAsync(
             fileType: FilePickerFilters.Miis,
             allowMultiple: true,
-            title: "Select Mii file(s)"
+            title: t("file_picker.import_miis")
         );
         if (miiFiles.Count == 0)
             return;
@@ -330,7 +330,7 @@ public partial class MiiListPage : UserControl
     {
         var exportName = ReplaceInvalidFileNameChars(CustomCharactersService.NormalizeToAscii(mii.Name.ToString()));
         var diaglog = await FilePicker.SaveFileAsync(
-            title: "Save Mii as file",
+            title: t("file_picker.export_mii"),
             fileTypes: [FilePickerFilters.Miis],
             defaultFileName: $"{exportName}"
         );

@@ -3,21 +3,22 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Interactivity;
+using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using NSubstitute;
 using Testably.Abstractions.Testing;
 using WheelWizard.ApplicationData;
-using WheelWizard.CrashReporting;
-using WheelWizard.CustomDistributions;
 using WheelWizard.DiscImages;
 using WheelWizard.DolphinInstaller;
+using WheelWizard.Launching;
 using WheelWizard.MiiImages.Views;
-using WheelWizard.Mods;
+using WheelWizard.ModPacks;
+using WheelWizard.ModPacks.Native;
+using WheelWizard.ModPacks.Views;
 using WheelWizard.Onboarding;
 using WheelWizard.Onboarding.Views;
-using WheelWizard.Recomp.Domain;
 using WheelWizard.Settings;
 using WheelWizard.Settings.Types;
 using WheelWizard.Shared;
@@ -28,125 +29,175 @@ using WheelWizard.Views.Components;
 using WheelWizard.Views.Shell;
 using WheelWizard.Views.Shell.Navigation;
 using WheelWizard.Views.Shell.Views;
+using static WheelWizard.Shared.OperationResult;
 
 namespace WheelWizard.UI.Test;
 
 public class OnboardingShellTests
 {
     [AvaloniaFact]
-    public async Task WiiCompiledSetup_ShowsSteamOsHelpAndClearsItOnRetry()
+    public async Task TheGameComesFirst_AndEverythingAfterDolphinCanBeSkipped()
     {
         var onboarding = Substitute.For<IOnboardingService>();
-        onboarding.IsWiiCompiledAvailable.Returns(true);
-        onboarding.CheckGameFile("game.rvz").Returns(new GameFileCheck(true, "Ready"));
-        onboarding.SetGameFile("game.rvz").Returns(OperationResult.Ok());
-        onboarding.ApplyDefaultNandChoiceAsync().Returns(OperationResult.Ok());
-        OperationResult warning = OperationError.Fail("Link failed", MessageTranslation.Warning_RecompSteamOs);
-        OperationResult unsupported = OperationError.Fail("Wrong disc", MessageTranslation.Warning_RecompUnsupportedDisc);
-        OperationResult other = OperationError.Fail("Another error");
-        onboarding
-            .FinishWiiCompiledAsync(Arg.Any<IProgress<RecompInstallProgress>>(), Arg.Any<CancellationToken>())
-            .Returns(warning, unsupported, other);
-        var download = Substitute.For<IRetroRewindBackgroundInstall>();
-        download.State.Returns(BackgroundInstallState.Completed);
+        onboarding.CheckGameFile("wrong.iso").Returns(new GameFileCheck(false, "Another game"));
+        onboarding.CheckGameFile("mkw.wbfs").Returns(new GameFileCheck(true, "Mario Kart Wii", IsEuropean: true));
+        onboarding.SetGameFile("mkw.wbfs").Returns(Ok());
+        onboarding.UseOwnDolphin("Dolphin").Returns(Ok());
+        onboarding.DetectDolphin().Returns(new DetectedDolphin("Dolphin", "Dolphin", null));
+        onboarding.Finish().Returns(Ok());
+        var fileSystem = new MockFileSystem();
+        var location = Substitute.For<IApplicationDataLocation>();
+        location.DirectoryPath.Returns(fileSystem.Path.GetTempPath());
+        var picker = Substitute.For<IFilePickerService>();
+        picker.OpenSingleFileAsync(default!, default!).ReturnsForAnyArgs("wrong.iso", "mkw.wbfs");
+        var folder = Substitute.For<IStorageFolder>();
+        folder.Path.Returns(new Uri("file:///C:/picked"));
+        picker.SelectFolderAsync(default!).ReturnsForAnyArgs([folder]);
+        var nand = new WiiNand("nand", HasMiis: true, HasGameSave: false);
+        onboarding.FindNand(default!).ReturnsForAnyArgs(null, nand);
+        onboarding.UseNand(nand).Returns(Ok());
+        var library = Substitute.For<IModPackLibrary>();
+        library.GetPacks().Returns([]);
         var settings = Substitute.For<ISettingsManager>();
-        settings.GAME_LOCATION.Returns(new WhWzSetting<string>("GameLocation", "game.rvz"));
-        settings.Get(settings.GAME_LOCATION).Returns("game.rvz");
-        var crashReports = Substitute.For<ICrashReportCollector>();
-        var crashReport = new CrashReport(CrashReportSource.Setup, "onboarding_wiicompiled", "Another error", null, null, []);
-        crashReports.CollectOnboardingFailure(OnboardingFailure.WiiCompiled, Arg.Any<OperationError>()).Returns(crashReport);
-        var crashDialog = Substitute.For<ICrashReportDialog>();
         var page = new OnboardingPage(
             onboarding,
-            download,
             Substitute.For<IManagedDolphinService>(),
-            Substitute.For<IFilePickerService>(),
-            new MockFileSystem(),
+            picker,
+            fileSystem,
             Substitute.For<IDiscImageService>(),
             Substitute.For<INavigationService>(),
             settings,
-            crashReports,
-            crashDialog,
-            Substitute.For<IApplicationDataLocation>(),
+            location,
             Substitute.For<IApplicationDataRelocation>(),
+            library,
+            Substitute.For<INativeModService>(),
+            Substitute.For<IWiiCompiledService>(),
+            Substitute.For<IDolphinLaunchService>(),
             NullLogger<OnboardingPage>.Instance
         );
 
         using var window = new UiTestWindow { Content = page };
         window.Show();
-        page.FindControl<Button>("WiiCompiledTile")!.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-        page.FindControl<ActionButton>("GameContinueButton")!.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-        var error = page.FindControl<TextBlock>("StepErrorText")!;
-        Assert.Contains("Flatpak", error.Text);
-        var link = page.FindControl<ActionButton>("SteamOsFlathubLink")!;
-        Assert.True(link.IsVisible);
-        Assert.Contains("Flathub", link.Text);
-        var report = page.FindControl<ActionButton>("StepReportButton")!;
-        Assert.False(report.IsVisible);
+        var next = page.FindControl<ActionButton>("ContinueButton")!;
+        Assert.True(Shows("GamePanel"));
+        Assert.False(Shows("BackButton"));
+        Assert.False(Shows("LeaveButton"));
+        Assert.False(next.IsEnabled);
 
-        page.FindControl<ActionButton>("StepRetryButton")!.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-        Assert.False(link.IsVisible);
-        Assert.Contains("unmodified Mario Kart Wii", error.Text);
-        Assert.False(report.IsVisible);
+        Press("GameTile");
+        Assert.True(Shows("GameErrorText"));
+        Assert.False(next.IsEnabled);
+        Press("GameTile");
+        Assert.False(Shows("GameErrorText"));
+        Assert.True(next.IsEnabled);
 
-        page.FindControl<ActionButton>("StepRetryButton")!.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-        Assert.Contains("Another error", error.Text);
-        Assert.True(report.IsVisible);
-
-        report.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-        for (var i = 0; i < 100 && report.IsLoading; i++)
+        Press("ContinueButton");
+        // Looking for an installed Dolphin happens off the UI thread.
+        for (var i = 0; i < 200 && Shows("GamePanel"); i++)
             await Task.Delay(10);
-        crashDialog.Received(1).ShowSetupError(Arg.Is<OperationError>(e => e.Message == "Another error"), crashReport);
+        Assert.True(Shows("SourcePanel"));
+        Assert.True(Shows("FoundTile"));
+        Assert.False(next.IsEnabled);
 
-        page.FindControl<ActionButton>("ReportProblemButton")!.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-        await crashDialog.Received(1).ShowProblemReportAsync();
+        settings.PathsSetupCorrectly().Returns(false, true);
+        Press("FoundTile");
+        onboarding.Received(1).UseOwnDolphin("Dolphin");
+        Assert.True(Shows("WiiDataPanel"));
+        Assert.False(Shows("ImportTile"));
+
+        Press("NandTile");
+        Assert.True(Shows("WiiDataErrorText"));
+        Assert.False(Shows("WiiDataResultText"));
+        var skip = next.Text;
+        Press("NandTile");
+        // Copying happens off the UI thread.
+        for (var i = 0; i < 200 && !Shows("WiiDataResultText"); i++)
+            await Task.Delay(10);
+        Assert.True(Shows("WiiDataResultText"));
+        Assert.False(Shows("WiiDataErrorText"));
+        Assert.NotEqual(skip, next.Text);
+
+        Press("ContinueButton");
+        Assert.True(Shows("ModsPanel"));
+        Press("BackButton");
+        Assert.True(Shows("WiiDataPanel"));
+        Press("ContinueButton");
+        Press("ContinueButton");
+        Assert.True(Shows("ReadyPanel"));
+        onboarding.DidNotReceive().Finish();
+
+        bool Shows(string name) => page.FindControl<Control>(name)!.IsVisible;
+        void Press(string name) => page.FindControl<Button>(name)!.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
     }
 
     [AvaloniaFact]
-    public async Task DataLocation_ComesFirst_AndRetroRewindOnlyDownloadsAfterContinue()
+    public async Task WiiCompiled_NeedsNoDolphin_AndSkipsWhatIsOnlyForDolphin()
     {
+        if (!OperatingSystem.IsWindows())
+            return;
         var onboarding = Substitute.For<IOnboardingService>();
-        onboarding.IsWiiCompiledAvailable.Returns(true);
-        var download = Substitute.For<IRetroRewindBackgroundInstall>();
-        download.State.Returns(BackgroundInstallState.Idle);
+        onboarding.CheckGameFile("us.iso").Returns(new GameFileCheck(true, "Mario Kart Wii"));
+        onboarding.CheckGameFile("eu.iso").Returns(new GameFileCheck(true, "Mario Kart Wii", IsEuropean: true));
+        onboarding.SetGameFile(default!).ReturnsForAnyArgs(Ok());
+        onboarding.DetectDolphin().Returns((DetectedDolphin?)null);
+        var picker = Substitute.For<IFilePickerService>();
+        picker.OpenSingleFileAsync(default!, default!).ReturnsForAnyArgs("us.iso", "eu.iso");
+        var library = Substitute.For<IModPackLibrary>();
+        library.GetPacks().Returns([]);
         var fileSystem = new MockFileSystem();
-        var folder = fileSystem.Path.Combine(fileSystem.Path.GetTempPath(), "wheelwizard-data");
-        fileSystem.Directory.CreateDirectory(folder);
         var location = Substitute.For<IApplicationDataLocation>();
-        location.DirectoryPath.Returns(folder);
-        var relocation = Substitute.For<IApplicationDataRelocation>();
+        location.DirectoryPath.Returns(fileSystem.Path.GetTempPath());
+        var wiiCompiled = Substitute.For<IWiiCompiledService>();
         var page = new OnboardingPage(
             onboarding,
-            download,
             Substitute.For<IManagedDolphinService>(),
-            Substitute.For<IFilePickerService>(),
+            picker,
             fileSystem,
             Substitute.For<IDiscImageService>(),
             Substitute.For<INavigationService>(),
             Substitute.For<ISettingsManager>(),
-            Substitute.For<ICrashReportCollector>(),
-            Substitute.For<ICrashReportDialog>(),
             location,
-            relocation,
+            Substitute.For<IApplicationDataRelocation>(),
+            library,
+            Substitute.For<INativeModService>(),
+            wiiCompiled,
+            Substitute.For<IDolphinLaunchService>(),
             NullLogger<OnboardingPage>.Instance
         );
-
         using var window = new UiTestWindow { Content = page };
         window.Show();
-        Assert.True(page.FindControl<StackPanel>("DataLocationPanel")!.IsVisible);
-        Assert.Equal(folder, page.FindControl<SelectableTextBlock>("DataFolderText")!.Text);
-        Assert.False(page.FindControl<ActionButton>("BackButton")!.IsVisible);
-        await download.DidNotReceive().StartAsync();
 
-        page.FindControl<ActionButton>("DataLocationChangeButton")!.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-        await relocation.Received(1).ChangeAsync(Arg.Any<Action<bool>>());
-        await download.DidNotReceive().StartAsync();
+        Press("GameTile");
+        await ToDolphinAsync();
+        Assert.False(page.FindControl<Button>("WiiCompiledTile")!.IsEnabled);
+        Press("BackButton");
 
-        page.FindControl<ActionButton>("DataLocationContinueButton")!.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-        await download.Received(1).StartAsync();
-        Assert.False(page.FindControl<StackPanel>("DataLocationPanel")!.IsVisible);
-        Assert.True(page.FindControl<StackPanel>("ChoicePanel")!.IsVisible);
-        Assert.False(page.FindControl<ActionButton>("BackButton")!.IsVisible);
+        Press("GameTile");
+        await ToDolphinAsync();
+        Assert.True(page.FindControl<Button>("WiiCompiledTile")!.IsEnabled);
+        Assert.False(page.FindControl<ActionButton>("ContinueButton")!.IsEnabled);
+        Press("WiiCompiledTile");
+        wiiCompiled.Received(1).Choose(true);
+        Assert.True(Shows("ModsPanel"));
+
+        // Going back shows what was chosen, and Continue goes the same way.
+        Press("BackButton");
+        Assert.True(page.FindControl<Button>("WiiCompiledTile")!.Classes.Contains("Chosen"));
+        Press("ContinueButton");
+        Assert.True(Shows("ModsPanel"));
+        Press("ContinueButton");
+        Assert.True(Shows("ReadyPanel"));
+        Assert.False(Shows("ControlsTile"));
+
+        async Task ToDolphinAsync()
+        {
+            Press("ContinueButton");
+            for (var i = 0; i < 200 && Shows("GamePanel"); i++)
+                await Task.Delay(10);
+            Assert.True(Shows("SourcePanel"));
+        }
+        bool Shows(string name) => page.FindControl<Control>(name)!.IsVisible;
+        void Press(string name) => page.FindControl<Button>(name)!.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
     }
 
     [AvaloniaFact]
@@ -161,15 +212,6 @@ public class OnboardingShellTests
         registrations.AddWheelWizardServices(location);
         registrations.AddSingleton<IFileSystem>(fileSystem);
         registrations.AddTransient(typeof(IApiCaller<>), typeof(ApplicationCompositionTests.OfflineApiCaller<>));
-        var mods = Substitute.For<IModManager>();
-        mods.ReloadAsync().Returns(Task.FromResult(OperationResult.Ok()));
-        registrations.AddSingleton(mods);
-        var download = Substitute.For<IRetroRewindBackgroundInstall>();
-        download.State.Returns(BackgroundInstallState.Running);
-        download.IsRunning.Returns(true);
-        download.Percent.Returns(42);
-        download.StartAsync().Returns(new TaskCompletionSource<OperationResult>().Task);
-        registrations.AddSingleton(download);
         using var services = registrations.BuildServiceProvider(
             new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true }
         );
@@ -189,21 +231,8 @@ public class OnboardingShellTests
 
             var navigation = services.GetRequiredService<INavigationService>();
             var page = Assert.IsType<OnboardingPage>(navigation.CurrentPage);
-            Assert.False(window.FindControl<Grid>("SidebarGrid")!.IsEnabled);
-            await download.Received(1).StartAsync();
-            var status = page.FindControl<TextBlock>("RetroRewindText")!;
-            Assert.Contains("42%", status.Text);
-
-            download.State.Returns(BackgroundInstallState.Failed);
-            download.Error.Returns(OperationError.Fail("full", MessageTranslation.Warning_NotEnoughDiskSpace));
-            download.Changed += Raise.Event<EventHandler>(download, EventArgs.Empty);
-            await Dispatcher.UIThread.InvokeAsync(() => { }, DispatcherPriority.Background);
-            window.UpdateLayout();
-            Assert.Equal(Avalonia.Media.TextWrapping.Wrap, status.TextWrapping);
-            Assert.False(page.FindControl<ActionButton>("RetroRewindReportButton")!.IsVisible);
-            Assert.True(page.FindControl<ActionButton>("RetroRewindRetryButton")!.IsVisible);
-
-            navigation.NavigateTo<HomePage>();
+            Assert.False(window.FindControl<Grid>("Header")!.IsEnabled);
+            navigation.NavigateTo<ModPacksPage>();
             Assert.IsType<OnboardingPage>(navigation.CurrentPage);
         }
         finally

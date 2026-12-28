@@ -62,7 +62,7 @@ public sealed class DolphinLaunchPresentation : IDolphinLaunchPresentation
     public void ShowLaunchFailure(string reason) =>
         new MessageBoxWindow()
             .SetMessageType(MessageBoxWindow.MessageType.Error)
-            .SetTitleText("Failed to launch Dolphin")
-            .SetInfoText($"Reason: {reason}")
+            .SetTitleText(t("message_error.dolphin_launch.title"))
+            .SetInfoText(t("message_error.dolphin_launch.extra", new { reason }))
             .Show();
 }

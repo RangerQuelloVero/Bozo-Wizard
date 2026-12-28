@@ -4,7 +4,6 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Platform.Storage;
 using WheelWizard.ApplicationLifecycle.Logging;
 using WheelWizard.DolphinInstaller;
-using WheelWizard.Recomp;
 using WheelWizard.Shared.Desktop.Storage;
 using WheelWizard.Shared.IO;
 using WheelWizard.Views.Dialogs;
@@ -19,8 +18,7 @@ public sealed class ApplicationDataRelocation(
     IFilePickerService filePicker,
     IStorageProviderAccessor storage,
     IFileSystem fileSystem,
-    IManagedDolphinService managedDolphin,
-    IServiceProvider services
+    IManagedDolphinService managedDolphin
 ) : IApplicationDataRelocation
 {
     public async Task<bool> ChangeAsync(Action<bool>? setBusy = null)
@@ -30,7 +28,7 @@ public sealed class ApplicationDataRelocation(
         if (!string.IsNullOrWhiteSpace(currentPath) && fileSystem.Directory.Exists(currentPath) && storage.Current is { } provider)
             suggestedStart = await provider.TryGetFolderFromPathAsync(currentPath);
 
-        var folders = await filePicker.SelectFolderAsync("Select Wheel Wizard data folder", suggestedStart);
+        var folders = await filePicker.SelectFolderAsync(t("file_picker.data_folder"), suggestedStart);
         if (folders == null || folders.Count == 0)
             return false;
 
@@ -40,7 +38,7 @@ public sealed class ApplicationDataRelocation(
             await new MessageBoxWindow()
                 .SetMessageType(MessageBoxWindow.MessageType.Error)
                 .SetTitleText(t("message_error.data_folder_move.title"))
-                .SetInfoText("Wheel Wizard couldn't resolve the selected folder. Please choose a different location.")
+                .SetInfoText(t("message_error.data_folder_move.unresolved"))
                 .ShowDialog();
             return false;
         }
@@ -78,7 +76,7 @@ public sealed class ApplicationDataRelocation(
 
         var extraText =
             t("question.move_data.extra", new { path = normalizedTarget })
-            ?? $"Wheel Wizard will move its files to:\n{normalizedTarget}\nThis may take a while depending on the amount of data.";
+            ?? $"Bozo Wizard will move its files to:\n{normalizedTarget}\nThis may take a while depending on the amount of data.";
 
         var confirmed = await new YesNoWindow()
             .SetMainText(t("question.move_data.title"))
@@ -158,7 +156,7 @@ public sealed class ApplicationDataRelocation(
 
             await HandleSuccessfulAppdataMoveAsync(details, errorMessage);
             FollowRelocatedDataFolder();
-            // A revert puts Wheel Wizard back on the old folder, even when the new copy could not be removed.
+            // A revert puts Bozo Wizard back on the old folder, even when the new copy could not be removed.
             return !fileSystem.Path.PathsEqual(applicationData.DirectoryPath, details.SourcePath);
         }
         finally
@@ -173,14 +171,14 @@ public sealed class ApplicationDataRelocation(
         if (moveDetails.Outcome == DirectoryMoveOutcome.SourceDeletionFailed)
         {
             var prompt = new YesNoWindow()
-                .SetMainText("Unable to delete old data folder")
+                .SetMainText(t("message_error.data_folder_move.old_not_deleted.title"))
                 .SetExtraText(
-                    "The previous Wheel Wizard data folder could not be removed."
-                        + $"\n\nOld location:\n{moveDetails.SourcePath}\n\n"
-                        + $"New location:\n{moveDetails.DestinationPath}\n\n"
-                        + "Select Revert to undo the move or Continue to keep using the new folder and leave the old files."
+                    t(
+                        "message_error.data_folder_move.old_not_deleted.extra",
+                        new { old = moveDetails.SourcePath, @new = moveDetails.DestinationPath }
+                    )
                 )
-                .SetButtonText("Revert", "Continue");
+                .SetButtonText(t("action.revert"), t("action.continue"));
 
             var revert = await prompt.AwaitAnswer();
             if (revert)
@@ -203,8 +201,8 @@ public sealed class ApplicationDataRelocation(
                 {
                     await new MessageBoxWindow()
                         .SetMessageType(MessageBoxWindow.MessageType.Message)
-                        .SetTitleText("Data folder move reverted")
-                        .SetInfoText($"Wheel Wizard will continue using:\n{moveDetails.SourcePath}")
+                        .SetTitleText(t("message_success.data_folder_reverted.title"))
+                        .SetInfoText(t("message_success.data_folder_reverted.extra", new { path = moveDetails.SourcePath }))
                         .ShowDialog();
                 }
 
@@ -214,7 +212,7 @@ public sealed class ApplicationDataRelocation(
 
         var infoText =
             t("message_success.data_folder_moved.extra", new { path = applicationData.DirectoryPath })
-            ?? $"Wheel Wizard data is now stored in:\n{applicationData.DirectoryPath}";
+            ?? $"Bozo Wizard data is now stored in:\n{applicationData.DirectoryPath}";
 
         if (!string.IsNullOrWhiteSpace(warningMessage))
             infoText += $"\n\n{warningMessage}";
@@ -228,7 +226,7 @@ public sealed class ApplicationDataRelocation(
 
     private async Task HandleFailedAppdataMoveAsync(DirectoryMoveContentsResult moveDetails, string errorMessage)
     {
-        var infoText = string.IsNullOrWhiteSpace(errorMessage) ? "Failed to move the Wheel Wizard data folder." : errorMessage;
+        var infoText = string.IsNullOrWhiteSpace(errorMessage) ? t("message_error.data_folder_move.failed") : errorMessage;
 
         await new MessageBoxWindow()
             .SetMessageType(MessageBoxWindow.MessageType.Error)
@@ -239,12 +237,9 @@ public sealed class ApplicationDataRelocation(
         if (moveDetails.Outcome is DirectoryMoveOutcome.CopyFailed or DirectoryMoveOutcome.VerificationFailed)
         {
             var prompt = new YesNoWindow()
-                .SetMainText("Revert changes?")
-                .SetExtraText(
-                    $"Wheel Wizard left a partial copy in:\n{moveDetails.DestinationPath}\n\n"
-                        + "Choose Revert to delete it now, or Continue to leave the files in place."
-                )
-                .SetButtonText("Revert", "Continue");
+                .SetMainText(t("message_error.data_folder_move.partial.title"))
+                .SetExtraText(t("message_error.data_folder_move.partial.extra", new { path = moveDetails.DestinationPath }))
+                .SetButtonText(t("action.revert"), t("action.continue"));
 
             var revert = await prompt.AwaitAnswer();
             if (revert)
@@ -254,7 +249,7 @@ public sealed class ApplicationDataRelocation(
                 {
                     await new MessageBoxWindow()
                         .SetMessageType(MessageBoxWindow.MessageType.Error)
-                        .SetTitleText("Unable to remove partial files")
+                        .SetTitleText(t("message_error.data_folder_move.partial.not_removed"))
                         .SetInfoText(cleanupError)
                         .ShowDialog();
                 }
@@ -262,20 +257,14 @@ public sealed class ApplicationDataRelocation(
                 {
                     await new MessageBoxWindow()
                         .SetMessageType(MessageBoxWindow.MessageType.Message)
-                        .SetTitleText("Partial files removed")
-                        .SetInfoText($"Removed folder:\n{moveDetails.DestinationPath}")
+                        .SetTitleText(t("message_success.partial_files_removed.title"))
+                        .SetInfoText(t("message_success.partial_files_removed.extra", new { path = moveDetails.DestinationPath }))
                         .ShowDialog();
                 }
             }
         }
     }
 
-    /// <summary>Everything Wheel Wizard derives from its data folder has to follow it to the new place.</summary>
-    private void FollowRelocatedDataFolder()
-    {
-        managedDolphin.SyncSettings();
-        var result = services.GetService<IRecompDolphinDataService>()?.ApplyPathsToRecompConfig();
-        if (result is { IsFailure: true })
-            Serilog.Log.Warning("Could not update WiiCompiled after moving the data folder: {Message}", result.Error.Message);
-    }
+    /// <summary>Everything Bozo Wizard derives from its data folder has to follow it to the new place.</summary>
+    private void FollowRelocatedDataFolder() => managedDolphin.SyncSettings();
 }

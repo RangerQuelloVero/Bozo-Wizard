@@ -10,7 +10,7 @@ using WheelWizard.Dolphin.Paths;
 using WheelWizard.DolphinInstaller;
 using WheelWizard.Models.Enums;
 using WheelWizard.Onboarding;
-using WheelWizard.Recomp;
+using WheelWizard.Onboarding.Views;
 using WheelWizard.Settings;
 using WheelWizard.Settings.Types;
 using WheelWizard.Shared.Desktop.Storage;
@@ -19,6 +19,7 @@ using WheelWizard.Shared.Processes;
 using WheelWizard.Views.Components;
 using WheelWizard.Views.Dialogs;
 using WheelWizard.Views.Shell;
+using WheelWizard.Views.Shell.Navigation;
 using WheelWizard.WiiManagement.GameLicense;
 using SettingsButton = WheelWizard.Views.Components.ActionButton;
 
@@ -78,21 +79,16 @@ public partial class WhWzSettings : UserControl
         ApplicationData = applicationData;
         DataRelocation = dataRelocation;
         InitializeComponent();
-        ConfigureLocationFieldsForActiveFrontend();
+        ConfigureLocationFields();
         UpdateLocationRows();
         RefreshLocalizedCodeText();
         UpdateAppDataLocationUi();
     }
 
-    private void ConfigureLocationFieldsForActiveFrontend()
+    private void ConfigureLocationFields()
     {
-        var recompEnabled = SettingsService.IsRecompModeActive();
-        DolphinExecutableField.IsVisible = !recompEnabled && !DolphinPaths.Layout.IsFlatpakSandboxed();
-        GameLocationBorder.CornerRadius = recompEnabled ? new Avalonia.CornerRadius(12, 12, 5, 5) : new Avalonia.CornerRadius(5);
-        DolphinUserFolderLabel.Text = recompEnabled
-            ? $"{t("option.dolphin_user_path")} ({t("helper_text.optional")})"
-            : t("option.dolphin_user_path");
-        ToolTip.SetTip(LocationWarningIcon, recompEnabled ? t("helper_text.must_set_game_path") : t("helper_text.must_set_paths"));
+        DolphinExecutableField.IsVisible = !DolphinPaths.Layout.IsFlatpakSandboxed();
+        ToolTip.SetTip(LocationWarningIcon, t("helper_text.must_set_paths"));
     }
 
     private void RefreshLocalizedCodeText()
@@ -115,7 +111,7 @@ public partial class WhWzSettings : UserControl
 
     private async void DolphinExeBrowse_OnClick(object sender, RoutedEventArgs e)
     {
-        var executableFileType = new FilePickerFileType("Executable files")
+        var executableFileType = new FilePickerFileType(t("file_picker.executables"))
         {
             Patterns = Environment.OSVersion.Platform switch
             {
@@ -128,10 +124,10 @@ public partial class WhWzSettings : UserControl
 
         if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
         {
-            const string selectFile = "Select executable file";
-            const string enterCommand = "Enter launch command";
+            var selectFile = t("dolphin_command.select_file");
+            var enterCommand = t("dolphin_command.enter");
             var choice = await new OptionsWindow()
-                .SetWindowTitle("Change Dolphin executable")
+                .SetWindowTitle(t("dolphin_command.change"))
                 .AddOption("FileImport", selectFile, () => { })
                 .AddOption("Code", enterCommand, () => { })
                 .AwaitAnswer();
@@ -148,7 +144,7 @@ public partial class WhWzSettings : UserControl
 
         if (DolphinPaths.Layout.IsFlatpakSandboxed())
         {
-            // Having a picker does not make sense if Wheel Wizard is sandboxed.
+            // Having a picker does not make sense if Bozo Wizard is sandboxed.
             return;
         }
 
@@ -174,7 +170,7 @@ public partial class WhWzSettings : UserControl
             }
 
             // Fallback to manual selection
-            var folders = await FilePicker.SelectFolderAsync("Select Dolphin.app");
+            var folders = await FilePicker.SelectFolderAsync(t("helper_text.select_dolphin_macos"));
             if (folders != null && folders.Count >= 1)
             {
                 var resolvedFolder = await ResolveSelectedFolderPathAsync(folders[0]);
@@ -188,7 +184,7 @@ public partial class WhWzSettings : UserControl
             return; // do not do normal selection for MacOS
         }
 
-        var filePath = await FilePicker.OpenSingleFileAsync("Select Dolphin Emulator", [executableFileType]);
+        var filePath = await FilePicker.OpenSingleFileAsync(t("file_picker.dolphin"), [executableFileType]);
         if (!string.IsNullOrEmpty(filePath))
         {
             if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
@@ -213,12 +209,12 @@ public partial class WhWzSettings : UserControl
     {
         var currentValue = DolphinPaths.ExecutablePath;
         var command = await new TextInputWindow()
-            .SetMainText("Enter Dolphin launch command")
-            .SetExtraText("Enter the terminal command Wheel Wizard should use to launch Dolphin.")
-            .SetPlaceholderText("Example: flatpak run org.DolphinEmu.dolphin-emu")
+            .SetMainText(t("dolphin_command.title"))
+            .SetExtraText(t("dolphin_command.extra"))
+            .SetPlaceholderText(t("dolphin_command.example", new { command = "flatpak run org.DolphinEmu.dolphin-emu" }))
             .SetInitialText(IsConfiguredExecutableFile(currentValue) ? string.Empty : currentValue)
             .SetButtonText(t("action.cancel"), t("action.save"))
-            .SetValidation((_, value) => string.IsNullOrWhiteSpace(value) ? Fail("Enter a launch command.") : Ok())
+            .SetValidation((_, value) => string.IsNullOrWhiteSpace(value) ? Fail(t("dolphin_command.empty")) : Ok())
             .ShowDialog();
 
         if (command != null)
@@ -227,12 +223,12 @@ public partial class WhWzSettings : UserControl
 
     private async void GameLocationBrowse_OnClick(object sender, RoutedEventArgs e)
     {
-        var fileType = new FilePickerFileType("Game files")
+        var fileType = new FilePickerFileType(t("file_picker.games"))
         {
             Patterns = DiscImages.SupportedExtensions.Select(extension => "*" + extension).ToArray(),
         };
 
-        var filePath = await FilePicker.OpenSingleFileAsync("Select Mario Kart Wii Game File", [fileType]);
+        var filePath = await FilePicker.OpenSingleFileAsync(t("file_picker.mario_kart"), [fileType]);
         if (string.IsNullOrEmpty(filePath))
             return;
 
@@ -253,9 +249,7 @@ public partial class WhWzSettings : UserControl
         if (await ApplyLocationSettingAsync(SettingsService.GAME_LOCATION, filePath))
         {
             // A game from another region switches to that region's save.
-            var layout = ViewUtils.GetLayout();
-            layout.UpdateSidebarProfile();
-            layout.UpdateFriendCount();
+            ViewUtils.GetLayout().UpdateCurrentProfile();
         }
     }
 
@@ -301,7 +295,7 @@ public partial class WhWzSettings : UserControl
         if (!string.IsNullOrEmpty(currentFolder) && fileSystem.Directory.Exists(currentFolder))
         {
             var folder = await topLevel!.StorageProvider.TryGetFolderFromPathAsync(currentFolder);
-            var folders = await FilePicker.SelectFolderAsync("Select Dolphin User Path", folder);
+            var folders = await FilePicker.SelectFolderAsync(t("file_picker.dolphin_user_folder"), folder);
 
             if (folders != null && folders.Count >= 1)
             {
@@ -314,7 +308,7 @@ public partial class WhWzSettings : UserControl
         else
         {
             // Let the user manually select a folder
-            var manualFolders = await FilePicker.SelectFolderAsync("Select Dolphin User Path");
+            var manualFolders = await FilePicker.SelectFolderAsync(t("file_picker.dolphin_user_folder"));
 
             if (manualFolders != null && manualFolders.Count >= 1)
             {
@@ -426,10 +420,16 @@ public partial class WhWzSettings : UserControl
     private void UpdateManagedDolphinActions()
     {
         var canManage = ManagedDolphin.Kind is ManagedDolphinKind.Portable or ManagedDolphinKind.Flatpak;
-        ManageDolphinButton.IsVisible = canManage && !ManagedDolphin.IsActive && !SettingsService.IsRecompModeActive();
+        ManageDolphinButton.IsVisible = canManage && !ManagedDolphin.IsActive;
         RemoveManagedDolphinButton.IsVisible =
             ManagedDolphin.Kind == ManagedDolphinKind.Portable && ManagedDolphin.IsInstalled && ManagedDolphin.CanRemove;
         ManagedDolphinActions.IsVisible = ManageDolphinButton.IsVisible || RemoveManagedDolphinButton.IsVisible;
+    }
+
+    private void RunSetup_OnClick(object? sender, RoutedEventArgs e)
+    {
+        if (!_isMovingAppData)
+            Services.GetRequiredService<INavigationService>().NavigateTo<OnboardingPage>();
     }
 
     private async void ManageDolphin_OnClick(object? sender, RoutedEventArgs e)
@@ -447,7 +447,7 @@ public partial class WhWzSettings : UserControl
         // The switch points the settings at the managed Dolphin before the import; a failure goes back to the user's own.
         // The snapshot also restores paths that were empty (the validators reject "") or on an unplugged drive.
         var onboarding = Services.GetRequiredService<IOnboardingService>();
-        var previousSettings = onboarding.CaptureFrontendSettings();
+        var previousSettings = onboarding.CaptureDolphinSettings();
         var wasManaged = ManagedDolphin.IsActive;
         // An already installed managed Dolphin keeps its own saves; only a fresh one gets the other Dolphin's data.
         var wasInstalled = ManagedDolphin.IsInstalled;
@@ -472,7 +472,7 @@ public partial class WhWzSettings : UserControl
         }
 
         if (result.IsFailure && !wasManaged)
-            onboarding.RestoreFrontendSettings(previousSettings);
+            onboarding.RestoreDolphinSettings(previousSettings);
 
         UpdateLocationRows();
         if (result.IsFailure)
@@ -510,12 +510,7 @@ public partial class WhWzSettings : UserControl
         }
     }
 
-    private static void RefreshLicensesAfterDolphinChange()
-    {
-        var layout = ViewUtils.GetLayout();
-        layout.UpdateSidebarProfile();
-        layout.UpdateFriendCount();
-    }
+    private static void RefreshLicensesAfterDolphinChange() => ViewUtils.GetLayout().UpdateCurrentProfile();
 
     private static void SetLocationRowState(PathIcon completeIcon, PathIcon warningIcon, SettingsButton changeButton, bool isValid)
     {
@@ -607,7 +602,7 @@ public partial class WhWzSettings : UserControl
         return new MessageBoxWindow()
             .SetMessageType(MessageBoxWindow.MessageType.Error)
             .SetTitleText(t("message_error.data_folder_move.title"))
-            .SetInfoText("Wheel Wizard couldn't resolve the selected folder. Please choose a different location.")
+            .SetInfoText(t("message_error.data_folder_move.unresolved"))
             .ShowDialog();
     }
 }

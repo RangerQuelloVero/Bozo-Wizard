@@ -3,7 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Testably.Abstractions.Testing;
 using WheelWizard.ApplicationData;
 using WheelWizard.Dolphin.Paths;
-using WheelWizard.Mods;
+using WheelWizard.ModPacks;
 using WheelWizard.Shared.Downloads;
 using WheelWizard.Shared.Platform;
 
@@ -21,12 +21,12 @@ public sealed class ServiceRegistrationTests
         var services = new ServiceCollection();
         services.AddWheelWizardServices(location);
         using var provider = services.BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });
-        var mods = provider.GetRequiredService<IModPaths>();
+        var packs = provider.GetRequiredService<IModPackPaths>();
 
         Assert.Same(location, provider.GetRequiredService<IApplicationDataLocation>());
-        Assert.Equal(Path.Combine(directory, "Mods", "Temp"), mods.DownloadFolderPath);
+        Assert.Equal(Path.Combine(directory, "ModPacks"), packs.RootFolderPath);
         directory = Path.Combine(Path.GetTempPath(), "relocated-data");
-        Assert.Equal(Path.Combine(directory, "Mods", "Temp"), mods.DownloadFolderPath);
+        Assert.Equal(Path.Combine(directory, "ModPacks"), packs.RootFolderPath);
     }
 
     [Fact]
@@ -43,7 +43,7 @@ public sealed class ServiceRegistrationTests
         services.AddSingleton(environment);
         using var provider = services.BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });
 
-        Assert.Equal("/settings/CT-MKWII", provider.GetRequiredService<IApplicationDataLocation>().DirectoryPath);
+        Assert.Equal("/settings/BozoWizard", provider.GetRequiredService<IApplicationDataLocation>().DirectoryPath);
     }
 
     [Fact]

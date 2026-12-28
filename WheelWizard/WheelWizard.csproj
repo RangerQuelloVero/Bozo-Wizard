@@ -13,10 +13,12 @@
         <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
 
         <!-- Program details -->
-        <Version>2.6.17</Version>
-        <Description>This program will manage RetroRewind and mods :)</Description>
+        <Version>0.1.0</Version>
+        <Description>A launcher for many Mario Kart Wii mods, based on Wheel Wizard</Description>
         <Copyright>GNU v3.0</Copyright>
-        <RepositoryUrl>https://github.com/patchzyy/WheelWizard</RepositoryUrl>
+        <Product>Bozo Wizard</Product>
+        <AssemblyTitle>Bozo Wizard</AssemblyTitle>
+        <RepositoryUrl>https://github.com/RangerQuelloVero/Bozo-Wizard</RepositoryUrl>
         <ApplicationIcon>car-wheel.ico</ApplicationIcon>
     </PropertyGroup>
 
@@ -66,7 +68,6 @@
         <PackageReference Include="Serilog.Sinks.File" Version="6.0.0" />
         <PackageReference Include="SharpCompress" Version="0.48.1" />
         <PackageReference Include="Tmds.DBus.Protocol" Version="0.94.1" />
-        <PackageReference Include="Tomlyn" Version="0.20.0" />
         <PackageReference Include="TestableIO.System.IO.Abstractions.Analyzers" Version="2022.0.0">
             <PrivateAssets>all</PrivateAssets>
             <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
@@ -77,6 +78,7 @@
 
     <ItemGroup Label="Embedded Resources">
         <EmbeddedResource Include="Resources\Languages\*.yml" />
+        <EmbeddedResource Include="Resources\WiiCompiled\prepare_fkw.py" LogicalName="WiiCompiled/prepare_fkw.py" />
 
         <!-- Skinned 3DS Mii body used by the Mii animation player (MiiAnim.Core loads these by logical name). -->
         <EmbeddedResource Include="Features\MiiAnimation\Resources\MaleBody.glb" LogicalName="MiiAnim.Core.Assets.MaleBody.glb" />
@@ -89,9 +91,6 @@
             <DependentUpon>ListActionButton.axaml</DependentUpon>
             <SubType>Code</SubType>
         </Compile>
-        <Compile Update="Features\WheelWizardData\Views\CommunityCountBadge.axaml.cs">
-            <DependentUpon>CommunityCountBadge.axaml</DependentUpon>
-        </Compile>
     </ItemGroup>
 
     <ItemGroup Label="Additional Files">
@@ -103,22 +102,18 @@
     </ItemGroup>
 
     <ItemGroup Label="Fonts">
+        <AvaloniaResource Include="Resources\Fonts\BarlowCondensed-*.*" />
         <AvaloniaResource Include="Resources\Fonts\Roboto-Regular.ttf" />
         <AvaloniaResource Include="Resources\Fonts\ctmkf.ttf" />
     </ItemGroup>
 
     <ItemGroup>
-        <AvaloniaResource Include="..\Flatpak\io.github.TeamWheelWizard.WheelWizard.png" Link="Resources\Images\AppIcon.png" />
-        <AvaloniaResource Include="Resources\Images\WiiCompiled.png" />
+        <AvaloniaResource Include="Resources\Images\AppIcon.png" />
         <AvaloniaResource Include="Resources\Images\MiiEditorFloor.svg" />
     </ItemGroup>
 
     <ItemGroup Label="Mii Rendering Resources">
         <EmbeddedResource Include="Features\MiiRendering\Resources\*.rmdl" />
-    </ItemGroup>
-
-    <ItemGroup Label="Patches Resources">
-        <EmbeddedResource Include="Features\Patches\Resources\*.json" />
     </ItemGroup>
 
 </Project>

@@ -1,7 +1,7 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:Class="WheelWizard.Views.Shell.Startup.SplashWindow"
-        Title="Wheel Wizard is starting" Width="280" Height="280"
+        Title="Bozo Wizard is starting" Width="280" Height="280"
         WindowStartupLocation="CenterScreen" WindowDecorations="None"
         CanResize="False" ShowInTaskbar="False"
         Background="Transparent" TransparencyLevelHint="Transparent">
@@ -15,12 +15,6 @@
               RenderTransformOrigin="50%,50%">
             <Image x:Name="Wheel" Source="/Resources/Images/AppIcon.png" Stretch="Uniform" RenderTransformOrigin="50%,50%" />
         </Grid>
-        <!-- Only shown for slow one-time work, such as moving Retro Rewind to another drive. -->
-        <Border x:Name="StatusBorder" IsVisible="False"
-                HorizontalAlignment="Center" VerticalAlignment="Bottom"
-                Background="#E6202024" CornerRadius="999" Padding="12,5">
-            <TextBlock x:Name="StatusText" Foreground="#FFE4E4E7" FontSize="12" />
-        </Border>
     </Grid>
 </Window>
 

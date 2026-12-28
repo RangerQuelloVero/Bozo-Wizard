@@ -1,0 +1,59 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:WheelWizard.Localization"
+             xmlns:components="clr-namespace:WheelWizard.Views.Components"
+             x:Class="WheelWizard.Settings.Views.UninstallSettings">
+
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="0,10,0,0" Spacing="4">
+            <TextBlock Classes="BodyText" Text="{loc:T uninstall.intro}" TextWrapping="Wrap" Margin="0,0,0,8" />
+
+            <Border Classes="SettingsBlockStyle SettingsRowStyle SettingsRowTop">
+                <Grid ColumnDefinitions="*,Auto" MinHeight="40">
+                    <StackPanel Margin="0,0,16,0" Spacing="3" VerticalAlignment="Center">
+                        <components:FormFieldLabel Text="{loc:T uninstall.keep_saves}" />
+                        <TextBlock Classes="TinyText" Text="{loc:T uninstall.keep_saves_extra}" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <components:ToggleCheckBox Grid.Column="1" x:Name="KeepSaves" Variant="Switch" IsChecked="True"
+                                               VerticalAlignment="Center" IsCheckedChanged="KeepSaves_OnChanged" />
+                </Grid>
+            </Border>
+
+            <Border Classes="SettingsBlockStyle SettingsRowStyle">
+                <Grid ColumnDefinitions="*,Auto" MinHeight="40">
+                    <StackPanel Margin="0,0,16,0" Spacing="3" VerticalAlignment="Center">
+                        <components:FormFieldLabel Text="{loc:T uninstall.mods}" />
+                        <TextBlock Classes="TinyText" Text="{loc:T uninstall.mods_extra}" TextWrapping="Wrap" />
+                        <TextBlock Classes="TinyText" x:Name="ModsSize" />
+                    </StackPanel>
+                    <components:ActionButton Grid.Column="1" x:Name="ModsButton" Tone="Secondary" Size="Compact"
+                                             VerticalAlignment="Center" Text="{loc:T uninstall.action}" Click="Mods_OnClick" />
+                </Grid>
+            </Border>
+
+            <Border Classes="SettingsBlockStyle SettingsRowStyle">
+                <Grid ColumnDefinitions="*,Auto" MinHeight="40">
+                    <StackPanel Margin="0,0,16,0" Spacing="3" VerticalAlignment="Center">
+                        <components:FormFieldLabel Text="{loc:T uninstall.settings}" />
+                        <TextBlock Classes="TinyText" Text="{loc:T uninstall.settings_extra}" TextWrapping="Wrap" />
+                        <TextBlock Classes="TinyText" x:Name="SettingsSize" />
+                    </StackPanel>
+                    <components:ActionButton Grid.Column="1" x:Name="SettingsButton" Tone="Secondary" Size="Compact"
+                                             VerticalAlignment="Center" Text="{loc:T uninstall.action}" Click="Settings_OnClick" />
+                </Grid>
+            </Border>
+
+            <Border Classes="SettingsBlockStyle SettingsRowStyle SettingsRowBottom">
+                <Grid ColumnDefinitions="*,Auto" MinHeight="40">
+                    <StackPanel Margin="0,0,16,0" Spacing="3" VerticalAlignment="Center">
+                        <components:FormFieldLabel Text="{loc:T uninstall.everything}" />
+                        <TextBlock Classes="TinyText" x:Name="EverythingText" TextWrapping="Wrap" />
+                        <TextBlock Classes="TinyText" x:Name="EverythingSize" />
+                    </StackPanel>
+                    <components:ActionButton Grid.Column="1" x:Name="EverythingButton" Tone="Danger" Size="Compact"
+                                             VerticalAlignment="Center" Text="{loc:T uninstall.everything_action}" Click="Everything_OnClick" />
+                </Grid>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

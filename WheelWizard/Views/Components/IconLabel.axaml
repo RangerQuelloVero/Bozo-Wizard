@@ -8,29 +8,29 @@
                 <TextBlock Foreground="{StaticResource Neutral400}" Text="Examples:" Padding="0,10,0,0" />
                 <components:IconLabel Text="Text only" 
                                   Foreground="White" 
-                                  FontSize="16" />
+                                  FontSize="18" />
                   
                 <components:IconLabel Text="Sample Text" 
                                     IconData="{StaticResource WheelIcon}"
                                     Foreground="White" 
-                                    FontSize="16" />
+                                    FontSize="18" />
 
                 <components:IconLabel Text="Right Icon" 
                                     IconData="{StaticResource WheelIcon}"
                                     Foreground="LightBlue" 
-                                    FontSize="14"
+                                    FontSize="17"
                                     IsIconLeft="False" />
 
                 <components:IconLabel Text="Underlined" 
                                     IconData="{StaticResource WheelIcon}"
                                     Foreground="Yellow" 
-                                    FontSize="18"
+                                    FontSize="20"
                                     IsUnderlined="True" />
 
                 <components:IconLabel Text="Larger Icon" 
                                     IconData="{StaticResource WheelIcon}"
                                     Foreground="Orange" 
-                                    FontSize="16"
+                                    FontSize="18"
                                     IconSize="50" />
                 
                 <components:IconLabel
@@ -46,21 +46,21 @@
                         <components:IconLabel 
                             IconData="{StaticResource WheelIcon}"
                             Foreground="White" 
-                            FontSize="14" />
+                            FontSize="17" />
                     </Border>
                     
                     <Border Background="Red" HorizontalAlignment="Left">
                         <components:IconLabel 
                             Text="abc"
                             Foreground="White" 
-                            FontSize="14" />
+                            FontSize="17" />
                     </Border>
                     <Border Background="Red" HorizontalAlignment="Left">
                         <components:IconLabel 
                             Text="abc"
                             IconData="{StaticResource WheelIcon}"
                             Foreground="White" 
-                            FontSize="14" />
+                            FontSize="17" />
                     </Border>
                     <Border Background="Red" HorizontalAlignment="Left">
                         <components:IconLabel 
@@ -68,7 +68,7 @@
                             IsIconLeft="False"
                             IconData="{StaticResource WheelIcon}"
                             Foreground="White" 
-                            FontSize="14" />
+                            FontSize="17" />
                     </Border>
                 </StackPanel>
             </StackPanel>

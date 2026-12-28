@@ -1,0 +1,87 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="clr-namespace:WheelWizard.ModPacks.Views">
+    <Styles.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceInclude Source="/Features/ModPacks/Views/ModPackDrawings.axaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Styles.Resources>
+    <Style Selector="views|PlayButton">
+        <Setter Property="Background" Value="{StaticResource Neutral950}" />
+        <Setter Property="BorderBrush" Value="{StaticResource Neutral700}" />
+        <Setter Property="Foreground" Value="{StaticResource Neutral50}" />
+        <Setter Property="FontFamily" Value="{StaticResource DefaultFont}" />
+        <Setter Property="FontSize" Value="48" />
+        <Setter Property="FontWeight" Value="ExtraBold" />
+        <Setter Property="FontStyle" Value="Italic" />
+        <Setter Property="Height" Value="96" />
+        <Setter Property="ClipToBounds" Value="False" />
+        <Setter Property="Padding" Value="44,0,20,0" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Panel Background="Transparent">
+                    <Panel RenderTransform="skewX(-7deg)">
+                        <Border Name="PART_ThinSlat" Width="8" Margin="0,0,0,0" HorizontalAlignment="Left" Background="{TemplateBinding Background}"
+                                RenderTransform="translateX(26px)">
+                            <Border.Transitions>
+                                <Transitions>
+                                    <TransformOperationsTransition Property="RenderTransform" Duration="{DynamicResource ControlAnimationDuration}" Easing="CubicEaseOut" />
+                                </Transitions>
+                            </Border.Transitions>
+                        </Border>
+                        <Border Name="PART_WideSlat" Width="16" Margin="18,0,0,0" HorizontalAlignment="Left" Background="{TemplateBinding Background}"
+                                RenderTransform="translateX(26px)">
+                            <Border.Transitions>
+                                <Transitions>
+                                    <TransformOperationsTransition Property="RenderTransform" Duration="{DynamicResource ControlAnimationDuration}" Easing="CubicEaseOut" />
+                                </Transitions>
+                            </Border.Transitions>
+                        </Border>
+                        <Border Name="PART_Face" Margin="44,0,0,0" Background="{TemplateBinding Background}" ClipToBounds="True">
+                            <Panel>
+                                <Border Name="PART_Progress" Background="{TemplateBinding BorderBrush}" IsVisible="False"
+                                        RenderTransformOrigin="0%,50%" RenderTransform="scaleX(0)" />
+                                <Border Name="PART_Download" Background="{TemplateBinding BorderBrush}" IsVisible="False" RenderTransformOrigin="0%,50%" />
+                            </Panel>
+                        </Border>
+                    </Panel>
+                    <ContentPresenter Content="{TemplateBinding Content}" Foreground="{TemplateBinding Foreground}" Margin="{TemplateBinding Padding}"
+                                      HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Panel>
+            </ControlTemplate>
+        </Setter>
+        <Style Selector="^:pointerover /template/ Border#PART_ThinSlat, ^:focus-visible /template/ Border#PART_ThinSlat, ^:pointerover /template/ Border#PART_WideSlat, ^:focus-visible /template/ Border#PART_WideSlat">
+            <Setter Property="RenderTransform" Value="translateX(0px)" />
+        </Style>
+        <Style Selector="^ TextBlock">
+            <Setter Property="ClipToBounds" Value="False" />
+        </Style>
+        <Style Selector="^:pressed /template/ Border#PART_Face">
+            <Setter Property="RenderTransform" Value="translateX(6px)" />
+        </Style>
+        <Style Selector="^:starting /template/ Border#PART_Progress">
+            <Setter Property="IsVisible" Value="True" />
+            <Style.Animations>
+                <Animation Duration="0:0:2" FillMode="Forward" Easing="CubicEaseOut">
+                    <KeyFrame Cue="0%"><Setter Property="ScaleTransform.ScaleX" Value="0" /></KeyFrame>
+                    <KeyFrame Cue="100%"><Setter Property="ScaleTransform.ScaleX" Value="0.9" /></KeyFrame>
+                </Animation>
+            </Style.Animations>
+        </Style>
+        <Style Selector="^:installing /template/ Border#PART_Download">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="^:starting, ^:running, ^:installing">
+            <Setter Property="Cursor" Value="Arrow" />
+        </Style>
+        <Style Selector="^:running">
+            <Setter Property="Foreground" Value="{StaticResource Neutral950}" />
+        </Style>
+        <Style Selector="^:running /template/ Border#PART_Face">
+            <Setter Property="Background" Value="{StaticResource Neutral50}" />
+        </Style>
+    </Style>
+</Styles>

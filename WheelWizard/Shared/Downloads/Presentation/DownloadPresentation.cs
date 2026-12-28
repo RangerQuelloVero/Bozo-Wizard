@@ -43,7 +43,7 @@ public static class DownloadPresentation
         var progress = new Progress<DownloadProgress>(value =>
         {
             if (value.Retrying)
-                window.SetExtraText($"Retrying... Attempt {value.Attempt}");
+                window.SetExtraText(t("progress.retrying", new { attempt = value.Attempt }));
             else
             {
                 window.SetGoal((value.TotalBytes ?? -1) / (1024d * 1024d));
@@ -60,7 +60,7 @@ public static class DownloadPresentation
 
             new MessageBoxWindow()
                 .SetMessageType(MessageBoxWindow.MessageType.Error)
-                .SetTitleText("Download error")
+                .SetTitleText(t("message_error.download.title"))
                 .SetInfoText(result.Error.Message)
                 .Show();
             return null;

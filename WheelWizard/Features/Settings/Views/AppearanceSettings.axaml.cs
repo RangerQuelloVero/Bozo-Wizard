@@ -53,7 +53,7 @@ public partial class AppearanceSettings : UserControl
     private void LoadSettings()
     {
         // -----------------
-        // Wheel Wizard Language Dropdown
+        // Bozo Wizard Language Dropdown
         // -----------------
         RefreshLanguageDropdown();
         RefreshTranslationCredit();

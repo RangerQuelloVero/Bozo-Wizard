@@ -1,6 +1,7 @@
 using Testably.Abstractions.Testing;
 using WheelWizard.DiscImages;
 using WheelWizard.DiscImages.Domain;
+using WheelWizard.Dolphin.Paths;
 using WheelWizard.Models.Enums;
 using WheelWizard.Settings;
 using WheelWizard.Settings.Types;
@@ -12,24 +13,24 @@ namespace WheelWizard.Test.Features;
 public class SaveRegionServiceTests
 {
     [Fact]
-    public void AvailableRegions_RequireSaveFileInSuppliedRoot()
+    public void AvailableRegions_RequireASaveInDolphinsWiiFolder()
     {
         var fs = new MockFileSystem();
-        fs.Directory.CreateDirectory("/selected/RMCE");
-        fs.File.WriteAllText("/selected/RMCE/rksys.dat", "save");
-        fs.Directory.CreateDirectory("/selected/RMCP");
-        fs.Directory.CreateDirectory("/other/RMCJ");
-        fs.File.WriteAllText("/other/RMCJ/rksys.dat", "save");
+        fs.Directory.CreateDirectory("/selected/title/00010004/524d4345/data");
+        fs.File.WriteAllText("/selected/title/00010004/524d4345/data/rksys.dat", "save");
+        fs.Directory.CreateDirectory("/selected/title/00010004/524d4350/data");
+        fs.Directory.CreateDirectory("/other/title/00010004/524d434a/data");
+        fs.File.WriteAllText("/other/title/00010004/524d434a/data/rksys.dat", "save");
 
-        var regions = Create(fs).Service.GetAvailableRegions("/selected");
+        var regions = Create(fs, nand: "/selected").Service.GetAvailableRegions();
 
         Assert.Equal([MarioKartWiiEnums.Regions.America], regions);
     }
 
     [Fact]
-    public void NoSaves_ReturnsNoneRegion()
+    public void NoSaves_ReturnsNoRegions()
     {
-        Assert.Equal([MarioKartWiiEnums.Regions.None], Create(new MockFileSystem()).Service.GetAvailableRegions("/missing"));
+        Assert.Empty(Create(new MockFileSystem()).Service.GetAvailableRegions());
     }
 
     [Theory]
@@ -53,7 +54,7 @@ public class SaveRegionServiceTests
             .Discs.ReadInfo("/game.rvz")
             .Returns((OperationResult<DiscImageInfo>)new DiscImageInfo("RMCP01", "MarioKartWii", 0, DiscImageFormat.Rvz));
 
-        Assert.Equal(MarioKartWiiEnums.Regions.Europe, fixture.Service.ResolveActiveRegion("/saves"));
+        Assert.Equal(MarioKartWiiEnums.Regions.Europe, fixture.Service.ResolveActiveRegion());
     }
 
     [Fact]
@@ -64,34 +65,37 @@ public class SaveRegionServiceTests
             .Discs.ReadInfo("/game.rvz")
             .Returns((OperationResult<DiscImageInfo>)new DiscImageInfo("RWSJ01", "MARIO & SONIC", 0, DiscImageFormat.Rvz));
 
-        Assert.Equal(MarioKartWiiEnums.Regions.Japan, fixture.Service.ResolveActiveRegion("/saves"));
+        Assert.Equal(MarioKartWiiEnums.Regions.Japan, fixture.Service.ResolveActiveRegion());
     }
 
     [Fact]
     public void ActiveRegion_WithoutReadableGame_FallsBackToFirstSave()
     {
         var fs = new MockFileSystem();
-        fs.Directory.CreateDirectory("/saves/RMCK");
-        fs.File.WriteAllText("/saves/RMCK/rksys.dat", "save");
+        fs.Directory.CreateDirectory("/saves/title/00010004/524d434b/data");
+        fs.File.WriteAllText("/saves/title/00010004/524d434b/data/rksys.dat", "save");
         var fixture = Create(fs);
         fixture.Discs.ReadInfo(Arg.Any<string>()).Returns((OperationResult<DiscImageInfo>)Fail("Game file not found"));
 
-        Assert.Equal(MarioKartWiiEnums.Regions.Korea, fixture.Service.ResolveActiveRegion("/saves"));
+        Assert.Equal(MarioKartWiiEnums.Regions.Korea, fixture.Service.ResolveActiveRegion());
     }
 
     private static (SaveRegionService Service, IDiscImageService Discs) Create(
         MockFileSystem fs,
-        MarioKartWiiEnums.Regions lastRegion = MarioKartWiiEnums.Regions.None
+        MarioKartWiiEnums.Regions lastRegion = MarioKartWiiEnums.Regions.None,
+        string nand = "/saves"
     )
     {
         var settings = Substitute.For<ISettingsManager>();
         var gamePath = new WhWzSetting<string>("GameLocation", "/game.rvz");
         var region = new WhWzSetting<MarioKartWiiEnums.Regions>("RR_Region", lastRegion);
         settings.GAME_LOCATION.Returns(gamePath);
-        settings.RR_REGION.Returns(region);
+        settings.GAME_REGION.Returns(region);
         settings.Get(gamePath).Returns(_ => (string)gamePath.Get());
         settings.Get(region).Returns(_ => (MarioKartWiiEnums.Regions)region.Get());
         var discs = Substitute.For<IDiscImageService>();
-        return (new SaveRegionService(fs, settings, discs), discs);
+        var dolphin = Substitute.For<IDolphinPaths>();
+        dolphin.WiiFolderPath.Returns(nand);
+        return (new SaveRegionService(fs, settings, discs, dolphin), discs);
     }
 }

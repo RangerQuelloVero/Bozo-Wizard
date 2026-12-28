@@ -3,9 +3,10 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              mc:Ignorable="d" d:DesignWidth="656" d:DesignHeight="876"
+             xmlns:loc="clr-namespace:WheelWizard.Localization"
              xmlns:components="clr-namespace:WheelWizard.Views.Components"
              x:Class="WheelWizard.Views.Shell.Views.NotFoundPage">
    <Grid HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
-       <components:EmptyPageInfo Title="Page not found" BodyText="Whoops, The developers might have made an oopsie, The page you where trying to reach doesn't exist" />
+       <components:EmptyPageInfo Title="{loc:T empty_content.page_not_found_title}" BodyText="{loc:T empty_content.page_not_found}" />
    </Grid>
 </UserControl>

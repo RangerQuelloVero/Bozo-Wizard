@@ -3,8 +3,8 @@ using static WheelWizard.Test.Features.ExistingSetups.ExistingSetupAssertions;
 namespace WheelWizard.Test.Features.ExistingSetups;
 
 /// <summary>
-/// The onboarding is for somebody who has nothing set up. Anybody who set Wheel Wizard up with an earlier
-/// release, working or not at this very moment, must land on Home (with its repair hint), never in the wizard.
+/// The onboarding is for somebody who has nothing set up. Anybody who set Bozo Wizard up with an earlier
+/// release, working or not at this very moment, must land on the mods page, never in the wizard.
 /// </summary>
 public class ExistingSetupOnboardingGateTests
 {
@@ -51,15 +51,6 @@ public class ExistingSetupOnboardingGateTests
         Assert.False(install.Fs.File.Exists(install.ConfigFilePath), "starting up must not write a config for somebody who has not set up");
     }
 
-    [Fact]
-    public void ARetroRewindFolderAloneIsNotASetup()
-    {
-        // e.g. a data folder carried over from somewhere: nothing was ever picked in this Wheel Wizard.
-        var install = new ExistingInstall();
-        install.WithRetroRewind(install.ManagedRoot);
-
-        Assert.True(install.Boot().Onboarding.IsRequired);
-    }
     #endregion
 
     #region Working setups
@@ -68,8 +59,7 @@ public class ExistingSetupOnboardingGateTests
     public void AWorkingSetup_IsNeverOnboarded_AndIsRememberedAsOnboarded(HostPlatform platform)
     {
         var install = WorkingSetup(platform);
-        install.WithRetroRewind();
-        install.WithConfig("LaunchRrOnStartup", true).WithConfig("WW_Language", "nl").WithConfig("SomeFutureSetting", 42).FlushConfig();
+        install.WithConfig("Animations", true).WithConfig("WW_Language", "nl").WithConfig("SomeFutureSetting", 42).FlushConfig();
 
         var session = install.Boot();
 
@@ -82,7 +72,7 @@ public class ExistingSetupOnboardingGateTests
 
     [Theory]
     [MemberData(nameof(Platforms))]
-    public void AWorkingSetup_WithoutRetroRewindYet_IsNotOnboarded(HostPlatform platform)
+    public void AWorkingSetup_WithoutTheOnboardingFlag_IsNotOnboarded(HostPlatform platform)
     {
         var install = WorkingSetup(platform).FlushConfig();
 
@@ -151,7 +141,6 @@ public class ExistingSetupOnboardingGateTests
     public void TheUserFolderIsOnAnUnpluggedDrive(HostPlatform platform)
     {
         var install = WorkingSetup(platform);
-        install.WithRetroRewind();
         install.FlushConfig();
         Unplug(install, install.UserFolder);
 
@@ -178,7 +167,6 @@ public class ExistingSetupOnboardingGateTests
     public void EverythingLivesOnADriveThatIsNotThereToday(HostPlatform platform)
     {
         var install = WorkingSetup(platform);
-        install.WithRetroRewind();
         install.FlushConfig();
         install.AvailableCommands.Clear();
         Unplug(install, install.UserFolder);
@@ -213,29 +201,6 @@ public class ExistingSetupOnboardingGateTests
         var session = install.Boot();
 
         AssertConfigKeepsWhatTheUserHad(session);
-    }
-    #endregion
-
-    #region WiiCompiled
-    [Fact]
-    public void AnInstalledWiiCompiled_WithItsGame_IsNotOnboarded()
-    {
-        var install = new ExistingInstall(HostPlatform.Windows).WithGame(@"C:\Games\Mario Kart Wii.iso").WithConfig("EnableRecomp", true);
-        install.RecompInstalled = true;
-        install.FlushConfig();
-
-        Assert.False(install.Boot().Onboarding.IsRequired);
-    }
-
-    [Fact]
-    public void AnInstalledWiiCompiled_WhoseGameIsOnAnUnpluggedDrive_IsNotOnboarded()
-    {
-        var install = new ExistingInstall(HostPlatform.Windows).WithGame(@"D:\Games\Mario Kart Wii.iso").WithConfig("EnableRecomp", true);
-        install.RecompInstalled = true;
-        install.FlushConfig();
-        Unplug(install, install.GameFile);
-
-        Assert.False(install.Boot().Onboarding.IsRequired);
     }
     #endregion
 

@@ -1,4 +1,4 @@
-﻿using System.IO.Abstractions;
+using System.IO.Abstractions;
 using WheelWizard.AutoUpdating.Platforms;
 using WheelWizard.Shared.Platform;
 

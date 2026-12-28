@@ -2,7 +2,7 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.IO.Abstractions;
 using System.Text.RegularExpressions;
-using WheelWizard.CustomDistributions;
+using WheelWizard.ApplicationData;
 using WheelWizard.Dolphin.Paths;
 using WheelWizard.DolphinInstaller;
 using WheelWizard.Settings;
@@ -23,7 +23,7 @@ public interface IDolphinLaunchService
 public sealed class DolphinLaunchService(
     ISettingsManager settings,
     IDolphinPaths paths,
-    ICustomDistributionPaths distributionPaths,
+    IApplicationDataLocation applicationData,
     IFileSystem fileSystem,
     IRuntimeEnvironment environment,
     IProcessLauncher processes,
@@ -70,7 +70,7 @@ public sealed class DolphinLaunchService(
         if (choice == DolphinVersionAction.PlayAnyway)
             return Ok();
         if (choice == DolphinVersionAction.Cancel)
-            return Fail("Dolphin launch was cancelled.");
+            return Fail(t("message_error.dolphin_launch.cancelled"));
         if (IsFlatpakSandboxed || !environment.IsLinux || !paths.Layout.IsFlatpakDolphinFilePath(paths.ExecutablePath))
             presentation.OpenUpdateInstructions(IsFlatpakSandboxed);
         else
@@ -78,7 +78,7 @@ public sealed class DolphinLaunchService(
             var appId = paths.Layout.ExtractDolphinFlatpakAppId(paths.ExecutablePath);
             await presentation.RunUpdateAsync(progress => installer.UpdateFlatpakDolphin(appId, progress));
         }
-        return Fail("Dolphin launch did not proceed because an update was requested.");
+        return Fail(t("message_error.dolphin_launch.updating"));
     }
 
     private bool IsFixableFlatpakGamePath(string gameFilePath)
@@ -148,22 +148,14 @@ public sealed class DolphinLaunchService(
         // We are going to try to fix all user-configurable paths (excluding the Dolphin executable).
         if (!TryFixFlatpakPortalAccess(paths.UserFolderPath, dolphinAppId, "-w"))
             AddFilesystemPerm(paths.UserFolderPath, ":rw");
-        // It doesn't seem viable to always enforce read-only Riivolution folder access
-        // while granting read-write to the save subdirectory,
-        // assuming the path is overridden (think a Dolphin user folder inside it...).
-        // The Dolphin Flatpak itself would have write access to the entire Riivolution folder
-        // anyway in the default configuration, so we will only use read-only permissions on
-        // launch files if possible, not folders.
-        if (!TryFixFlatpakPortalAccess(distributionPaths.RootFolderPath, dolphinAppId, "-w"))
-            AddFilesystemPerm(distributionPaths.RootFolderPath, ":rw");
+        // The mods and the file that describes the launch are both in the data folder; a mod may write next to itself.
+        if (!TryFixFlatpakPortalAccess(applicationData.DirectoryPath, dolphinAppId, "-w"))
+            AddFilesystemPerm(applicationData.DirectoryPath, ":rw");
 
         // Read-only permissions on files where possible
 
         if (!TryFixFlatpakPortalAccess(settings.Get<string>(settings.GAME_LOCATION), dolphinAppId, "-r"))
             AddFilesystemPerm(settings.Get<string>(settings.GAME_LOCATION), ":ro");
-        // We need to provide the directory where the `RR.json` is located in for portal access!
-        if (!TryFixFlatpakPortalAccess(fileSystem.Path.GetDirectoryName(distributionPaths.LaunchJsonFilePath) ?? "", dolphinAppId, "-r"))
-            AddFilesystemPerm(distributionPaths.LaunchJsonFilePath, ":ro");
 
         return fixedFlatpakDolphinLocation;
     }

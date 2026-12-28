@@ -54,7 +54,6 @@ public sealed class ModalHost : Grid
             Background = _owner.FindResource("BackgroundColor") as IBrush,
             BorderBrush = _owner.FindResource("BackgroundLineColor") as IBrush,
             BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(8),
             ClipToBounds = true,
             Focusable = true,
         };

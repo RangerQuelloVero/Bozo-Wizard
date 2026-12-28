@@ -7,7 +7,7 @@ using Testably.Abstractions;
 
 namespace WheelWizard.ApplicationLifecycle;
 
-/// <summary>Launches of Wheel Wizard that were handed to the instance that is already running.</summary>
+/// <summary>Launches of Bozo Wizard that were handed to the instance that is already running.</summary>
 public interface IInstanceActivations
 {
     /// <summary>
@@ -19,20 +19,19 @@ public interface IInstanceActivations
 
 public enum SingleInstanceRole
 {
-    /// <summary>This is the only Wheel Wizard; it keeps the lock until it exits.</summary>
+    /// <summary>This is the only Bozo Wizard; it keeps the lock until it exits.</summary>
     Primary,
 
-    /// <summary>Another Wheel Wizard is running and took over this launch's arguments.</summary>
+    /// <summary>Another Bozo Wizard is running and took over this launch's arguments.</summary>
     HandedOver,
 
-    /// <summary>Another Wheel Wizard holds the lock but did not answer.</summary>
+    /// <summary>Another Bozo Wizard holds the lock but did not answer.</summary>
     Unresponsive,
 }
 
 /// <summary>
-/// Keeps Wheel Wizard to one running copy per user, since two would install into the same folders at once. The
-/// first copy holds a lock file and listens on a pipe; a later launch passes its arguments (a protocol link, a
-/// Discord invite, <c>--launch</c>) to it and exits. A copy that is still exiting, such as the one an update
+/// Keeps Bozo Wizard to one running copy per user, since two would install into the same folders at once. The
+/// first copy holds a lock file and listens on a pipe; a later launch passes its arguments to it and exits. A copy that is still exiting, such as the one an update
 /// restarts from, is waited for.
 /// </summary>
 public sealed class SingleInstance : IInstanceActivations, IDisposable
@@ -65,7 +64,7 @@ public sealed class SingleInstance : IInstanceActivations, IDisposable
         var directory = InstanceDirectory();
         fileSystem.Directory.CreateDirectory(directory);
         // Short, since a socket path is limited to about 100 characters and macOS temp folders are long.
-        var name = $"ww-{UserTag()}";
+        var name = $"bozo-{UserTag()}";
         var lockFilePath = fileSystem.Path.Combine(directory, name + ".lock");
         // Pipe names on Windows are machine wide; elsewhere a rooted name is the socket's path.
         var pipeName = OperatingSystem.IsWindows() ? name : fileSystem.Path.Combine(directory, name + ".sock");
@@ -73,7 +72,7 @@ public sealed class SingleInstance : IInstanceActivations, IDisposable
     }
 
     /// <summary>
-    /// A folder every copy of this user's Wheel Wizard sees. Each Flatpak instance gets a private /tmp, but shares
+    /// A folder every copy of this user's Bozo Wizard sees. Each Flatpak instance gets a private /tmp, but shares
     /// its app folder under XDG_RUNTIME_DIR; the temp folder is per user on Windows and macOS.
     /// </summary>
     private static string InstanceDirectory()

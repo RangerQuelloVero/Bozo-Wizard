@@ -5,14 +5,12 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Testably.Abstractions.Testing;
 using WheelWizard.ApplicationData;
 using WheelWizard.ApplicationLifecycle;
-using WheelWizard.CustomDistributions;
 using WheelWizard.DiscImages;
 using WheelWizard.Dolphin.Discovery;
 using WheelWizard.Dolphin.Paths;
 using WheelWizard.DolphinInstaller;
 using WheelWizard.Launching;
 using WheelWizard.Onboarding;
-using WheelWizard.Recomp;
 using WheelWizard.Settings;
 using WheelWizard.Shared.Downloads;
 using WheelWizard.Shared.IO;
@@ -31,15 +29,13 @@ public enum HostPlatform
 }
 
 /// <summary>
-/// An installation of Wheel Wizard as an earlier release left it on disk: a config.json, the user's Dolphin and
-/// game files, and a Retro Rewind install inside Dolphin's Load folder. <see cref="Boot"/> then starts this
-/// version of Wheel Wizard on top of it, with the real settings, path, migration, onboarding and startup
+/// An installation of Bozo Wizard as an earlier release left it on disk: a config.json, the user's Dolphin and
+/// game files. <see cref="Boot"/> then starts this
+/// version of Bozo Wizard on top of it, with the real settings, path, onboarding and startup
 /// services, so a test states what an existing user has and what has to still be true after the update.
 /// </summary>
 internal sealed class ExistingInstall
 {
-    public const string RetroRewindVersion = "6.5.1";
-
     public HostPlatform Platform { get; }
     public MockFileSystem Fs { get; }
     public string Home { get; }
@@ -58,7 +54,6 @@ internal sealed class ExistingInstall
     public IFileSystem AppFs { get; }
     public HashSet<string> AvailableCommands { get; } = new();
     public bool IsFlatpakSandbox { get; private set; }
-    public bool RecompInstalled { get; set; }
 
     public ExistingInstall(HostPlatform platform = HostPlatform.Windows, string? home = null, string? dataDir = null)
     {
@@ -96,15 +91,15 @@ internal sealed class ExistingInstall
             dataDir
             ?? platform switch
             {
-                HostPlatform.Windows => @"C:\Users\racer\AppData\Roaming\WheelWizard",
-                HostPlatform.MacOS => "/Users/racer/Library/Application Support/WheelWizard",
-                _ => "/home/racer/.local/share/WheelWizard",
+                HostPlatform.Windows => @"C:\Users\racer\AppData\Roaming\BozoWizard",
+                HostPlatform.MacOS => "/Users/racer/Library/Application Support/BozoWizard",
+                _ => "/home/racer/.local/share/BozoWizard",
             };
         Fs.Directory.CreateDirectory(DataDir);
         AppFs = RealisticFileSystem.Wrap(Fs);
     }
 
-    /// <summary>Wheel Wizard itself runs from its Flatpak, with the Dolphin extension that bundles a Dolphin.</summary>
+    /// <summary>Bozo Wizard itself runs from its Flatpak, with the Dolphin extension that bundles a Dolphin.</summary>
     public ExistingInstall WithFlatpakSandbox(bool dolphinExtension = true)
     {
         IsFlatpakSandbox = true;
@@ -171,8 +166,6 @@ internal sealed class ExistingInstall
 
     public string ConfigFilePath => Combine(DataDir, "config.json");
     public string LoadFolder => Combine(UserFolder, "Load");
-    public string LegacyRoot => Combine(LoadFolder, "Riivolution", "WheelWizard");
-    public string ManagedRoot => Combine(DataDir, "RetroRewind");
     public string DolphinIniPath => Combine(DolphinConfigFolder, "Dolphin.ini");
     public string DolphinConfigFolder => Resolver.Resolve(DolphinLocation, UserFolder).ConfigFolderPath;
 
@@ -240,37 +233,6 @@ internal sealed class ExistingInstall
         return this;
     }
 
-    /// <summary>An install a release before the managed folder left in <paramref name="root"/> (default: the legacy Load folder).</summary>
-    public Dictionary<string, string> WithRetroRewind(string? root = null, bool withBeta = false, int extraFiles = 0)
-    {
-        root ??= LegacyRoot;
-        var files = new Dictionary<string, string>
-        {
-            ["RetroRewind6/version.txt"] = RetroRewindVersion,
-            ["RetroRewind6/Track/Luigi.szs"] = "luigi circuit",
-            ["RetroRewind6/Patches/Main.bin"] = "patch",
-            ["riivolution/RetroRewind6.xml"] = "<wiidisc/>",
-            ["riivolution/save/RetroWFC/RMCP/rksys.dat"] = "my ghosts and 12000 VR",
-        };
-        if (withBeta)
-        {
-            files["RRBeta/version.txt"] = "6.6.0-beta";
-            files["riivolution/RRBeta.xml"] = "<wiidisc beta/>";
-        }
-
-        for (var i = 0; i < extraFiles; i++)
-            files[$"RetroRewind6/Track/Custom/{i / 20}/track{i}.szs"] = $"track {i}";
-
-        foreach (var (relative, content) in files)
-        {
-            var path = Combine(root, relative.Replace('/', Fs.Path.DirectorySeparatorChar));
-            Fs.Directory.CreateDirectory(Fs.Path.GetDirectoryName(path)!);
-            Fs.File.WriteAllText(path, content);
-        }
-
-        return files;
-    }
-
     public ExistingInstall FlushConfig()
     {
         Fs.File.WriteAllText(ConfigFilePath, JsonSerializer.Serialize(Config, new JsonSerializerOptions { WriteIndented = true }));
@@ -328,7 +290,7 @@ internal sealed class ExistingInstall
             _ => Home,
         };
 
-    /// <summary>Starts Wheel Wizard on the current disk state, as a new process would, up to the first page deciding what to show.</summary>
+    /// <summary>Starts Bozo Wizard on the current disk state, as a new process would, up to the first page deciding what to show.</summary>
     public Session Boot(bool runStartup = true)
     {
         var session = new Session(this);
@@ -343,17 +305,10 @@ internal sealed class Session
 {
     public ExistingInstall Install { get; }
     public SettingsManager Settings { get; }
-    public CustomDistributionPaths Paths { get; }
-    public RetroRewindMigrationService Migration { get; }
     public ManagedDolphinService ManagedDolphin { get; }
     public OnboardingService Onboarding { get; }
     public StartupMaintenance Maintenance { get; }
-    public RecompDolphinDataService RecompData { get; }
-    public RecompSettingManager RecompSettings { get; }
-    public RecompPaths RecompPaths { get; }
-    public RetroRewindLaunchDescriptor LaunchDescriptor { get; }
     public IDolphinPaths DolphinPaths { get; }
-    public List<string?> Statuses { get; } = [];
 
     /// <summary>The user's files as they were before this start touched anything.</summary>
     public string? InitialConfigJson { get; }
@@ -374,17 +329,13 @@ internal sealed class Session
         commands.IsCommandAvailable(Arg.Any<string>()).Returns(call => install.AvailableCommands.Contains(call.Arg<string>()));
 
         var resolver = new DolphinPathResolver(fs, environment);
-        RecompPaths = new RecompPaths(location, fs, environment);
-        RecompSettings = new RecompSettingManager(fs);
         Settings = new SettingsManager(
             new WhWzSettingManager(NullLogger<WhWzSettingManager>.Instance, fs),
             new DolphinSettingManager(fs),
-            RecompSettings,
             fs,
             new SettingsSignalBus(NullLogger<SettingsSignalBus>.Instance),
             resolver,
             location,
-            RecompPaths,
             environment,
             commands
         );
@@ -392,15 +343,6 @@ internal sealed class Session
         Settings.LoadSettings();
 
         DolphinPaths = new DolphinPaths(Settings, resolver, fs);
-        Paths = new CustomDistributionPaths(location, DolphinPaths, fs);
-        Migration = new RetroRewindMigrationService(
-            Paths,
-            fs,
-            new DirectoryTransferService(fs),
-            System.TimeProvider.System,
-            NullLogger<RetroRewindMigrationService>.Instance
-        );
-
         var discovery = Substitute.For<IDolphinDiscoveryService>();
         ManagedDolphin = new ManagedDolphinService(
             Settings,
@@ -417,21 +359,6 @@ internal sealed class Session
             NullLogger<ManagedDolphinService>.Instance
         );
 
-        RecompData = new RecompDolphinDataService(
-            Settings,
-            RecompSettings,
-            fs,
-            discovery,
-            RecompPaths,
-            Paths,
-            System.TimeProvider.System,
-            NullLogger<RecompDolphinDataService>.Instance
-        );
-        var services = Substitute.For<IServiceProvider>();
-        services.GetService(typeof(IRecompDolphinDataService)).Returns(RecompData);
-        var recompInstall = Substitute.For<IRecompInstallService>();
-        recompInstall.IsInstalled.Returns(install.RecompInstalled);
-        services.GetService(typeof(IRecompInstallService)).Returns(recompInstall);
         Onboarding = new OnboardingService(
             Settings,
             fs,
@@ -443,35 +370,12 @@ internal sealed class Session
             ManagedDolphin,
             Substitute.For<IMiiRepositoryService>(),
             Substitute.For<IGameLicenseSingletonService>(),
-            Paths,
-            services,
+            Substitute.For<IServiceProvider>(),
             NullLogger<OnboardingService>.Instance
         );
-        Maintenance = new StartupMaintenance(ManagedDolphin, Migration, Onboarding, services, NullLogger<StartupMaintenance>.Instance);
-        LaunchDescriptor = new RetroRewindLaunchDescriptor(fs, Settings, Paths);
+        Maintenance = new StartupMaintenance(ManagedDolphin, Onboarding, NullLogger<StartupMaintenance>.Instance);
     }
 
     /// <summary>What Desktop startup runs before the main window decides which page to open.</summary>
-    public void RunStartup() => Maintenance.RunAsync(Statuses.Add).GetAwaiter().GetResult();
-
-    public string ReadLaunchRoot()
-    {
-        LaunchDescriptor.GenerateLaunchJson();
-        using var document = JsonDocument.Parse(Install.Fs.File.ReadAllText(Paths.LaunchJsonFilePath));
-        return document.RootElement.GetProperty("riivolution").GetProperty("patches")[0].GetProperty("root").GetString()!;
-    }
-
-    public string ReadLaunchXml()
-    {
-        LaunchDescriptor.GenerateLaunchJson();
-        using var document = JsonDocument.Parse(Install.Fs.File.ReadAllText(Paths.LaunchJsonFilePath));
-        return document.RootElement.GetProperty("riivolution").GetProperty("patches")[0].GetProperty("xml").GetString()!;
-    }
-
-    /// <summary>The Retro Rewind version Wheel Wizard would report; this is what decides between "Play" and "Install".</summary>
-    public string? InstalledRetroRewindVersion()
-    {
-        var file = Install.Combine(Paths.RetroRewindFolderPath, "version.txt");
-        return Install.Fs.File.Exists(file) ? Install.Fs.File.ReadAllText(file).Trim() : null;
-    }
+    public void RunStartup() => Maintenance.RunAsync().GetAwaiter().GetResult();
 }

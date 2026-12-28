@@ -1,7 +1,7 @@
 using Avalonia.Controls;
 using WheelWizard.Models.Enums;
-using WheelWizard.WheelWizardData.Views;
 using WheelWizard.WiiManagement.GameLicense;
+using WheelWizard.WiiManagement.GameLicense.Views;
 
 namespace WheelWizard.Views.Shell;
 
@@ -11,7 +11,7 @@ public partial class Layout
     {
         menu.Items.Clear();
         var profiles = GameLicenseService.GetRegionLicenses();
-        var activeRegion = SettingsService.Get<MarioKartWiiEnums.Regions>(SettingsService.RR_REGION);
+        var activeRegion = SettingsService.Get<MarioKartWiiEnums.Regions>(SettingsService.GAME_REGION);
         var activeSlot = SettingsService.Get<int>(SettingsService.FOCUSED_USER);
         // The region follows the game file, so only its profiles can be switched to.
         foreach (var profile in profiles.Where(p => p.Region == activeRegion))
@@ -36,12 +36,10 @@ public partial class Layout
         )
             return;
         SettingsService.Set(SettingsService.FOCUSED_USER, profile.Slot);
-        GameLicenseService.LoadLicense();
-        UpdateSidebarProfile();
-        UpdateFriendCount();
+        UpdateCurrentProfile();
         Activate();
-        Navigation.NavigateTo<UserProfilePage>();
-        if (Navigation.CurrentPage is UserProfilePage page)
+        Navigation.NavigateTo<LicensePage>();
+        if (Navigation.CurrentPage is LicensePage page)
             page.RefreshSelectedProfile();
     }
 }

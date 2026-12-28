@@ -2,8 +2,6 @@ using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Microsoft.Extensions.Caching.Memory;
 using WheelWizard.Launching;
-using WheelWizard.Mods.Views;
-using WheelWizard.RrRooms;
 using WheelWizard.Shared;
 using WheelWizard.Shared.MessageTranslations;
 using WheelWizard.Shared.Polling;
@@ -14,7 +12,6 @@ using WheelWizard.Views.Dialogs;
 using WheelWizard.Views.Dialogs.Base;
 using WheelWizard.Views.Shell;
 using WheelWizard.Views.Shell.Navigation;
-using WheelWizard.WheelWizardData;
 
 namespace WheelWizard.Views.DesignTime;
 
@@ -24,8 +21,6 @@ public partial class DevToolWindow : ModalContent, IPollingListener
 
     private IDolphinLaunchService DolphinLaunchService { get; }
 
-    private LiveRoomsService LiveRooms { get; }
-
     private DevelopmentRefreshService DevelopmentRefresh { get; }
     private INavigationService Navigation { get; }
 
@@ -34,7 +29,6 @@ public partial class DevToolWindow : ModalContent, IPollingListener
     public DevToolWindow(
         IMemoryCache cache,
         IDolphinLaunchService dolphinLaunchService,
-        LiveRoomsService liveRooms,
         DevelopmentRefreshService developmentRefresh,
         INavigationService navigation,
         IModalFactory popups
@@ -43,7 +37,6 @@ public partial class DevToolWindow : ModalContent, IPollingListener
     {
         Cache = cache;
         DolphinLaunchService = dolphinLaunchService;
-        LiveRooms = liveRooms;
         DevelopmentRefresh = developmentRefresh;
         Navigation = navigation;
         Popups = popups;
@@ -61,20 +54,15 @@ public partial class DevToolWindow : ModalContent, IPollingListener
 
     public void OnUpdate(ObservablePollingService sender)
     {
-        RrRefreshTimeLeft.Text = LiveRooms.TimeUntilNextTick.Seconds.ToString();
         MiiImagesCashed.Text = ((MemoryCache)Cache).Count.ToString();
     }
 
     private void LoadSettings()
     {
         WhWzTopMost.IsChecked = ViewUtils.GetLayout().Topmost;
-        SuccessStatusIconOverride.IsChecked = ViewUtils.GetLayout().DevSuccessStatusIconOverride;
     }
 
     private void WhWzTopMost_OnClick(object sender, RoutedEventArgs e) => ViewUtils.GetLayout().Topmost = WhWzTopMost.IsChecked == true;
-
-    private void SuccessStatusIconOverride_OnClick(object sender, RoutedEventArgs e) =>
-        ViewUtils.GetLayout().SetDevSuccessStatusIconOverride(SuccessStatusIconOverride.IsChecked == true);
 
     private void ShowMiiAnimator_OnClick(object sender, RoutedEventArgs e) => Popups.Create<MiiAnimatorDevWindow>().Show();
 

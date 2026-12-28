@@ -17,6 +17,7 @@ public static class SharedExtensions
         services.AddSingleton<IUnixCommandService, UnixCommandService>();
         services.AddSingleton<IUnixProcessService, UnixProcessService>();
         services.AddSingleton<IProcessLauncher, ProcessLauncher>();
+        services.AddSingleton<IProcessRunner, ProcessRunner>();
         services.AddDownloads();
         services.AddSingleton<IApplicationProcess, ApplicationProcess>();
         services.AddSingleton<ISeasonalCalendar, SeasonalCalendar>();

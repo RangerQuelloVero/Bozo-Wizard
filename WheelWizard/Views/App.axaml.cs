@@ -5,7 +5,6 @@ using Avalonia.Input;
 using Avalonia.Markup.Xaml;
 using Avalonia.Threading;
 using Serilog;
-using WheelWizard.ApplicationLifecycle;
 using WheelWizard.Views.Behaviors;
 using WheelWizard.Views.Shell;
 using WheelWizard.Views.Shell.Startup;
@@ -24,7 +23,7 @@ public class App : Application
     public override void Initialize()
     {
         // macOS reads the name before deferred visual resources load for the splash startup.
-        Name = "Wheel Wizard";
+        Name = "Bozo Wizard";
         if (_createStartup is null)
             LoadVisualResources();
         InstallMacApplicationMenu();
@@ -43,12 +42,10 @@ public class App : Application
         {
             var menu = new NativeMenu();
             var appItems = new List<NativeMenuItem>();
-            AddItem("About Wheel Wizard…", window => window.ShowAppInfo());
+            AddItem("About Bozo Wizard…", window => window.ShowAppInfo());
             AddItem("Settings…", window => window.ShowSettings(), new KeyGesture(Key.OemComma, KeyModifiers.Meta));
             menu.Add(new NativeMenuItemSeparator());
-            AddItem("GitHub", window => window.OpenCommunityLink("github"));
-            AddItem("Discord", window => window.OpenCommunityLink("discord"));
-            AddItem("Support Wheel Wizard", window => window.OpenCommunityLink("support"));
+            AddItem("Bozo Wizard on GitHub", window => window.OpenProject());
             menu.NeedsUpdate += (_, _) =>
             {
                 var enabled =
@@ -107,7 +104,7 @@ public class App : Application
                         desktop.MainWindow?.Activate();
                         var startup = await _createStartup();
                         cancellationToken.ThrowIfCancellationRequested();
-                        await startup.StartAsync(desktop, StartupOptions.Parse(desktop.Args ?? []), cancellationToken);
+                        await startup.StartAsync(desktop, cancellationToken);
                     }
                     catch (OperationCanceledException) when (shutdown.IsCancellationRequested) { }
                     catch (Exception exception)

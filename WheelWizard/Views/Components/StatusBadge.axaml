@@ -2,11 +2,11 @@
         xmlns:conv="clr-namespace:WheelWizard.Views.Converters" xmlns:components="clr-namespace:WheelWizard.Views.Components">
     <Style Selector="components|StatusBadge">
         <Setter Property="FontFamily" Value="{StaticResource DefaultFont}" />
-        <Setter Property="FontSize" Value="12" />
-        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="Padding" Value="8,3" />
         <Setter Property="MinHeight" Value="24" />
-        <Setter Property="CornerRadius" Value="3" />
+        <Setter Property="CornerRadius" Value="0" />
         <Setter Property="Background" Value="{StaticResource Neutral900}" />
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="Foreground" Value="{StaticResource Neutral300}" />
@@ -45,24 +45,24 @@
             <Setter Property="Foreground" Value="{StaticResource Brand300}" />
         </Style>
         <Style Selector="^[Variant=Success]">
-            <Setter Property="Background"><SolidColorBrush Color="#88D6AC" Opacity="0.12" /></Setter>
-            <Setter Property="Foreground" Value="#88D6AC" />
+            <Setter Property="Background"><SolidColorBrush Color="#1B7A45" Opacity="0.12" /></Setter>
+            <Setter Property="Foreground" Value="#1B7A45" />
         </Style>
         <Style Selector="^[Variant=Warning]">
-            <Setter Property="Background"><SolidColorBrush Color="#E9CC86" Opacity="0.12" /></Setter>
-            <Setter Property="Foreground" Value="#E9CC86" />
+            <Setter Property="Background"><SolidColorBrush Color="#8A5600" Opacity="0.12" /></Setter>
+            <Setter Property="Foreground" Value="#8A5600" />
         </Style>
         <Style Selector="^[Variant=Error]">
-            <Setter Property="Background"><SolidColorBrush Color="#F2A3AD" Opacity="0.12" /></Setter>
-            <Setter Property="Foreground" Value="#F2A3AD" />
+            <Setter Property="Background"><SolidColorBrush Color="#B80F2E" Opacity="0.12" /></Setter>
+            <Setter Property="Foreground" Value="#B80F2E" />
         </Style>
         <Style Selector="^[Variant=Info]">
-            <Setter Property="Background"><SolidColorBrush Color="#8DCEE8" Opacity="0.12" /></Setter>
-            <Setter Property="Foreground" Value="#8DCEE8" />
+            <Setter Property="Background"><SolidColorBrush Color="#0B5E86" Opacity="0.12" /></Setter>
+            <Setter Property="Foreground" Value="#0B5E86" />
         </Style>
         <Style Selector="^[Variant=Important]">
-            <Setter Property="Background"><SolidColorBrush Color="#C6AFE9" Opacity="0.12" /></Setter>
-            <Setter Property="Foreground" Value="#C6AFE9" />
+            <Setter Property="Background"><SolidColorBrush Color="#6B3FA0" Opacity="0.12" /></Setter>
+            <Setter Property="Foreground" Value="#6B3FA0" />
         </Style>
         <Style Selector="^:icon-only /template/ Border#PART_IconArea"><Setter Property="Margin" Value="0" /></Style>
         <Style Selector="^:icon-only /template/ TextBlock#PART_StateBox_Text"><Setter Property="IsVisible" Value="False" /></Style>

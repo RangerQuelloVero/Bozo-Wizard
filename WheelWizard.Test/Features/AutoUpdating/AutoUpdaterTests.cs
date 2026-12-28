@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging.Abstractions;
 using WheelWizard.AutoUpdating;
 using WheelWizard.AutoUpdating.Platforms;
 using WheelWizard.Branding;
@@ -22,7 +23,7 @@ public class AutoUpdaterTests
         await fixture.Presentation.Received(1).ConfirmUpdateAsync("2.0.0", "1.0.0");
         await fixture
             .Platform.DidNotReceive()
-            .ExecuteUpdateAsync(Arg.Any<string>(), Arg.Any<IProgress<DownloadProgress>>(), Arg.Any<CancellationToken>());
+            .ExecuteUpdateAsync(Arg.Any<GithubAsset>(), Arg.Any<IProgress<DownloadProgress>>(), Arg.Any<CancellationToken>());
         await fixture
             .Presentation.DidNotReceive()
             .RunUpdateAsync(Arg.Any<Func<IProgress<DownloadProgress>, CancellationToken, Task<OperationResult>>>());
@@ -35,7 +36,7 @@ public class AutoUpdaterTests
         fixture.Releases([Release("v2.0.0")]);
         fixture.Presentation.ConfirmUpdateAsync("2.0.0", "1.0.0").Returns(true);
         fixture
-            .Platform.ExecuteUpdateAsync(Arg.Any<string>(), Arg.Any<IProgress<DownloadProgress>>(), Arg.Any<CancellationToken>())
+            .Platform.ExecuteUpdateAsync(Arg.Any<GithubAsset>(), Arg.Any<IProgress<DownloadProgress>>(), Arg.Any<CancellationToken>())
             .Returns(Fail("disk full"));
         fixture
             .Presentation.RunUpdateAsync(Arg.Any<Func<IProgress<DownloadProgress>, CancellationToken, Task<OperationResult>>>())
@@ -50,8 +51,25 @@ public class AutoUpdaterTests
 
         await fixture
             .Platform.Received(1)
-            .ExecuteUpdateAsync("https://example.test/v2.0.0.exe", Arg.Any<IProgress<DownloadProgress>>(), CancellationToken.None);
+            .ExecuteUpdateAsync(
+                Arg.Is<GithubAsset>(asset => asset.BrowserDownloadUrl == "https://example.test/v2.0.0.exe"),
+                Arg.Any<IProgress<DownloadProgress>>(),
+                CancellationToken.None
+            );
         await fixture.Presentation.Received(1).ShowUpdateFailureAsync("disk full");
+    }
+
+    [Fact]
+    public async Task AskedCheck_GivesTheNewestVersionWithoutPrompting()
+    {
+        var fixture = new Fixture();
+        fixture.Releases([Release("v2.0.0")]);
+        Assert.Equal("2.0.0", (await fixture.Service.FindUpdateAsync()).Value);
+        Assert.Empty(fixture.Presentation.ReceivedCalls());
+
+        fixture.Releases([Release("v1.0.0")]);
+        Assert.Null((await fixture.Service.FindUpdateAsync()).Value);
+        Assert.False(fixture.Service.IsUpdateAvailable);
     }
 
     [Fact]
@@ -69,14 +87,15 @@ public class AutoUpdaterTests
     }
 
     [Fact]
-    public async Task ReleaseLookupFailure_IsPresentedWithoutStartingAnUpdate()
+    public async Task ReleaseLookupFailure_IsSilentAtStartupAndToldWhenAsked()
     {
         var fixture = new Fixture();
         fixture.GitHub.GetReleasesAsync().Returns(Fail("offline"));
 
         await fixture.Service.CheckForUpdatesAsync();
 
-        await fixture.Presentation.Received(1).ShowCheckFailureAsync("offline");
+        Assert.Empty(fixture.Presentation.ReceivedCalls());
+        Assert.True((await fixture.Service.FindUpdateAsync()).IsFailure);
         Assert.Empty(fixture.Platform.ReceivedCalls());
     }
 
@@ -132,14 +151,11 @@ public class AutoUpdaterTests
         var fixture = new Fixture();
         fixture.Environment.IsLinux.Returns(true);
         fixture.Releases([Release("v2.0.0")]);
-        var notifications = 0;
-        fixture.Service.UpdateAvailable += (_, _) => notifications++;
 
         await fixture.Service.CheckForUpdatesAsync();
         await fixture.Service.ShowAvailableUpdateAsync();
 
         Assert.False(fixture.Service.IsUpdateAvailable);
-        Assert.Equal(0, notifications);
         Assert.Empty(fixture.Presentation.ReceivedCalls());
     }
 
@@ -160,13 +176,10 @@ public class AutoUpdaterTests
         var release = Release("v2.0.0");
         release.PublishedAt = fixture.Now.AddHours(-hours);
         fixture.Releases([release]);
-        var notifications = 0;
-        fixture.Service.UpdateAvailable += (_, _) => notifications++;
 
         await fixture.Service.CheckForUpdatesAsync();
 
         Assert.Equal(expected, fixture.Service.IsUpdateAvailable);
-        Assert.Equal(expected ? 1 : 0, notifications);
         if (!expected)
         {
             await fixture.Service.ShowAvailableUpdateAsync();
@@ -205,8 +218,6 @@ public class AutoUpdaterTests
                     Identifier = "WheelWizard",
                     Version = "1.0.0",
                     RepositoryUrl = new Uri("https://example.test"),
-                    DiscordUrl = new Uri("https://example.test"),
-                    SupportUrl = new Uri("https://example.test"),
                 }
             );
             Platform.SupportsAutomaticUpdate.Returns(true);
@@ -215,7 +226,15 @@ public class AutoUpdaterTests
                 .Returns(call => call.Arg<GithubRelease>().Assets.FirstOrDefault());
             var time = Substitute.For<TimeProvider>();
             time.GetUtcNow().Returns(Now);
-            Service = new AutoUpdaterSingletonService(Platform, branding, GitHub, Presentation, Environment, time);
+            Service = new AutoUpdaterSingletonService(
+                Platform,
+                branding,
+                GitHub,
+                Presentation,
+                Environment,
+                time,
+                NullLogger<AutoUpdaterSingletonService>.Instance
+            );
         }
 
         public void Releases(List<GithubRelease> releases) => GitHub.GetReleasesAsync().Returns(Ok(releases));

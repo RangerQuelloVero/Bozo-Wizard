@@ -3,70 +3,57 @@ it:
   action:
     apply: Applica
     back: Ritorna
-    browse: Cerca
     cancel: Annulla
     copy_friend_code: Copia il Codice Amico
     delete: Cancella
     disable_all: Disattiva Tutto
     do_manually: Fai manualmente
-    download_and_install: Scarica ed installa
     duplicate: Duplica
     edit: Modifica
-    enable_all: Attiva Tutto
     export: Esporta
     favorite: Favorito
-    gamebanana_page: Pagina di GameBanana
     import: Importa
-    install: Installa
     keep: Mantieni
-    launch_dolphin: Lancia Dolphin
-    link:
-      discord: Parla con noi!
-      github: Codice sorgente
-      support: Supportaci!
     maybe_later: Forse più tardi
     'no': 'No'
     ok: Ok
     open_folder: Apri la cartella
     play: Gioca
-    play_offline: Gioca Offline
     randomize: Casuale
     rename: Rinomina
-    report: Segnala
     revert: Ripristina
     save: Salva
     save_external_mii: Aggiungi Mii a "I Miei Mii"
     submit: Invia
-    un_install: Disinstalla
     unfavorite: Rimuovi dai Favoriti
     update: Aggiorna
-    upload_crash_log: "Carica il log del crash"
     view_custom_chars: Vedi personaggi personalizzati
-    view_mod: Visualizza
-    view_room: Vedi la stanza
     'yes': Sì
+    change: "Cambia"
+    change_mii: "Cambia Mii"
+    keep_editing: "Continua a modificare"
+    leave: "Esci"
+    more_actions: "Altre azioni"
+    open: "Apri"
+    play_anyway: "Gioca comunque"
+    redo: "Ripeti"
+    surprise_me: "Sorprendimi"
+    undo: "Annulla modifica"
+    continue: "Continua"
   attribute:
-    average_room_vr: Media dei Punti Corsa
     br_abbreviation: PB
     br_full: Punti Battaglia
     description: Descrizione
-    downloads: Download
-    enabled: Attivato
-    friend_code: Codice Amico
     gender: Genere
     gender_female: Femmina
     gender_male: Maschio
-    id: ID
-    images: Immagini
-    is_online: È Online
-    likes: Mi Piace
     losses: Sconfitte
     message: Messaggio
     mii:
       beard_type: Tipo di barba
       creator_name: Nome dell'autore
       default_name: Nuovo Mii
-      eyebrow_type: Tipo di ciglia
+      eyebrow_type: "Tipo di sopracciglia"
       facial_feature: Caratteristiche facciali
       fav_color: Colore preferito
       gender: Genere
@@ -94,7 +81,7 @@ it:
       vertical_position: Posizione verticale (Su/Giù)
       width: Larghezza
     mii_section:
-      eyebrows: Ciglia
+      eyebrows: "Sopracciglia"
       eyes: Occhi
       face: Faccia
       facial_hair: Peli facciali
@@ -104,46 +91,53 @@ it:
       lips: Labbra
       mole: Neo
       nose: Naso
+      body: "Corpo"
+      head: "Testa"
+      info: "Dati"
     mod_name: Nome della Mod
-    name: Nome
     player_count: Giocatori
     priority: Priorità
     races_played: Gare giocate
-    sort_by: Ordina per
     speed: Velocità
-    status: Stato
     status_offline: Offline
-    status_online: Online
-    time_online: Tempo online
     title: Titolo
     total_games_played: Numero di partite giocate
     total_games_won: Numero di partite vinte
-    type: Tipo
-    views: Visualizzazioni
     vr_abbreviation: PC
     vr_full: Punti Corsa
     wins: Vittorie
+    all: "Tutti"
+    mii_feature:
+      baggy_eyes: "Borse sotto gli occhi"
+      cheeks: "Guance rosse"
+      cheeks_and_eyes: "Guance e occhi rossi"
+      chin: "Linea del mento"
+      chiseled: "Lineamenti marcati"
+      eye_shadow: "Ombretto"
+      freckles: "Lentiggini"
+      mouth_corners: "Pieghe della bocca"
+      none: "Nessuna"
+      stubble: "Barba corta"
+      tired: "Viso stanco"
+      wrinkles: "Rughe"
   category:
+    updates: "Aggiornamenti"
+    uninstall: "Disinstalla"
     about: A riguardo
     general: Generale
     other: Altro
     video: Video
+    appearance: "Aspetto"
+    dolphin: "Dolphin"
+    graphics: "Grafica"
   empty_content:
-    no_friends: Puoi aggiungere amici all'interno del gioco
-    no_friends_title: Ancora nessun amico!
     no_miis: Non possiamo leggere i dati dei Mii dal tuo sistema. Assicurati che hai
       avviato il gioco almeno una volta
     no_miis_title: Ancora nessun Mii!
-    no_mod_selected: Seleziona una mod nella lista per vedere i suoi dettagli
-    no_mod_selected_title: Nessuna mod selezionata
-    no_mods: Le mod possono alterare come funziona il gioco. Inizia importando la
-      tua prima mod cliccando il pulsante sottostante.
-    no_mods_title: Nessuna mod trovata
     no_profiles: Devi aver giocato almeno una volta per vedere la lista dei tuoi profili
       qui
-    no_rooms: Potresti non avere una connessione ad internet oppure nessuno sta giocando
-      al momento.
-    no_rooms_title: Nessuna stanza trovata
+    page_not_found_title: "Pagina non trovata"
+    page_not_found: "Ops, qualcosa è andato storto: la pagina che cercavi non esiste"
   helper_note:
     creator_name_less10: Il nome dell'autore deve essere lungo al massimo 10 caratteri.
     creator_name_less11: Il nome dell'autore deve essere lungo al massimo 10 caratteri.
@@ -151,14 +145,14 @@ it:
   helper_text:
     30_fps: Questa impostazione forzerà il gioco a girare a 30FPS (di default è 60)
     enable_animations: Questa impostazione abiliterà le animazioni nell'applicazione
-      Wheel Wizard
+      Bozo Wizard
     end_with_exe: L'indirizzo deve terminare con .exe
     end_with_x: 'L''indirizzo può terminare con:'
     force_disable_wiimote: Questa impostazione disattiverà i Wiimote durante il gioco,
       ma li attiverà nel canale Wii
     launch_with_dolphin: Aprirà la finestra principale di Dolphin assieme al gioco
     must_set_paths: Devi impostare questi 3 indirizzi prima di poter iniziare a giocare
-      a Retro Rewind
+      a Mario Kart Wii
     optional: Opzionale
     recommended: Questa impostazione cambierà alcune impostazioni di Dolphin per ridurre
       problemi di lag
@@ -166,39 +160,35 @@ it:
     topbar:
       location_warning: Le impostazioni sono disattivate, completa le impostazioni
         della localizzazione
+    christmas_decorations: "Cappelli di Babbo Natale, neve e lucine a dicembre"
+    loading_miis: "Durante i caricamenti il tuo Mii gioca con la barra di avanzamento"
+    renderer: "Sceglie il sistema grafico che Dolphin usa per disegnare il gioco."
+    select_dolphin_linux: "Scegli il programma Dolphin o scrivi un comando di avvio"
+    select_dolphin_macos: "Scegli Dolphin.app"
+    v_sync: "Sincronizza i fotogrammi del gioco con lo schermo, per evitare che l'immagine si spezzi."
+    wh_wz_language: "Cambia la lingua di Bozo Wizard, non quella del gioco."
+    wheel_wizard_data_folder: "Scegli dove Bozo Wizard tiene i suoi file. Lo spostamento può richiedere un po' di tempo."
   hover:
-    friends_online:
-      none: Al momento non ci sono amici online
-      one: Al momento c'è 1 amico online
-      other: Al momento ci sono %{count} amici online
-    friends_page_disclaimer: Per aggiungere amici, devi farlo all'interno del gioco.
-    players_online:
-      none: Al momento non ci sono giocatori online
-      one: Al momento c'è 1 giocatore online
-      other: Al momento ci sono %{count} giocatori online
-    primary_profile: Il profilo primario è utilizzato come riferimento in Wheel Wizard
-    rooms_online:
-      none: Al momento non ci sono stanze attive
-      one: Al momento c'è 1 stanza attiva
-      other: Al momento ci sono %{count} stanze attive
-    rooms_page_disclaimer: |-
-      Attenzione, questa pagina non offre alcuna funzionalità per unirsi ad una stanza direttamente.
-      Per unirsi ad una specifica stanza, dovrai farlo tramite un amico oppure sperare di unirti tramite i server online.
+    primary_profile: Il profilo primario è utilizzato come riferimento in Bozo Wizard
+    mii_editor:
+      add: "Aggiungi %{part}"
+      bigger: "Più grande"
+      color: "Colore"
+      flip: "Rifletti"
+      hat_off: "Togli il cappello di Babbo Natale"
+      hat_on: "Metti il cappello di Babbo Natale"
+      next: "Successivo"
+      previous: "Precedente"
+      remove: "Rimuovi %{part}"
+      rotate_left: "Ruota a sinistra"
+      rotate_right: "Ruota a destra"
+      smaller: "Più piccolo"
+    region_from_game: "Ogni mod ha le sue patenti: scegli la mod in Le mie mod. La regione è quella del tuo file di Mario Kart Wii."
   list_title:
-    friends: Amici
     miis: Mii
-    players: Giocatori
-    rooms: Stanze
   message_error:
-    abort_rr:
-      extra:
-        failed_update_apply: Fallita l'applicazione di un aggiornamento. Annullamento.
-        failed_update_delete: Fallito il cancellamento dei file dell'aggiornamento.
-          Annullamento.
-        invalid_file_path: |-
-          Incontrato un percorso file invalido. Contatta gli sviluppatori.
-          Errore server: %{error}
-      title: Annullando l'aggiornamento di RR
+    save_in_use:
+      extra: "Chiudi Dolphin prima di cambiare una patente: il gioco riscrive il salvataggio e annullerebbe la modifica."
     failed_change_mii:
       title: Cambio del Mii fallito
     failed_change_name:
@@ -209,40 +199,118 @@ it:
       extra: L'installazione dell'emulatore Dolphin è fallita. Riprova manualmente
         installando Dolphin usando Flatpak.
       title: Installazione di Dolphin fallita
-    failed_retrieve_mod:
-      title: Recupero delle informazioni della mod fallito
-    game_crashed:
-      extra: "Il gioco si è fermato perché %{reason}. Caricare il log del crash ci aiuta a trovare e risolvere il problema."
-      title: "WiiCompiled si è arrestato"
     generic_error:
       title: È successo un errore.
-    last_session_crashed:
-      extra: "Caricare il report del crash ci aiuta a trovare e risolvere il problema. Il gioco si avvia appena chiudi questo messaggio."
-      title: "La tua ultima sessione di Retro Rewind si è arrestata"
-    mod_download_fail:
-      extra: 'È successo un errore durante il download: %{error}'
-      title: Download della mod fallito.
-    no_mod_folder:
-      extra: La cartella della mod non esiste
+      extra: "Qualcosa è andato storto!"
     restart_admin_fail:
       extra: Errore riavviando con diritti di amministratore.
+    data_folder_move:
+      title: "Spostamento dei file fallito"
+      busy: "Aspetta che finisca l'installazione o lo spostamento in corso, poi riprova."
+      unresolved: "Bozo Wizard non riesce ad aprire la cartella scelta. Scegline un'altra."
+      old_not_deleted:
+        title: "La vecchia cartella non è stata cancellata"
+        extra: "Non è stato possibile rimuovere la vecchia cartella di Bozo Wizard.\n\nVecchia posizione:\n%{old}\n\nNuova posizione:\n%{new}\n\nScegli Ripristina per annullare lo spostamento, oppure Continua per usare la nuova cartella e lasciare lì i vecchi file."
+      failed: "Non è stato possibile spostare la cartella dei file di Bozo Wizard."
+      partial:
+        title: "Annullare le modifiche?"
+        extra: "Bozo Wizard ha lasciato una copia incompleta in:\n%{path}\n\nScegli Ripristina per cancellarla ora, oppure Continua per lasciare i file dove sono."
+        not_removed: "La copia incompleta non è stata cancellata"
+      not_created: "Non è stato possibile creare la cartella scelta: %{error}"
+      not_empty: "La cartella scelta deve essere vuota. Scegline una vuota."
+      move_failed: "Spostamento dei file di Bozo Wizard fallito: %{error}"
+      copy_failed: "Copia dei file di Bozo Wizard fallita."
+      verify_failed: "Controllo dei file di Bozo Wizard fallito."
+      not_remembered: "Attenzione: i file sono stati spostati, ma non è stato possibile salvare l'impostazione: %{error}"
+      old_left: "I file sono stati spostati, ma non è stato possibile cancellare la vecchia cartella '%{path}'. Potresti doverla cancellare a mano."
+      invalid_path: "Percorso della cartella non valido: %{error}"
+      previous_unverified: "Non è stato possibile controllare la vecchia cartella: %{error}"
+      not_saved: "Non è stato possibile salvare la posizione della cartella: %{error}"
+      new_left: "Si usa di nuovo la cartella di prima, ma non è stato possibile cancellare quella nuova '%{path}': %{error}"
+      partial_left: "Non è stato possibile cancellare la copia incompleta '%{path}': %{error}"
+      no_folder: "Scegli una cartella valida."
+      inside: "La cartella scelta è dentro quella attuale di Bozo Wizard. Scegline un'altra."
+      contains: "La cartella scelta contiene quella attuale di Bozo Wizard. Scegline un'altra."
+      is_file: "Hai scelto un file. Scegli invece una cartella vuota."
+      is_drive: "Non puoi scegliere un disco intero. Scegli una cartella vuota."
+      unreadable: "Bozo Wizard non riesce a leggere la cartella scelta: %{error}"
+    invalid_game_file:
+      title: "Non è Mario Kart Wii"
+      unreadable: "Bozo Wizard non riesce a leggere questo file come disco Wii."
+      wrong_game: "Questo file è %{name} (%{id}). Scegli un disco di Mario Kart Wii."
+    license:
+      invalid: "Patente non valida. Scegline una valida."
+      changed: "Questa patente è cambiata nel frattempo. Riprova."
+      empty: "Questa patente è vuota."
+      empty_name: "Il nome non può essere vuoto."
+      no_mii: "Questa patente è incompleta o non ha un Mii.\nPrima crea un Mii nel Canale Mii."
+      save_not_ready: "Il salvataggio non è valido o le impostazioni non sono complete."
+      save_invalid: "Salvataggio non valido"
+    game_file:
+      not_set: "Il file del gioco non è impostato."
+      not_found: "File del gioco non trovato: %{path}"
+      not_wii: "Questo file non è un disco Wii."
+      no_game: "Questo disco non contiene un gioco."
+      not_disc: "Questo file non è un disco GameCube o Wii."
+    managed_dolphin:
+      same_folder: "Questi dati sono già quelli in uso."
+      cancelled: "Il download di Dolphin è stato annullato."
+      cannot_install: "Bozo Wizard non può installare Dolphin su questo sistema."
+      not_installed: "Il Dolphin gestito da Bozo Wizard non è installato."
+      location_not_saved: "Bozo Wizard non è riuscito a salvare la posizione di Dolphin."
+      no_user_folder: "Dolphin è stato installato, ma la sua cartella utente non si trova."
+      user_folder_not_saved: "Bozo Wizard non è riuscito a salvare la cartella utente di Dolphin."
+      cannot_manage: "Bozo Wizard non può gestire Dolphin su questo sistema."
+      copy_failed: "Bozo Wizard non è riuscito a copiare i tuoi dati di Dolphin: %{error}"
+      cannot_update: "Qui non c'è un Dolphin che Bozo Wizard possa aggiornare."
+      in_use: "Prima di rimuovere il Dolphin gestito, passa a un altro Dolphin."
+      folder_in_use: "Il tuo Dolphin usa ancora la cartella in cui Bozo Wizard ha installato Dolphin."
+      remove_failed: "Bozo Wizard non è riuscito a rimuovere il Dolphin gestito: %{error}"
+      no_build: "Non esiste una versione di Dolphin per questo sistema."
+      install_failed: "Bozo Wizard non è riuscito a installare Dolphin: %{error}"
+      still_running: "Chiudi Dolphin e riprova: è ancora aperto dalla cartella che Bozo Wizard deve aggiornare."
+      swap_failed: "Non è stato possibile mettere al suo posto il nuovo Dolphin: %{error}"
+    download:
+      title: "Errore nel download"
+    dolphin_launch:
+      title: "Avvio di Dolphin fallito"
+      extra: "Motivo: %{reason}"
+      cancelled: "Avvio di Dolphin annullato."
+      updating: "Dolphin non è stato avviato perché hai scelto di aggiornarlo."
+    mii:
+      copy_failed: "Copia del Mii fallita"
+      db_exists: "Il catalogo dei Mii esiste già."
+      not_found: "Mii non trovato"
+      db_missing:
+        title: "Catalogo dei Mii non trovato"
+        extra: "Il file RFL_DB.dat non è stato trovato."
+      db_corrupt:
+        title: "Catalogo dei Mii danneggiato"
+        extra: "Il catalogo dei Mii è danneggiato (CRC 0x%{actualCrc}, atteso 0x%{expectedCrc})."
+      invalid:
+        title: "Dati del Mii non validi"
+        extra: "Il Mii '%{error}' non è valido."
+      editor: "Impossibile aprire il Creatore Mii"
   message_success:
     mii_changed: Mii cambiato con successo
-    rr_up_to_date:
-      title: Retro Rewind è aggiornato.
     settings_saved:
       title: Impostazioni salvate con successo!
+    data_folder_moved:
+      extra: "Ora i file di Bozo Wizard sono in:\n%{path}"
+      title: "Cartella dei file cambiata"
+    data_folder_reverted:
+      title: "Spostamento annullato"
+      extra: "Bozo Wizard continuerà a usare:\n%{path}"
+    partial_files_removed:
+      title: "Copia incompleta cancellata"
+      extra: "Cartella cancellata:\n%{path}"
+    generic:
+      extra: "Operazione riuscita!"
   message_warning:
     cannot_delete_fav_mii:
       extra: Uno o più dei Mii selezionati è favorito. I Mii possono solo essere eliminati
         se non sono favoriti per evitare cancellazioni involontarie.
       title: Impossibile eliminare dei Mii favoriti.
-    cant_view_mod:
-      extra:
-        not_from_browser: Impossibile vedere una mod che non è stata installata tramite
-          il browser delle mod.
-        something_else: Qualcosa è andato storto nel tentativo di aprire la mod selezionata.
-      title: Impossibile vedere questa mod.
     dolphin_not_found:
       extra: Cartella dell'Emulatore Dolphin non trovata automaticamente. Prova a
         trovare la cartella manualmente, clicca "Aiuto" per ulteriori informazioni.
@@ -251,6 +319,7 @@ it:
       extra: Impossibile verificare gli aggiornamenti in questo momento. Potresti
         non avere una connessione ad internet oppure il server potrebbe essere offline.
       title: Controllo aggiornamenti fallito
+      with_error: "Errore durante il controllo degli aggiornamenti. Riprova più tardi.\nErrore: %{error}"
     invalid_name:
       extra:
         mod_name_exists: Una mod col nome '%{modName}' esiste già.
@@ -258,12 +327,6 @@ it:
     invalid_paths:
       extra: Assicurati che tutti gli indirizzi siano corretti e riprova.
       title: Percorsi non accettabili.
-    mod_name_empty:
-      extra: Dai un nome alla mod.
-      title: Il nome della mod non può essere vuoto.
-    mod_name_invalid:
-      extra: Il nome della mod contiene caratteri non validi.
-      title: Il nome della mod non è valido.
     multiple_files_selected:
       title: Più file selezionati
     no_connect_server:
@@ -272,20 +335,138 @@ it:
     not_find_dolphin:
       extra: Non è stato possibile trovare l'Emulatore Dolphin, controlla l'indirizzo
         nelle impostazioni
-    not_find_game:
-      extra: Non è stato possibile trovare il gioco, controlla l'indirizzo nelle impostazioni
-    unable_download_mod:
-      extra: I file non sono stati trovati.
-      title: Impossibile scaricare la mod.
     unable_update_wh_wz:
       extra:
         reason_location: |-
-          Impossibile aggiornare Wheel Wizard. Assicurati che l'applicazione si trovi in una cartella con diritti di scrittura.
+          Impossibile aggiornare Bozo Wizard. Assicurati che l'applicazione si trovi in una cartella con diritti di scrittura.
           Non è possibile trovare la cartella attuale.
         reason_network: |-
-          Impossibile verificare se Wheel Wizard è aggiornato.
+          Impossibile verificare se Bozo Wizard è aggiornato.
           Potresti avere problemi di connessione.
-      title: Impossibile aggiornare Wheel Wizard.
+      title: Impossibile aggiornare Bozo Wizard.
+    already_running:
+      title: "Bozo Wizard è già aperto"
+      extra: "C'è già un Bozo Wizard aperto, ma non risponde. Chiudilo o aspetta che finisca, poi riapri Bozo Wizard."
+    dolphin_could_not_close:
+      title: "Dolphin è ancora aperto"
+      extra: "Bozo Wizard non ha il permesso di chiudere Dolphin. Può succedere quando Dolphin è avviato come amministratore. Chiudilo tu e avvia di nuovo il gioco. Se non vedi la sua finestra, terminalo da Gestione attività o riavvia il computer."
+    dolphin_tool_selected:
+      extra: "Hai scelto DolphinTool.exe. Scegli invece Dolphin.exe, cioè l'emulatore vero e proprio."
+      title: "Programma sbagliato"
+    dolphin_version_unverified:
+      extra: "Bozo Wizard non è riuscito a leggere la versione del tuo Dolphin, quindi non sa se contiene le correzioni di sicurezza.\n\nControlla tu di avere la versione %{minimumVersion} o una più recente. Le versioni precedenti hanno un problema di sicurezza noto: file di gioco o mod dannosi, oppure giocatori online che barano, possono infettare il PC."
+      title: "Versione di Dolphin non riconosciuta"
+    disk_full:
+      title: "Spazio su disco insufficiente"
+      extra: "Libera spazio sui dischi usati per i download e per i file di Bozo Wizard, poi riprova. Gli aggiornamenti hanno bisogno di spazio anche per essere estratti. Su Linux controlla la cartella locale dei dati delle app (di solito ~/.local/share, oppure ~/.var/app con Flatpak)."
+    download_interrupted:
+      title: "Download interrotto"
+      extra: "Controlla la connessione a internet e riprova il download in Bozo Wizard."
+    no_other_miis:
+      title: "Nessun Mii trovato"
+      extra: "Non ci sono altri Mii da scegliere."
+  mod_packs:
+    add: 'Aggiungi mod'
+    disabled: 'Disattivato'
+    failed: 'Qualcosa è andato storto'
+    from_archive: 'Aggiungi da un file'
+    from_folder: 'Aggiungi da una cartella'
+    games:
+      all: "Tutte"
+      average: "media %{rating} VR"
+      full: "Piena"
+      hide_players: "Nascondi giocatori"
+      join: "Entra"
+      join_note: "Entra avvia la mod. Nel gioco vai online e cerca una gara VS: per circa 3 minuti cerca solo la stanza scelta, poi una qualsiasi. Si entra quando comincia una gara."
+      mirror: "Specchio"
+      no_mods: "Aggiungi una mod che si gioca online, come FKW, per vedere le sue partite."
+      none: "Nessuna partita ora"
+      none_open: "Nessuna partita libera"
+      none_open_text: "Ci sono partite, ma sono piene o tra una gara e l'altra."
+      none_text: "Comincia tu: vai online nel gioco e cerca altri giocatori. La partita compare qui appena due giocatori si trovano."
+      note: "Avvia la mod e cerca una partita online. Con questa versione della mod è il gioco a scegliere in quale entri."
+      only_open: "Solo dove posso entrare"
+      race: "Gara %{number}"
+      retry: "WiiLink non risponde. Riprovo ogni minuto."
+      seats: "%{players} giocatori su %{max}"
+      show_players: "Mostra giocatori"
+      start: "Avvia %{name}"
+      title: "Partite"
+      unknown: "Partite non riconoscibili"
+      with: "Con %{names}"
+    installing: 'Installo…'
+    online:
+      closed: "Tra due gare"
+      friends:
+        one: '1 amico'
+        other: '%{count} amici'
+      loading: "Guardo chi è online…"
+      no_region: "Questa mod non ha una regione online tutta sua, quindi le sue stanze sono uguali alle altre di WiiLink. Qui vedi solo quelle con i tuoi amici."
+      no_rooms: "Nessuna stanza ora"
+      on_server:
+        one: '1 online su WiiLink'
+        other: '%{count} online su WiiLink'
+      open: "Puoi entrare"
+      other_rooms: "Amici altrove"
+      other_rooms_note: "Stanze private o di altre mod."
+      players:
+        one: '1 giocatore'
+        other: '%{count} giocatori'
+      rooms:
+        one: '1 stanza'
+        other: '%{count} stanze'
+      unavailable: "Online non disponibile"
+    options: 'Opzioni'
+    remove: 'Cancellare %{name}?'
+    remove_extra: 'I suoi file vengono cancellati dal launcher, compreso ciò che hai aggiunto nella sua cartella. Il salvataggio resta.'
+    reset: 'Ripristina le opzioni predefinite'
+    running: 'In gioco'
+    setup_needed: 'Prima imposta Dolphin e il file del gioco nelle impostazioni.'
+    starting: 'Avvio'
+    title: 'Le mie mod'
+    install_error:
+      file_type: "Scegli un file .zip, .7z o .rar."
+      unsafe_archive: "Questo file non è sicuro: vuole scrivere fuori dalla sua cartella."
+      none_found: "Nessuna mod trovata. Una mod ha una cartella che si chiama \"riivolution\"."
+      no_folder: "Manca la cartella \"riivolution\"."
+      empty_folder: "Nella cartella \"riivolution\" non c'è nessuna mod."
+      files_missing: "Mancano dei file della mod: %{files}."
+      failed: "Non è stato possibile installare la mod: %{error}"
+      not_a_mod: "Questo file non descrive una mod."
+      other_game: "Questa mod è per un altro gioco (%{game})."
+      no_options: "Questa mod non ha niente da attivare."
+      unreadable: "Non è possibile leggere questa mod: %{error}"
+    launch_failed: "Avvio di %{name} fallito: %{error}"
+    dolphin_first: "Prima installo Dolphin."
+    wiicompiled:
+      already_made: "Ce l'ho già"
+      build: "Compila"
+      build_note: "Crea un programma per questo PC. %{download} MB da scaricare, %{space} GB di disco e un po' di pazienza."
+      build_again_note: "Crea un programma per questo PC. Non c'è altro da scaricare."
+      rebuild: "La mod è cambiata: ricompila"
+      downloading: "Scarico quello che serve. Intanto puoi usare il launcher."
+      preparing: "Preparo il tuo gioco. Solo la prima volta."
+      compiling: "Compilo. Per un po' il PC può essere più lento."
+      busy: "C'è ancora qualcosa da finire di compilare o spostare. Riprova tra poco."
+      game_needed: "Prima scegli il file di Mario Kart Wii nelle impostazioni."
+      not_europe: "WiiCompiled vuole la versione europea (PAL) di Mario Kart Wii."
+      no_space: "La prima volta a WiiCompiled servono %{size} GB liberi sul disco."
+      source_failed: "Non riesco a scaricare MKW100, che crea la versione WiiCompiled. Controlla la connessione a internet e riprova."
+      build_failed: "Compilazione fallita: %{error}\n\nIl resoconto completo è in %{log}. Se riprovi, riparte da quello che è già fatto."
+      close_title: "Chiudere mentre compilo?"
+      close_extra: "Si ferma, e riparte da quello che è già fatto quando premi di nuovo Compila."
+      missing: "%{file} non c'è. Prima va compilato."
+      note: "Offline, con un suo salvataggio. Opzioni nel gioco con F10."
+      pick: "Scegli %{file}"
+      unavailable: "Di questa mod non esiste ancora una versione WiiCompiled"
+      wrong_file: "La versione WiiCompiled di questa mod si chiama %{file}."
+    native:
+      install: "Installa"
+      size: "%{size} MB da scaricare"
+      update: "Aggiorna alla %{version}"
+      busy: "Sto già installando un'altra mod. Riprova tra poco."
+      unavailable: "Non riesco a trovare la mod su GitHub. Controlla la connessione a internet e riprova."
+      damaged: "Il file scaricato è danneggiato. Riprova."
   option:
     dolphin_emulator_exe: Eseguibile Emulatore Dolphin
     dolphin_user_path: Cartella dell'Utente Dolphin
@@ -298,47 +479,36 @@ it:
     open_game_folder: Apri la cartella del gioco
     open_save_folder: Apri la cartella del salvataggio
     recommended: Impostazioni consigliate
-    reinstall: Reinstalla Retro Rewind
     renderer: Renderizzatore
     show_fps: Mostra gli FPS
     v_sync: Sincronizzazione Verticale
-    wh_wz_language: Lingua di Wheel Wizard
+    wh_wz_language: Lingua di Bozo Wizard
     window_scale: Dimensione della finestra
+    christmas_decorations: "Decorazioni natalizie"
+    loading_miis: "Mii nei caricamenti"
+    reset_data_folder: "Usa la posizione predefinita"
+    wheel_wizard_data_folder: "Cartella dei file di Bozo Wizard"
   page_title:
-    friends: Amici
-    home: Casa
-    mods: My Stuff
     my_miis: I miei Mii
-    my_profiles: I miei profili
-    room_details: Dettagli della stanza
-    rooms: Stanze
+    my_profiles: Le mie patenti
     settings: Impostazioni
   placeholder:
     enter_mii_name: Inserisci il nome del Mii...
-    enter_mod_name: Inserisci il nome della mod...
     enter_path: Inserisci qui l'indirizzo desiderato...
     enter_text_here: Inserisci qui del testo...
-    search_for_players: Cerca giocatori...
-    search_mod: Cerca delle mod...
   popup_title:
     mii_editor: Creatore Mii
-    mii_selector: Selettore Mi
-    mod_browser: Ricercatore delle mod
-    mod_details: Dettagli della mod
+    mii_selector: "Selettore Mii"
+    options: "Scegli un'opzione"
   progress:
     downloading_mb: Scaricando %{megabytes} MB
     estimated_time_remaining: 'Tempo stimato rimanente:'
     installing_dolphin: Installando l'emulatore Dolphin
-    installing_mods: Installando delle mod
-    installing_mods_count: Installando %{amount} mod
-    installing_rr: Installazione di Retro Rewind
-    installing_rr_first_time: Installazione di Retro Rewind per la prima volta
-    latest_wh_wz_github: Ottenendo l'ultima versione di Wheel Wizard da GitHub
+    latest_wh_wz_github: Ottenendo l'ultima versione di Bozo Wizard da GitHub
     processing_xof_y: Processando file %{processed} di %{total}...
-    this_may_take_a_while: Ciò potrebbe richiedere un po' di tempo a seconda della
-      tua connessione ad internet.
-    update_rr: Aggiornando Retro Rewind
-    update_wh_wz: Aggiornando Wheel Wizard
+    update_wh_wz: Aggiornando Bozo Wizard
+    updating_dolphin: "Aggiornando l'emulatore Dolphin"
+    retrying: "Riprovo... Tentativo %{attempt}"
   question:
     apply_scale:
       extra: Questa modifica si ripristinerà in %{remainingTime} a meno che tu decida
@@ -356,32 +526,10 @@ it:
     enter_new_name:
       extra: 'Cambiando nome da: %{name}'
       title: Inserisci il nuovo nome
-    install_mod:
-      title: 'Vuoi scaricare ed installare la mod: %{modName}?'
-    launch_clear_mods_found:
-      extra: |-
-        Stai per avviare il gioco senza alcuna mod.
-        Vuoi svuotare la tua cartella My-Stuff?
-      title: Mod trovate
     new_version_wh_wz:
-      extra: La versione %{latestVersion} di Wheel Wizard è disponibile (al momento
+      extra: La versione %{latestVersion} di Bozo Wizard è disponibile (al momento
         è %{currentVersion}). Vuoi aggiornare ora?
-      title: Aggiornamento di Wheel Wizard disponibile
-    old_rksys_found:
-      extra: Dei vecchi dati di salvataggio sono stati trovati. Vuoi usarli? (Consigliato)
-      title: Un vecchio rksys.dat è stato trovato
-    reinstall_rr:
-      extra: Sei veramente sicuro di voler reinstallare Retro Rewind?
-      title: Reinstalla Retro Rewind
-    rr_not_determined:
-      extra: La tua versione di Retro Rewind non può essere determinata. Vuoi scaricare
-        Retro Rewind?
-      title: Scarica Retro Rewind
-    rr_to_old:
-      extra: La tua versione di Retro Rewind è troppo vecchia per essere aggiornata.
-        Vuoi reinstallare Retro Rewind?
-      title: La versione di Retro Rewind è datata.
-    search_mod: Cercando delle mod...
+      title: Aggiornamento di Bozo Wizard disponibile
     sure_delete:
       extra: L'eliminazione è permanente e non può essere recuperata.
       title: Sei sicuro di voler cancellare %{name}?
@@ -390,6 +538,21 @@ it:
       extra: A volte un aggiornamento può richiedere diritti di amministratore, vuoi
         attivarli per questo aggiornamento?
       title: Aggiorna usando l'Amministratore
+    apply_language_settings:
+      extra: "Vuoi applicare la nuova lingua?"
+      title: "La finestra si chiuderà e se ne aprirà una nuova nella lingua scelta."
+    dolphin_outdated:
+      extra: "Questa versione di Dolphin (%{currentVersion}) ha un problema di sicurezza noto: file di gioco o mod dannosi, oppure giocatori online che barano, possono infettare il PC.\n\nAggiorna alla versione %{minimumVersion} o a una più recente per stare al sicuro."
+      title: "Il tuo Dolphin non è aggiornato"
+    dolphin_program_found:
+      extra: "Se non sai cosa vuol dire, clicca su sì :)\n\nAbbiamo trovato Dolphin. Vuoi usare questo?"
+      title: "Emulatore Dolphin trovato"
+    leave_mii_editor:
+      extra: "Le modifiche a questo Mii andranno perse."
+      title: "Uscire senza salvare?"
+    move_data:
+      extra: "Bozo Wizard sposterà i suoi file in:\n%{path}\nPuò volerci un po', dipende da quanti dati ci sono."
+      title: "Spostare i file di Bozo Wizard?"
   region:
     america: America
     australia: Australia
@@ -407,7 +570,7 @@ it:
     performance: Impostazioni delle performance
     renderer: Impostazioni del renderizzatore
     resolution: Risoluzione
-    wh_wz_appearance: Aspetto di Wheel Wizard
+    wh_wz_appearance: Aspetto di Bozo Wizard
     wii: Impostazioni Wii
   snackbar_error:
     mii_failure_create: Creazione del Mii '%{error}' fallita
@@ -421,45 +584,36 @@ it:
     copied_fc: Copiato il codice amico negli appunti
     created_duplicate: Creato il duplicato di '%{name}'
     created_duplicates_miis: Creati %{amount} Mii duplicati
-    deleted: "%{name}' cancellato"
+    deleted: "'%{name}' cancellato"
     deleted_miis: Cancellati %{amount} Mii
-    mii_added: Un Mii è stato aggiunto ai tuoi favoriti
     name_change: Nome cambiato con successo in '%{name}'
-    profile_set_primary: Imposta il profilo come primario
+    profile_set_primary: "Profilo impostato come primario"
     saved_mii: Salvato il Mii '%{name}' nel file '%{fileName}'
+    dolphin_updated: "L'emulatore Dolphin è stato aggiornato"
+    link_opened: "Link aperto"
   snackbar_warning:
-    cant_save_mii: Impossibile salvare il Mii
     no_mii_delete: Sembrano non esserci Mii da eliminare
     no_mii_export: Sembrano non esserci Mii da esportare
   state:
-    config_not_finished: Configurazione non terminata
+    default: "predefinito"
     custom: Personalizzato
     error: Errore
     extracting: Estraendo file...
-    installed: Installato
-    installing: Installando...
     loading: Caricando...
     no_license: Nessuna patente
     no_name: Nessun nome
     no_profiles: Nessun profilo
-    no_server: Nessun server
     success: Successo
     unknown: Sconosciuto
     updating: Aggiornando...
     warning: Avviso
+    primary: "Primaria"
   text:
-    crash_report_id: "Caricato come %{id}. L'ID è stato copiato negli appunti; indicalo quando segnali il crash."
-    crash_report_id_not_copied: "Caricato come %{id}. Indica questo ID quando segnali il crash."
-    crash_report_notice: "I log dei crash possono contenere informazioni sulla tua sessione di gioco."
-    crash_report_uploaded: "Caricato"
-    crash_upload_failed: "Il caricamento non è riuscito. Riprova più tardi, oppure apri una issue e allega i log."
     language_translated_by: 'Questa lingua è stata tradotta da: %{translators}'
-    made_by_string: |-
-      Fatto da: %{firstAuthor}
-      e %{secondAuthor}
-    powered_gamebanana: Offerto da GameBanana
     thanks_translators: 'Grazie a tutti i traduttori:'
     wh_wz_translation_percentage: Traduzioni per questa lingua sono complete al %{percentage}%
+    pick_your_mii: "Scegli il tuo Mii"
+    pick_your_mii_extra: "Clicca su uno per iniziare, oppure tira i dadi."
   time:
     days:
       one: 1 giorno
@@ -492,3 +646,169 @@ it:
       spanish: Spagnolo
       turkish: Turco
       z_translators: Ismy, Sep
+      polish: "Polacco"
+  component:
+    dropdown:
+      empty: "Nessuna opzione trovata"
+      remove: "Rimuovi %{option}"
+      search_placeholder: "Cerca..."
+  onboarding:
+    data_change: "Scegli un'altra cartella"
+    back: "Indietro"
+    continue: "Continua"
+    retry: "Riprova"
+    dolphin_managed: "Scarica e gestisci Dolphin per me"
+    dolphin_managed_description: "Bozo Wizard installa l'ultimo Dolphin e lo tiene aggiornato."
+    dolphin_managed_description_flatpak: "Bozo Wizard installa il Flatpak ufficiale di Dolphin e lo tiene aggiornato."
+    dolphin_own: "Ho già Dolphin"
+    dolphin_own_description: "Scegli il Dolphin che usi già."
+    wiicompiled: "Uso WiiCompiled"
+    wiicompiled_description: "Niente Dolphin: ogni mod diventa un programma per questo PC, offline. La compili dalla sua pagina. Per ora solo Formula Kart Wii."
+    wiicompiled_not_europe: "Serve la versione europea (PAL) del gioco."
+    mods_body_wiicompiled: "Aggiungi il file di Formula Kart Wii per giocarla con WiiCompiled. Per le altre mod il launcher installa Dolphin quando ci giochi."
+    ready_body_wiicompiled: "Premi Compila nella pagina della mod, poi gioca. F10 nel gioco apre le opzioni, anche quelle del controller."
+    mod_available_dolphin: "Pronta da scaricare. Serve Dolphin."
+    mod_installed_dolphin: "Installata. Serve Dolphin."
+    mod_installed_build: "Installata. La compili dalla sua pagina."
+    dolphin_enter_command: "Scrivi invece un comando di avvio"
+    dolphin_invalid: "Questo Dolphin non si può usare. Scegli il programma Dolphin vero e proprio."
+    dolphin_user_folder_invalid: "Bozo Wizard non ha trovato la cartella utente di questo Dolphin."
+    dolphin_installing_title: "Installazione di Dolphin"
+    dolphin_installing: "Installo Dolphin"
+    dolphin_downloading: "Scarico Dolphin"
+    dolphin_updating: "Aggiorno Dolphin"
+    dolphin_ready: "Dolphin è pronto"
+    dolphin_install_failed: "Non è stato possibile installare Dolphin."
+    dolphin_select_own_instead: "Scelgo invece il mio Dolphin"
+    dolphin_missing_extension_title: "Manca l'estensione di Dolphin"
+    dolphin_missing_extension_body: "A questo Flatpak di Bozo Wizard serve la sua estensione di Dolphin. Esegui questo comando, poi riavvia Bozo Wizard:"
+    import_failed: "Non è stato possibile copiare i tuoi dati di Dolphin."
+    dolphin_update_title: "Aggiornamento di Dolphin disponibile"
+    dolphin_update_body: "È disponibile Dolphin %{version}. Bozo Wizard può aggiornare adesso il Dolphin che gestisce per te."
+    dolphin_update_action: "Aggiorna"
+    dolphin_update_later: "Più tardi"
+    managed_dolphin_label: "Gestito da Bozo Wizard"
+    managed_dolphin_switch: "Fai gestire Dolphin a Bozo Wizard"
+    managed_dolphin_switch_question: "Bozo Wizard installerà un suo Dolphin e ci copierà Mii, salvataggi e impostazioni dei controller. Il Dolphin che usi ora resta com'è."
+    managed_dolphin_remove: "Rimuovi il Dolphin gestito"
+    managed_dolphin_remove_question: "Verrà cancellato il Dolphin installato da Bozo Wizard, compresi i suoi Mii e salvataggi (%{size}). Il tuo Dolphin non viene toccato."
+    game_title: "Il tuo gioco"
+    game_body: "Per giocare serve il file del tuo disco di Mario Kart Wii. Resta sul tuo computer e non viene modificato."
+    game_pick: "Scegli il file del gioco"
+    game_drop: "Oppure trascinalo qui. Vanno bene %{formats}."
+    game_change: "%{file} · premi per cambiarlo"
+    game_not_europe: "Con questa versione alcune mod non partono: HNS Plus, per esempio, vuole quella europea (PAL)."
+    dolphin_only_title: "Dolphin"
+    dolphin_only_body: "Il programma che fa girare Mario Kart Wii sul computer."
+    dolphin_title: "Con cosa giochi"
+    dolphin_body: "Dolphin fa girare Mario Kart Wii con tutte le mod. WiiCompiled trasforma una mod in un programma per il PC."
+    dolphin_current: "Tieni il Dolphin di adesso"
+    dolphin_found: "Usa il Dolphin trovato"
+    data_place: "I file di Bozo Wizard, comprese le mod e il Dolphin scaricato, vanno qui:"
+    data_place_free: "%{folder} (%{size} liberi)"
+    wii_title: "I tuoi dati"
+    wii_body: "Facoltativo. Se hai già giocato, puoi portare qui Mii e progressi. Le mod nuove partono da una copia dei tuoi progressi."
+    import_use: "Copia quelli del mio Dolphin"
+    nand_pick: "Scegli una NAND"
+    nand_copy: "La cartella con la memoria di una Wii o di un altro Dolphin. Viene copiata, l'originale resta com'è."
+    nand_link: "Il tuo Dolphin ha già la sua. Se ne scegli un'altra, userà e modificherà quella cartella."
+    nand_invalid: "Questa cartella non è una NAND: dentro devono esserci le cartelle title e shared2. Se hai un file nand.bin, aprilo prima in Dolphin da Strumenti, Gestisci NAND."
+    nand_done: "Fatto. Ci sono: %{contents}."
+    nand_done_empty: "Fatto. Non ci sono Mii né progressi di Mario Kart Wii."
+    nand_miis: "Mii"
+    nand_save: "progressi di Mario Kart Wii"
+    mods_title: "Le tue mod"
+    mods_body: "Scegli con cosa cominciare. Puoi aggiungerne altre quando vuoi."
+    mods_add_description: "Scegli un file .zip, .7z o .rar, oppure trascinalo qui."
+    mod_available: "Pronta da scaricare"
+    mod_installed: "Installata"
+    mod_installed_wiicompiled: "Installata. Si gioca anche con WiiCompiled: lo scegli sotto Gioca."
+    ready_title: "Tutto pronto"
+    ready_body: "Manca solo il controller. Senza cambiare niente si gioca con la tastiera."
+    ready_again: "Puoi rifare questa configurazione dalle Impostazioni."
+    controls: "Imposta i comandi"
+    controls_description: "Apre Dolphin. Premi Controller, scegli il tuo, poi chiudi Dolphin e torna qui."
+    skip: "Salta"
+    start: "Inizia"
+    leave: "Esci"
+    run_again: "Rifai la configurazione iniziale"
+  status:
+    data_folder:
+      custom: "Posizione scelta da te."
+      default: "Posizione predefinita."
+      moving: "Sposto i file, attendi..."
+  file_picker:
+    data_folder: "Scegli la cartella dei file di Bozo Wizard"
+    executables: "Programmi"
+    dolphin: "Scegli il programma Dolphin"
+    games: "File di gioco"
+    mario_kart: "Scegli il file di Mario Kart Wii"
+    dolphin_user_folder: "Scegli la cartella utente di Dolphin"
+    import_miis: "Scegli i file dei Mii"
+    export_mii: "Salva il Mii in un file"
+  dolphin_command:
+    change: "Cambia il programma Dolphin"
+    select_file: "Scegli il programma"
+    enter: "Scrivi un comando di avvio"
+    title: "Comando di avvio di Dolphin"
+    extra: "Scrivi il comando del terminale con cui Bozo Wizard deve avviare Dolphin."
+    example: "Esempio: %{command}"
+    empty: "Scrivi un comando di avvio."
+  about:
+    tagline: "Un solo launcher per tante mod di Mario Kart Wii."
+    license: "È una versione modificata di Wheel Wizard e, come lui, è software libero con licenza GNU General Public License, versione 3."
+    read_license: "Leggi la licenza"
+    wheel_wizard: "Creato da Patchzy e WantToBeeMe del Team Wheel Wizard, con il contributo di Ruben, Lasagna, Matellush e Jamie."
+    wheel_wizard_note: "Non hanno fatto loro Bozo Wizard e non danno assistenza per questo programma."
+    wheel_wizard_link: "Guarda Wheel Wizard su GitHub"
+    translators: "Traduttori"
+    translators_text: "Gran parte delle traduzioni viene dal gruppo di traduttori di Wheel Wizard, guidato da Eppe."
+    barlow: "Carattere Barlow Condensed"
+    barlow_text: "Bozo Wizard usa il carattere Barlow Condensed, con licenza"
+    roboto: "Carattere Roboto Classic"
+    roboto_text: "Bozo Wizard usa il carattere Roboto, con licenza"
+    source_code: "codice sorgente"
+    icons: "Icone"
+    icons_from: "Bozo Wizard usa icone di"
+    icon_first: "L'icona"
+    icon_wheel: " Car Wheel"
+    icon_second: " e l'icona"
+    icon_tire: " Flat Tire"
+    icons_author: "Entrambe le icone sono di Delapouite."
+  manual_update:
+    title: "Nuova versione di Bozo Wizard"
+    window_title: "Aggiornamento disponibile"
+    extra: "È disponibile una nuova versione di Bozo Wizard!\nVersione %{latest} (ora hai la %{current})"
+    linux: "Aggiorna Bozo Wizard con il gestore di pacchetti del sistema.\n\nDettagli della versione:"
+    other: "Puoi aggiornarlo a mano dalla pagina delle versioni su GitHub:"
+  updates:
+    check: "Cerca aggiornamenti"
+    checking: "Controllo..."
+    current: "Aggiornato"
+    available: "È uscita la versione %{version}"
+    check_failed: "Non riesco a controllare adesso. Riprova più tardi."
+    from_file: "Aggiunta da un file. Per aggiornarla aggiungi il file nuovo: scelte e salvataggi restano."
+    installing: "Installo..."
+    damaged: "Il file scaricato non è quello pubblicato. Non ho cambiato niente, riprova più tardi."
+    declined: "Windows non ha avuto il permesso di aggiornare. Non è cambiato niente."
+  uninstall:
+    intro: "Scegli quanto togliere. Il tuo gioco e un Dolphin installato da te non vengono mai toccati."
+    keep_saves: "Tieni i miei salvataggi e Mii"
+    keep_saves_extra: "Restano nella cartella dei dati e tornano se reinstalli."
+    mods: "Solo le mod"
+    mods_extra: "Le mod e quello che hai compilato. Le impostazioni restano."
+    settings: "Mod e impostazioni"
+    settings_extra: "Anche le impostazioni e il Dolphin scaricato dal launcher. Bozo Wizard riparte come appena installato."
+    everything: "Tutto"
+    everything_extra: "Mod, impostazioni e Bozo Wizard stesso."
+    everything_extra_files: "Mod e impostazioni. Poi cancella tu la cartella del programma."
+    action: "Togli"
+    everything_action: "Disinstalla"
+    frees: "Libera %{size}"
+    mods_question: "Togliere tutte le mod?"
+    settings_question: "Togliere mod e impostazioni?"
+    everything_question: "Disinstallare Bozo Wizard?"
+    saves_stay: "I salvataggi e i Mii restano in %{folder}."
+    saves_go: "Anche i salvataggi e i Mii vengono cancellati, e non si possono recuperare."
+    busy: "Prima chiudi il gioco e aspetta che finiscano download e compilazioni."
+    declined: "Windows non ha avuto il permesso di disinstallare. Non è stato cancellato niente."

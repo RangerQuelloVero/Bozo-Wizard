@@ -21,17 +21,7 @@ public class Branding
     public required string Version { get; init; }
 
     /// <summary>
-    /// The URL of the repository for the application.
+    /// The repository of the project this launcher is based on.
     /// </summary>
     public required Uri RepositoryUrl { get; init; }
-
-    /// <summary>
-    /// The URL of the Discord server for the application.
-    /// </summary>
-    public required Uri DiscordUrl { get; init; }
-
-    /// <summary>
-    /// The URL of the support page for the application.
-    /// </summary>
-    public required Uri SupportUrl { get; init; }
 }

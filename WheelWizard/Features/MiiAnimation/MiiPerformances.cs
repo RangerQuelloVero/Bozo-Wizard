@@ -5,21 +5,6 @@ namespace WheelWizard.MiiAnimations;
 /// <summary>What the Miis around the app do (folders of Resources/Animations).</summary>
 public static class MiiPerformances
 {
-    /// <summary>A friends card of a friend who's online: awake, and waving at you now and then.</summary>
-    public static readonly MiiPerformance FriendOnline = new("friends/online")
-    {
-        Extras = "friends/online/wave",
-        ExtrasAfter = TimeSpan.FromSeconds(6),
-        ExtrasBefore = TimeSpan.FromSeconds(24),
-        Arrival = "friends/wake_up",
-    };
-
-    /// <summary>A friends card of a friend who's offline: fast asleep.</summary>
-    public static readonly MiiPerformance FriendOffline = new("friends/asleep") { Arrival = "friends/doze_off" };
-
-    /// <summary>The player card in the sidebar (framed like the friends cards): just idling.</summary>
-    public static readonly MiiPerformance SidebarPlayer = new("friends/online");
-
     /// <summary>The license card on the profile page, which the Mii stands behind like a window.</summary>
     public static readonly MiiPerformance ProfileWindow = new("profile/window/idle", "profile/idle");
 
@@ -46,7 +31,4 @@ public static class MiiPerformances
     public static readonly MiiPerformance LoadingTightrope = new("loading/tightrope");
     public static readonly MiiPerformance LoadingPeek = new("loading/peek");
     public static readonly MiiPerformance LoadingRide = new("loading/ride");
-
-    /// <summary>The Mii presenting a Rewind: standing around between the reactions each slide plays.</summary>
-    public static readonly MiiPerformance RewindStage = new("editor/idle");
 }

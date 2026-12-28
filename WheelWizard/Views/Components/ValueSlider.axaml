@@ -6,7 +6,7 @@
             <Setter Property="Template">
                 <ControlTemplate>
                     <Grid Background="Transparent">
-                        <Border Height="4" VerticalAlignment="Center" Background="{TemplateBinding Background}" CornerRadius="2" />
+                        <Border Height="4" VerticalAlignment="Center" Background="{TemplateBinding Background}" CornerRadius="0" />
                     </Grid>
                 </ControlTemplate>
             </Setter>
@@ -15,7 +15,7 @@
             <Setter Property="Template">
                 <ControlTemplate>
                     <Grid Background="Transparent">
-                        <Border Width="4" HorizontalAlignment="Center" Background="{TemplateBinding Background}" CornerRadius="2" />
+                        <Border Width="4" HorizontalAlignment="Center" Background="{TemplateBinding Background}" CornerRadius="0" />
                     </Grid>
                 </ControlTemplate>
             </Setter>
@@ -26,7 +26,7 @@
             <Setter Property="Template">
                 <ControlTemplate>
                     <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
-                            BorderThickness="2" CornerRadius="9" />
+                            BorderThickness="2" CornerRadius="0" />
                 </ControlTemplate>
             </Setter>
             <Style Selector="^:pointerover">

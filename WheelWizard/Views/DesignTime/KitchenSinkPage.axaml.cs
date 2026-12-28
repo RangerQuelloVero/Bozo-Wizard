@@ -13,7 +13,7 @@ using Spinner = WheelWizard.Views.Components.Spinner;
 
 namespace WheelWizard.Views.DesignTime;
 
-public partial class KitchenSinkPage : UserControl, ILockedSidebarPage
+public partial class KitchenSinkPage : UserControl
 {
     private static readonly (string Name, Func<Control> Create)[] Components =
     [

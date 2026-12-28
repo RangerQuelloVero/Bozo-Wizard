@@ -15,9 +15,7 @@ using Testably.Abstractions.Testing;
 using WheelWizard.ApplicationData;
 using WheelWizard.Localization;
 using WheelWizard.MiiImages.Views;
-using WheelWizard.Mods;
-using WheelWizard.Mods.Views;
-using WheelWizard.RrRooms.Views;
+using WheelWizard.ModPacks.Views;
 using WheelWizard.Settings;
 using WheelWizard.Settings.Views;
 using WheelWizard.Shared;
@@ -30,9 +28,8 @@ using WheelWizard.Views.Shell;
 using WheelWizard.Views.Shell.Controls;
 using WheelWizard.Views.Shell.Navigation;
 using WheelWizard.Views.Shell.Startup;
-using WheelWizard.Views.Shell.ViewModels;
 using WheelWizard.Views.Shell.Views;
-using WheelWizard.WheelWizardData.Views;
+using WheelWizard.WiiManagement.GameLicense.Views;
 using WheelWizard.WiiManagement.MiiManagement.Views;
 
 namespace WheelWizard.UI.Test;
@@ -69,11 +66,6 @@ public class ApplicationCompositionTests
         registrations.AddTransient(typeof(IApiCaller<>), typeof(PendingApiCaller<>));
         var network = new TaskCompletionSource();
         registrations.AddSingleton(network);
-        var modsLoaded = new TaskCompletionSource<OperationResult>();
-        var mods = Substitute.For<IModManager>();
-        mods.Mods.Returns([]);
-        mods.ReloadAsync().Returns(modsLoaded.Task);
-        registrations.AddSingleton(mods);
         using var services = registrations.BuildServiceProvider(
             new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true }
         );
@@ -103,7 +95,7 @@ public class ApplicationCompositionTests
             Assert.True(splash.IsVisible);
             var original = Assert.IsType<Layout>(desktop.MainWindow);
             var navigation = services.GetRequiredService<INavigationService>();
-            var home = Assert.IsType<HomePage>(navigation.CurrentPage);
+            var home = Assert.IsType<ModPacksPage>(navigation.CurrentPage);
             if (shutdownWhileOpening)
             {
                 shutdown.Cancel();
@@ -116,11 +108,9 @@ public class ApplicationCompositionTests
             Assert.False(splash.IsVisible);
             Assert.True(original.IsVisible);
             Assert.Same(home, original.FindControl<TransitioningContentControl>("ContentArea")!.Content);
-            // Opening the window must not have detached the page, which would end its view model.
-            Assert.True(Assert.IsType<HomeViewModel>(home.DataContext).IsInteractable);
-            Assert.False(modsLoaded.Task.IsCompleted);
+            // Opening the window must not have detached the page.
+            Assert.True(home.IsLoaded);
             Assert.False(network.Task.IsCompleted);
-            modsLoaded.SetResult(OperationResult.Ok());
             network.SetResult();
             // The shell is fixed-size on every platform, including Linux tiling desktops.
             Assert.False(original.CanResize);
@@ -128,42 +118,24 @@ public class ApplicationCompositionTests
             original.UpdateLayout();
             await Dispatcher.UIThread.InvokeAsync(() => { }, DispatcherPriority.Background);
             Assert.Same(home, navigation.CurrentPage);
-            Type[] pages =
-            [
-                typeof(FriendsPage),
-                typeof(RoomsPage),
-                typeof(ModsPage),
-                typeof(ModBrowserPage),
-                typeof(MiiListPage),
-                typeof(LeaderboardPage),
-                typeof(UserProfilePage),
-                typeof(TestingPage),
-                typeof(SettingsPage),
-            ];
-            var sidebar = original.FindControl<StackPanel>("SidePanelButtons")!;
-            var sidebarBounds = sidebar.Bounds;
-            var sidebarPosition = sidebar.TranslatePoint(default, original);
+            Type[] pages = [typeof(ModPacksPage), typeof(GamesPage), typeof(MiiListPage), typeof(LicensePage), typeof(SettingsPage)];
             foreach (var page in pages)
             {
                 navigation.NavigateTo(page);
                 original.UpdateLayout();
                 Assert.IsType(page, navigation.CurrentPage);
-                if (page == typeof(LeaderboardPage))
-                {
-                    Assert.Equal(sidebarBounds, sidebar.Bounds);
-                    Assert.Equal(sidebarPosition, sidebar.TranslatePoint(default, original));
-                    typeof(LeaderboardPage).GetProperty(nameof(LeaderboardPage.HasData))!.SetValue(navigation.CurrentPage, true);
-                    original.UpdateLayout();
-                    Assert.Equal(sidebarBounds, sidebar.Bounds);
-                    Assert.Equal(sidebarPosition, sidebar.TranslatePoint(default, original));
-                }
+            }
+            foreach (var tab in new[] { typeof(UpdatesSettings), typeof(UninstallSettings) })
+            {
+                navigation.NavigateTo<SettingsPage>(tab);
+                original.UpdateLayout();
+                Assert.IsType(tab, ((SettingsPage)navigation.CurrentPage!).FindControl<ContentControl>("SettingsContent")!.Content);
             }
             navigation.NavigateTo<SettingsPage>(typeof(AppearanceSettings));
             original.UpdateLayout();
             await Dispatcher.UIThread.InvokeAsync(() => { }, DispatcherPriority.Background);
             var settingsPage = Assert.IsType<SettingsPage>(navigation.CurrentPage);
             var versionInfo = Assert.IsType<SettingsVersionInfo>(settingsPage.FindControl<ContentControl>("VersionInfoSidebar")!.Content);
-            Assert.Contains(versionInfo.FindControl<SelectableTextBlock>("ReleaseText")!.Text, new[] { "Dev", "Release" });
             var settingsContent = settingsPage.FindControl<ContentControl>("SettingsContent")!;
             var appearance = Assert.IsType<AppearanceSettings>(settingsContent.Content);
             var languages = appearance.FindControl<Dropdown>("WhWzLanguageDropdown")!;
@@ -208,44 +180,24 @@ public class ApplicationCompositionTests
                 Assert.Equal(LocalizationProvider.Translate("component.dropdown.empty"), languages.EmptyText);
             }
 
-            // Closing during setup asks first, and the question stays answerable.
             var onClosing = typeof(Layout).GetMethod(
                 "OnClosing",
                 System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic
             )!;
-            original.SetCloseGuarded(true);
-            var guardedClose = WindowCompositionTests.CreateClosingArgs(false);
-            onClosing.Invoke(original, [guardedClose]);
-            Assert.True(guardedClose.Cancel);
-            var quitQuestion = Assert.IsType<YesNoWindow>(original.Modals.TopModal);
-            Assert.True(quitQuestion.IsEffectivelyEnabled);
-            var quitClosed = quitQuestion.ShowDialog();
-            quitQuestion.FindControl<ActionButton>("NoButton")!.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-            await quitClosed.WaitAsync(TimeSpan.FromSeconds(2));
-            await Dispatcher.UIThread.InvokeAsync(() => { }, DispatcherPriority.Background);
-            Assert.True(original.IsVisible);
-            var programmaticClose = WindowCompositionTests.CreateClosingArgs(true);
-            onClosing.Invoke(original, [programmaticClose]);
-            Assert.False(programmaticClose.Cancel);
-            original.SetCloseGuarded(false);
-            var unguardedClose = WindowCompositionTests.CreateClosingArgs(false);
-            onClosing.Invoke(original, [unguardedClose]);
-            Assert.False(unguardedClose.Cancel);
+            var plainClose = WindowCompositionTests.CreateClosingArgs(false);
+            onClosing.Invoke(original, [plainClose]);
+            Assert.False(plainClose.Cancel);
             Assert.Null(original.Modals.TopModal);
 
-            // Quitting during setup still asks a page with unsaved work.
+            // Quitting asks a page with unsaved work.
             navigation.NavigateTo<GuardedTestPage>();
             var guardedPage = Assert.IsType<GuardedTestPage>(navigation.CurrentPage);
-            original.SetCloseGuarded(true);
-            onClosing.Invoke(original, [WindowCompositionTests.CreateClosingArgs(false)]);
-            var setupQuestion = Assert.IsType<YesNoWindow>(original.Modals.TopModal);
-            var setupClosed = setupQuestion.ShowDialog();
-            setupQuestion.FindControl<ActionButton>("YesButton")!.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-            await setupClosed.WaitAsync(TimeSpan.FromSeconds(2));
+            var guardedClose = WindowCompositionTests.CreateClosingArgs(false);
+            onClosing.Invoke(original, [guardedClose]);
             await Dispatcher.UIThread.InvokeAsync(() => { }, DispatcherPriority.Background);
+            Assert.True(guardedClose.Cancel);
             Assert.Equal(1, guardedPage.ConfirmCount);
             Assert.True(original.IsVisible);
-            original.SetCloseGuarded(false);
             guardedPage.HasUnsavedWork = false;
 
             Assert.Equal(Avalonia.Controls.ShutdownMode.OnMainWindowClose, desktop.ShutdownMode);

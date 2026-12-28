@@ -14,7 +14,7 @@ public interface INavigationService
     void NavigateAway(Type pageType, params object[] arguments);
 
     /// <summary>
-    /// While set, only <see cref="NavigateAway"/> changes the page; sidebar links, menus and other requests are
+    /// While set, only <see cref="NavigateAway"/> changes the page; header links, menus and other requests are
     /// ignored. The onboarding holds this until it finishes.
     /// </summary>
     bool IsLocked { get; set; }
@@ -30,11 +30,11 @@ public interface INavigationGuard
     Task<bool> ConfirmLeaveAsync();
 }
 
-/// <summary>Implement on a page to keep the main sidebar collapsed and locked while it is shown. Leaving restores the user's preference.</summary>
-public interface ILockedSidebarPage;
+/// <summary>A page that draws up to the edges of the window instead of keeping the usual margin.</summary>
+public interface IFullBleedPage;
 
-/// <summary>A page that has to be finished first: the sidebar is also greyed out and cannot be used.</summary>
-public interface IBlockingPage : ILockedSidebarPage;
+/// <summary>A page that has to be finished first: the header is greyed out and cannot be used.</summary>
+public interface IBlockingPage;
 
 public sealed class NavigationService(IPageFactory pages) : INavigationService
 {

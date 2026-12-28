@@ -7,9 +7,9 @@ namespace WheelWizard.Test.Features.ApplicationData;
 public class ApplicationDataDirectoriesTests
 {
     [Theory]
-    [InlineData(false, false, "/appdata/CT-MKWII")]
-    [InlineData(true, false, "/launcher/CT-MKWII")]
-    [InlineData(true, true, "/appdata/CT-MKWII")]
+    [InlineData(false, false, "/appdata/BozoWizard")]
+    [InlineData(true, false, "/launcher/BozoWizard")]
+    [InlineData(true, true, "/appdata/BozoWizard")]
     public void DefaultLocation_HonorsPortableMarker_ExceptInsideFlatpak(bool portable, bool sandboxed, string expected)
     {
         var fs = new MockFileSystem(options => options.SimulatingOperatingSystem(SimulationMode.Linux).UseCurrentDirectory("/launcher"));

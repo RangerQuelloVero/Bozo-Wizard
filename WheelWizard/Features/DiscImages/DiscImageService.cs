@@ -45,13 +45,13 @@ public sealed class DiscImageService(IFileSystem fileSystem) : IDiscImageService
     public OperationResult<DiscImageInfo> ReadInfo(string path)
     {
         if (string.IsNullOrWhiteSpace(path))
-            return Fail("No game file is set.");
+            return Fail(t("message_error.game_file.not_set"));
 
         try
         {
             var file = fileSystem.FileInfo.New(path);
             if (!file.Exists)
-                return Fail($"Game file not found: {path}");
+                return Fail(t("message_error.game_file.not_found", new { path }));
 
             // The license loader asks on every poll, so only open the image again once the file changes.
             lock (_cacheLock)
@@ -83,19 +83,19 @@ public sealed class DiscImageService(IFileSystem fileSystem) : IDiscImageService
     public OperationResult<byte[]> ReadFile(string path, string discPath)
     {
         if (string.IsNullOrWhiteSpace(path))
-            return Fail("No game file is set.");
+            return Fail(t("message_error.game_file.not_set"));
 
         try
         {
             if (!fileSystem.File.Exists(path))
-                return Fail($"Game file not found: {path}");
+                return Fail(t("message_error.game_file.not_found", new { path }));
 
             using var reader = Open(path);
             if (!WiiVolume.IsWiiDisc(reader))
-                return Fail("This file is not a Wii disc image.");
+                return Fail(t("message_error.game_file.not_wii"));
             var game = WiiVolume.GetPartitions(reader).Where(partition => partition.Type == GamePartitionType).ToList();
             if (game.Count == 0)
-                return Fail("This disc has no game partition.");
+                return Fail(t("message_error.game_file.no_game"));
 
             using var files = DiscFileSystem.Open(reader, game[0]);
             var file = files.Find(discPath);
@@ -135,7 +135,7 @@ public sealed class DiscImageService(IFileSystem fileSystem) : IDiscImageService
             using var reader = Open(path);
             var info = DiscInfo.TryRead(reader);
             if (info == null)
-                return Fail("This file is not a GameCube or Wii disc image.");
+                return Fail(t("message_error.game_file.not_disc"));
 
             return new DiscImageInfo(info.GameId, info.InternalName, info.Revision, ToFormat(reader.Type));
         }

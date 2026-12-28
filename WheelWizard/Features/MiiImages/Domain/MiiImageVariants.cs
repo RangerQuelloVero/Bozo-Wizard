@@ -1,26 +1,9 @@
-﻿using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.Caching.Memory;
 
 namespace WheelWizard.MiiImages.Domain;
 
 public static class MiiImageVariants
 {
-    public static readonly MiiImageSpecifications CurrentUserSmall = new()
-    {
-        Name = "CurrentUserSmall",
-        Expression = MiiImageSpecifications.FaceExpression.normal,
-        Type = MiiImageSpecifications.BodyType.face,
-        Size = MiiImageSpecifications.ImageSize.small,
-        CachePriority = CacheItemPriority.High,
-    };
-
-    public static readonly MiiImageSpecifications MiiBlockProfile = new()
-    {
-        Name = "MiiBlockProfile",
-        Expression = MiiImageSpecifications.FaceExpression.normal,
-        Type = MiiImageSpecifications.BodyType.face,
-        Size = MiiImageSpecifications.ImageSize.medium,
-    };
-
     public static readonly MiiImageSpecifications MiiListTile = new()
     {
         Name = "MiiListTile",
@@ -51,16 +34,6 @@ public static class MiiImageVariants
         CachePriority = CacheItemPriority.Low,
     };
 
-    /// <summary>The 50 px round avatars in player lists (rooms, leaderboard): a tiny render is sharp enough and 3-4x quicker.</summary>
-    public static readonly MiiImageSpecifications PlayerListAvatar = new()
-    {
-        Name = "PlayerListAvatar",
-        Expression = MiiImageSpecifications.FaceExpression.normal,
-        Type = MiiImageSpecifications.BodyType.face,
-        Size = MiiImageSpecifications.ImageSize.tiny,
-        CachePriority = CacheItemPriority.Low,
-    };
-
     public static readonly MiiImageSpecifications MiiEditorPreviewCarousel = new()
     {
         Name = "MiiEditorPreviewCarousel",
@@ -85,17 +58,6 @@ public static class MiiImageVariants
     {
         Name = "FriendsSideProfile",
         Expression = MiiImageSpecifications.FaceExpression.normal,
-        Type = MiiImageSpecifications.BodyType.face,
-        Size = MiiImageSpecifications.ImageSize.medium,
-        CharacterRotate = new(350, 15, 355),
-        CameraRotate = new(12, 0, 0),
-        ExpirationSeconds = TimeSpan.FromMinutes(60),
-    };
-
-    public static readonly MiiImageSpecifications FriendsSideProfilePending = new()
-    {
-        Name = "FriendsSideProfilePending",
-        Expression = MiiImageSpecifications.FaceExpression.anger,
         Type = MiiImageSpecifications.BodyType.face,
         Size = MiiImageSpecifications.ImageSize.medium,
         CharacterRotate = new(350, 15, 355),
@@ -173,26 +135,5 @@ public static class MiiImageVariants
         Size = MiiImageSpecifications.ImageSize.medium,
         CameraZoom = 1.5f,
         CameraVerticalOffset = -95f,
-    };
-
-    /// <summary>The Mii standing in the corner of a Rewind (whole body, framed like the editor's Mii).</summary>
-    public static readonly MiiImageSpecifications RewindStage = new()
-    {
-        Name = "RewindStage",
-        Type = MiiImageSpecifications.BodyType.all_body,
-        Size = MiiImageSpecifications.ImageSize.medium,
-        CachePriority = CacheItemPriority.Low,
-        ExpirationSeconds = TimeSpan.Zero,
-    };
-
-    /// <summary>The whole, smiling Mii on a saved Rewind card.</summary>
-    public static readonly MiiImageSpecifications RewindCard = new()
-    {
-        Name = "RewindCard",
-        Expression = MiiImageSpecifications.FaceExpression.smile,
-        Type = MiiImageSpecifications.BodyType.all_body,
-        Size = MiiImageSpecifications.ImageSize.medium,
-        CachePriority = CacheItemPriority.Low,
-        ExpirationSeconds = TimeSpan.FromMinutes(5),
     };
 }

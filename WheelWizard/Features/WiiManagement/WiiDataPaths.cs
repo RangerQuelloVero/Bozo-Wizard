@@ -1,4 +1,7 @@
 using System.IO.Abstractions;
+using System.Text;
+using WheelWizard.Models.Enums;
+using WheelWizard.WiiManagement.GameLicense;
 
 namespace WheelWizard.WiiManagement;
 
@@ -7,20 +10,11 @@ public static class WiiDataPaths
     public static string GetMiiDbFilePath(this IPath path, string nandFolder) =>
         path.Combine(nandFolder, "shared2", "menu", "FaceLib", "RFL_DB.dat");
 
-    public static string GetRrFriendFilePath(this IPath path, string nandFolder) =>
-        path.Combine(nandFolder, "shared2", "Pulsar", "RRFriend", "RRFriend.pul");
-
-    public static string GetRrRatingFilePath(this IPath path, string nandFolder) =>
-        path.Combine(nandFolder, "shared2", "Pulsar", "RRRating", "RRRating.pul");
-
-    public static string GetLegacyRrRatingFilePath(this IPath path, string nandFolder) =>
-        path.Combine(nandFolder, "shared2", "Pulsar", "RetroRewind6", "RRRating.pul");
-
-    /// <summary>Pulsar overwrites this one file every time Retro Rewind crashes in Dolphin.</summary>
-    public static string GetRrCrashFilePath(this IPath path, string nandFolder) =>
-        path.Combine(nandFolder, "shared2", "Pulsar", "RetroRewind6", "Crash.pul");
-
-    /// <summary>Pulsar's OSReport log; it only exists once something has been logged.</summary>
-    public static string GetRrOsReportFilePath(this IPath path, string nandFolder) =>
-        path.Combine(nandFolder, "shared2", "Pulsar", "RetroRewind6", "OSReport.txt");
+    /// <summary>The save of Mario Kart Wii itself, which every mod starts from a copy of.</summary>
+    public static string GetSaveFilePath(this IPath path, string nandFolder, MarioKartWiiEnums.Regions region)
+    {
+        // A title's folder is named after its game ID in hexadecimal.
+        var titleId = Convert.ToHexStringLower(Encoding.ASCII.GetBytes(GameRegion.GetGameId(region)));
+        return path.Combine(nandFolder, "title", "00010004", titleId, "data", "rksys.dat");
+    }
 }

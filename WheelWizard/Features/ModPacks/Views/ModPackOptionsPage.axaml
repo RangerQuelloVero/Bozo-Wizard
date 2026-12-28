@@ -1,0 +1,66 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:loc="clr-namespace:WheelWizard.Localization"
+             xmlns:components="clr-namespace:WheelWizard.Views.Components"
+             xmlns:views="clr-namespace:WheelWizard.ModPacks.Views"
+             mc:Ignorable="d" d:DesignWidth="656" d:DesignHeight="794"
+             x:Class="WheelWizard.ModPacks.Views.ModPackOptionsPage"
+             x:DataType="views:ModPackOptionsPage">
+    <UserControl.Styles>
+        <!-- What is on takes the mod's colour -->
+        <Style Selector="components|ToggleCheckBox[Variant=Switch]:checked, components|ToggleCheckBox[Variant=Switch]:checked:pointerover">
+            <Setter Property="Background" Value="{DynamicResource ModPackBrush}" />
+        </Style>
+    </UserControl.Styles>
+    <Grid RowDefinitions="Auto,*,Auto">
+        <Grid x:Name="Stage" Height="132" ColumnDefinitions="Auto,*,Auto" ClipToBounds="True">
+            <components:ActionButton x:Name="BackButton" IconData="{StaticResource ArrowLeft}" Variant="Label" Foreground="{StaticResource Neutral950}"
+                                     Width="48" Height="48" Margin="18,0,8,0" VerticalAlignment="Center"
+                                     AutomationProperties.Name="{loc:T action.back}" Click="Back_Click" />
+            <TextBlock Grid.Column="1" Text="{loc:T mod_packs.options}" Classes="TitleText" FontSize="72" VerticalAlignment="Center"
+                       Foreground="{StaticResource Neutral950}" />
+            <TextBlock Grid.Column="2" x:Name="ShortNameText" Classes="TitleText" FontSize="72" Margin="0,0,32,0" VerticalAlignment="Center"
+                       Foreground="{StaticResource Neutral950}" />
+        </Grid>
+
+        <ScrollViewer Grid.Row="1" ClipToBounds="True">
+            <ItemsControl ItemsSource="{Binding Sections}" Margin="32,8,32,24">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="views:ModPackSection">
+                        <StackPanel Margin="0,20,0,0">
+                            <TextBlock Text="{Binding Name}" Classes="TitleText" FontSize="28" IsVisible="{Binding HasName}" Margin="0,0,0,4" />
+                            <ItemsControl ItemsSource="{Binding Options}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="views:ModPackOptionItem">
+                                        <Border BorderBrush="{StaticResource Neutral800}" BorderThickness="0,0,0,1">
+                                            <Grid ColumnDefinitions="*,Auto" MinHeight="52">
+                                                <TextBlock Text="{Binding Name}" VerticalAlignment="Center" TextWrapping="Wrap" FontSize="21"
+                                                           Margin="0,0,16,0" Foreground="{StaticResource Neutral50}" />
+                                                <components:ToggleCheckBox Grid.Column="1" Variant="Switch" IsVisible="{Binding IsSwitch}"
+                                                                           IsChecked="{Binding IsOn}" VerticalAlignment="Center"
+                                                                           AutomationProperties.Name="{Binding Name}" />
+                                                <components:Dropdown Grid.Column="1" Width="200" IsVisible="{Binding !IsSwitch}"
+                                                                     ItemsSource="{Binding Choices}" SelectedIndex="{Binding SelectedIndex}"
+                                                                     VerticalAlignment="Center" AutomationProperties.Name="{Binding Name}" />
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+
+        <Border Grid.Row="2" BorderBrush="{StaticResource Neutral800}" BorderThickness="0,1,0,0" Padding="38,14,38,18">
+            <Grid ColumnDefinitions="Auto,Auto,*">
+                <components:ActionButton Text="{loc:T mod_packs.reset}" Tone="Secondary" Click="Reset_Click" />
+                <components:ActionButton Grid.Column="1" Text="{loc:T action.open_folder}" Tone="Secondary" Margin="12,0,0,0" Click="OpenFolder_Click" />
+                <components:ActionButton Grid.Column="2" Text="{loc:T action.delete}" Tone="Danger" HorizontalAlignment="Right" Click="Remove_Click" />
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>
