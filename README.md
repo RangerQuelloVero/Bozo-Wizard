@@ -1,5 +1,9 @@
 # Bozo Wizard
 
+> **Bozo Wizard is a fork of [Wheel Wizard](https://github.com/TeamWheelWizard/WheelWizard)**, modified since December 2026
+> and licensed under the same [GPL v3](LICENSE). It is a separate project, not made or supported by the Wheel Wizard team.
+> See [where it comes from](#where-it-comes-from).
+
 One launcher for many Mario Kart Wii mods. Add a mod, press Play: no folders to sort out, no Dolphin settings to look up.
 Every mod works the same way, and an author does not have to prepare anything for it.
 
@@ -58,7 +62,7 @@ Linux and macOS too, but there are no packages for them yet.
 
 ### Publishing a version
 
-1. Raise `<Version>` in `WheelWizard/WheelWizard.csproj`.
+1. Raise `<Version>` in `WheelWizard/WheelWizard.csproj` and write what is new in `installer/release-notes.md`.
 2. Push a tag with the same number, such as `v0.2.0`. GitHub tests it, makes both files and publishes the release.
 
 Launchers only see releases while this repository is public. Where they look is in
@@ -66,7 +70,7 @@ Launchers only see releases while this repository is public. Where they look is 
 
 ## Where it comes from
 
-Bozo Wizard is a modified version of [Wheel Wizard](https://github.com/TeamWheelWizard/WheelWizard) by
+Bozo Wizard is a fork, a modified version, of [Wheel Wizard](https://github.com/TeamWheelWizard/WheelWizard) by
 [Patchzy](https://github.com/patchzyy) and [WantToBeeMe](https://github.com/wanttobeeme). It is a separate project:
 please do not ask the Wheel Wizard team for help with it.
 
