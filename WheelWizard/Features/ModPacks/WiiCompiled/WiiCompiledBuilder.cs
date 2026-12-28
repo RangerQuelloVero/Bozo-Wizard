@@ -43,7 +43,12 @@ public interface IWiiCompiledBuilder
     /// <summary>The program that was made here, or null.</summary>
     string? FindGame(string modId);
 
-    /// <summary>Whether the program was made here from another version of the mod.</summary>
+    /// <summary>The mods something was made for here, also when they are no longer installed.</summary>
+    IReadOnlyList<string> GetBuiltMods();
+
+    /// <summary>
+    /// Whether the program was made here from another version of the mod, or with other options. Reads the whole mod.
+    /// </summary>
     bool IsOutdated(ModPack pack);
 
     /// <summary>Cancelling it gives an <see cref="OperationCanceledException"/>.</summary>
@@ -61,6 +66,7 @@ public sealed partial class WiiCompiledBuilder(
     IRuntimeEnvironment environment,
     IApplicationDataLocation applicationData,
     ApplicationDataOperationGate operationGate,
+    IModPackLibrary library,
     IDiscImageService discImages,
     IDownloadService downloads,
     IProcessRunner runner,
@@ -89,7 +95,14 @@ public sealed partial class WiiCompiledBuilder(
     private string LogFile => files.Path.Combine(RootFolder, "build.log");
 
     // One folder per mod, as it holds what was compiled before.
-    private string SourceFolder(string modId) => files.Path.Combine(RootFolder, $"mkw100-{modId}");
+    private string SourceFolder(string modId) => files.Path.Combine(RootFolder, SourcePrefix + WiiCompiledGame.For(modId).Key);
+
+    private const string SourcePrefix = "mkw100-";
+
+    private string UserDataFolder(string modId) =>
+        files.Path.Combine(SourceFolder(modId), files.Path.GetDirectoryName(WiiCompiledGame.For(modId).Program)!, "UserData");
+
+    private string KeptUserDataFolder(string modId) => files.Path.Combine(RootFolder, $"userdata-{WiiCompiledGame.For(modId).Key}");
 
     private string BuiltFile(string modId) => files.Path.Combine(SourceFolder(modId), "bozo-built.txt");
 
@@ -104,15 +117,24 @@ public sealed partial class WiiCompiledBuilder(
     {
         if (!files.File.Exists(BuiltFile(modId)))
             return null;
-        var game = files.Path.Combine(SourceFolder(modId), WiiCompiledService.Known[modId]);
+        var game = files.Path.Combine(SourceFolder(modId), WiiCompiledGame.For(modId).Program);
         return files.File.Exists(game) ? game : null;
     }
+
+    public IReadOnlyList<string> GetBuiltMods() =>
+        !files.Directory.Exists(RootFolder)
+            ? []
+            : files
+                .Directory.GetDirectories(RootFolder, SourcePrefix + "*")
+                .Select(folder => files.Path.GetFileName(folder)[SourcePrefix.Length..])
+                .ToArray();
 
     public bool IsOutdated(ModPack pack)
     {
         try
         {
-            return FindGame(pack.Id) != null && files.File.ReadAllText(BuiltFile(pack.Id)).Trim() != Fingerprint(pack.RootFolderPath);
+            return FindGame(pack.Id) != null
+                && files.File.ReadAllText(BuiltFile(pack.Id)).Trim() != Fingerprint(pack.RootFolderPath, DescribeChoices(pack));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -124,7 +146,7 @@ public sealed partial class WiiCompiledBuilder(
     {
         if (Running != null)
             return Fail(t("mod_packs.wiicompiled.busy"));
-        if (!environment.IsWindows || !WiiCompiledService.Known.ContainsKey(pack.Id))
+        if (!environment.IsWindows)
             return Fail(t("mod_packs.wiicompiled.unavailable"));
         var game = settings.GAME_LOCATION.Get();
         var info = discImages.ReadInfo(game);
@@ -144,7 +166,7 @@ public sealed partial class WiiCompiledBuilder(
         {
             // Copying and unpacking would hold up the window.
             var built = await Task.Run(() => BuildAsync(pack, game, token));
-            if (built.IsSuccess)
+            if (built.IsSuccess && WiiCompiledGame.For(pack.Id).HasOwnRecipe)
                 // One that was picked by hand before would go before the new one.
                 settings.WIICOMPILED_GAME.Set("");
             return built;
@@ -178,8 +200,8 @@ public sealed partial class WiiCompiledBuilder(
             Report(pack, WiiCompiledPhase.Compiling, CompilingStart);
             var source = await PrepareSourceAsync(pack, token);
             if (source.IsFailure)
-                return source;
-            return await CompileAsync(pack, token);
+                return source.Error;
+            return await CompileAsync(pack, source.Value, token);
         }
         catch (Exception ex)
             when (ex is IOException or UnauthorizedAccessException or InvalidDataException or System.ComponentModel.Win32Exception)
@@ -266,8 +288,11 @@ public sealed partial class WiiCompiledBuilder(
         return Ok();
     }
 
-    /// <summary>Gets MKW100 as its author published it, then makes it ready for this version of the mod.</summary>
-    private async Task<OperationResult> PrepareSourceAsync(ModPack pack, CancellationToken token)
+    /// <summary>
+    /// Gets MKW100 as its author published it, then makes it ready for this version of the mod. Gives the fingerprint of
+    /// that version.
+    /// </summary>
+    private async Task<OperationResult<string>> PrepareSourceAsync(ModPack pack, CancellationToken token)
     {
         var folder = SourceFolder(pack.Id);
         var ready = files.Path.Combine(folder, "bozo-source.txt");
@@ -301,33 +326,65 @@ public sealed partial class WiiCompiledBuilder(
         }
         // Undoes what was changed for another version of the mod.
         else if (await RunToolAsync("git.exe", ["-C", folder, "reset", "--quiet", "--hard", SourceCommit], token) != 0)
-            return Failed("git reset");
+            return Failed("git reset").Error!;
 
         // The game reads its files from this copy, so updating or deleting the mod does not break it.
         var copy = PackCopy(pack.Id);
+        var recipe = WiiCompiledGame.For(pack.Id);
+        var choices = DescribeChoices(pack);
+        var content = recipe.HasOwnRecipe ? copy : files.Path.Combine(copy, "mod");
         files.DeleteFolder(copy);
-        files.CopyFolder(pack.RootFolderPath, copy);
+        files.CopyFolder(pack.RootFolderPath, content);
+        // Before the script adds something to it.
+        var fingerprint = Fingerprint(content, choices);
+        if (!recipe.HasOwnRecipe)
+            files.File.WriteAllText(files.Path.Combine(copy, "choices.json"), choices);
 
-        var script = files.Path.Combine(RootFolder, "prepare_fkw.py");
-        files.File.WriteAllText(script, ReadScript());
+        var script = files.Path.Combine(RootFolder, recipe.Script);
+        files.File.WriteAllText(script, ReadScript(recipe.Script));
+        string[] arguments = ["-I", script, "--mkw100", folder, "--pack", copy];
+        if (!recipe.HasOwnRecipe)
+            arguments = [.. arguments, $"--name={pack.Title}", "--program", files.Path.GetFileName(recipe.Program)];
         string? error = null;
         var prepared = await RunToolAsync(
             "python.exe",
-            ["-I", script, "--mkw100", folder, "--pack", copy],
+            arguments,
             token,
             line => error = line.StartsWith("Error: ", StringComparison.Ordinal) ? line["Error: ".Length..] : error
         );
-        return prepared == 0 ? Ok() : Failed(error ?? "prepare_fkw.py");
+        return prepared == 0 ? Ok(fingerprint) : Failed(error ?? recipe.Script).Error!;
     }
 
-    private string PackCopy(string modId) => files.Path.Combine(RootFolder, $"pack-{modId}");
+    /// <summary>
+    /// What was chosen of the mod's options, which becomes part of the program. Formula Kart Wii has its own options in the
+    /// game instead.
+    /// </summary>
+    private string DescribeChoices(ModPack pack) =>
+        WiiCompiledGame.For(pack.Id).HasOwnRecipe
+            ? ""
+            : JsonSerializer.Serialize(
+                new
+                {
+                    xml = files.Path.GetRelativePath(pack.RootFolderPath, pack.XmlFilePath).Replace('\\', '/'),
+                    options = library
+                        .GetChoices(pack)
+                        .Select(choice => new
+                        {
+                            section = choice.Key.Section,
+                            option = choice.Key.Name,
+                            choice = choice.Value,
+                        }),
+                }
+            );
+
+    private string PackCopy(string modId) => files.Path.Combine(RootFolder, $"pack-{WiiCompiledGame.For(modId).Key}");
 
     /// <summary>Starts over with MKW100, but keeps the player's save and options.</summary>
     private void ResetSource(string modId)
     {
         var folder = SourceFolder(modId);
-        var played = files.Path.Combine(folder, files.Path.GetDirectoryName(WiiCompiledService.Known[modId])!, "UserData");
-        var kept = files.Path.Combine(RootFolder, $"userdata-{modId}");
+        var played = UserDataFolder(modId);
+        var kept = KeptUserDataFolder(modId);
         // Kept already when this was cut off after moving it.
         if (files.Directory.Exists(played) && !files.Directory.Exists(kept))
             files.Directory.Move(played, kept);
@@ -349,7 +406,7 @@ public sealed partial class WiiCompiledBuilder(
             }
             if (!files.Directory.Exists(RootFolder))
                 return;
-            foreach (var modId in WiiCompiledService.Known.Keys)
+            foreach (var modId in GetBuiltMods())
             {
                 ResetSource(modId);
                 files.DeleteFolder(SourceFolder(modId));
@@ -368,10 +425,10 @@ public sealed partial class WiiCompiledBuilder(
 
     private void RestoreUserData(string modId)
     {
-        var kept = files.Path.Combine(RootFolder, $"userdata-{modId}");
+        var kept = KeptUserDataFolder(modId);
         if (!files.Directory.Exists(kept))
             return;
-        var played = files.Path.Combine(SourceFolder(modId), files.Path.GetDirectoryName(WiiCompiledService.Known[modId])!, "UserData");
+        var played = UserDataFolder(modId);
         files.Directory.CreateDirectory(files.Path.GetDirectoryName(played)!);
         if (!files.Directory.Exists(played))
             files.Directory.Move(kept, played);
@@ -387,12 +444,12 @@ public sealed partial class WiiCompiledBuilder(
     private static string SetPath(string config, string key, string path) =>
         Regex.Replace(config, $"(?m)^({key} *= *)\".*\"", match => $"{match.Groups[1].Value}\"{path.Replace('\\', '/')}\"");
 
-    private async Task<OperationResult> CompileAsync(ModPack pack, CancellationToken token)
+    private async Task<OperationResult> CompileAsync(ModPack pack, string fingerprint, CancellationToken token)
     {
         var folder = SourceFolder(pack.Id);
         RestoreUserData(pack.Id);
         string? error = null;
-        // The most this script takes; prepare_fkw.py lets the compiler itself use every core.
+        // The most this script takes; the preparation lets the compiler itself use every core.
         var jobs = Math.Min(Environment.ProcessorCount, 16);
         var compiling = RunToolAsync(
             files.Path.Combine(Environment.SystemDirectory, "WindowsPowerShell", "v1.0", "powershell.exe"),
@@ -404,6 +461,7 @@ public sealed partial class WiiCompiledBuilder(
                 files.Path.Combine(folder, "Install-MKW100.ps1"),
                 "-InstallRoot",
                 KitFolder,
+                // The general recipe takes the place of this mod's.
                 "-FormulaKart",
                 PackCopy(pack.Id),
                 "-Jobs",
@@ -427,9 +485,9 @@ public sealed partial class WiiCompiledBuilder(
         if (await compiling != 0)
             return Failed(error ?? "Install-MKW100.ps1");
 
-        files.File.WriteAllText(BuiltFile(pack.Id), Fingerprint(PackCopy(pack.Id)));
+        files.File.WriteAllText(BuiltFile(pack.Id), fingerprint);
         if (FindGame(pack.Id) == null)
-            return Failed(WiiCompiledService.Known[pack.Id]);
+            return Failed(WiiCompiledGame.For(pack.Id).Program);
         return Ok();
     }
 
@@ -527,9 +585,11 @@ public sealed partial class WiiCompiledBuilder(
     private void Report(ModPack pack, WiiCompiledPhase phase, int percentage) => Running = new(pack.Id, phase, percentage);
 
     // Of everything in the mod: its code is compiled, the rest is read by the game from the copy.
-    private string Fingerprint(string packFolder)
+    private string Fingerprint(string packFolder, string choices)
     {
         using var sha = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        sha.AppendData(System.Text.Encoding.UTF8.GetBytes(choices));
+        var buffer = new byte[1 << 20];
         foreach (
             var file in files
                 .Directory.EnumerateFiles(packFolder, "*", SearchOption.AllDirectories)
@@ -538,7 +598,9 @@ public sealed partial class WiiCompiledBuilder(
         )
         {
             sha.AppendData(System.Text.Encoding.UTF8.GetBytes(file));
-            sha.AppendData(files.File.ReadAllBytes(files.Path.Combine(packFolder, file)));
+            using var stream = files.File.OpenRead(files.Path.Combine(packFolder, file));
+            while (stream.Read(buffer) is > 0 and var read)
+                sha.AppendData(buffer, 0, read);
         }
         return Convert.ToHexString(sha.GetHashAndReset());
     }
@@ -550,9 +612,9 @@ public sealed partial class WiiCompiledBuilder(
             logger.LogWarning(deleted.Error.Exception, "Could not clean up {Folder}", folder);
     }
 
-    private static string ReadScript()
+    private static string ReadScript(string name)
     {
-        using var stream = typeof(WiiCompiledBuilder).Assembly.GetManifestResourceStream("WiiCompiled/prepare_fkw.py")!;
+        using var stream = typeof(WiiCompiledBuilder).Assembly.GetManifestResourceStream($"WiiCompiled/{name}")!;
         using var reader = new StreamReader(stream);
         return reader.ReadToEnd();
     }

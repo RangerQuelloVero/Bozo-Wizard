@@ -7,20 +7,23 @@ using WheelWizard.Shared.Processes;
 namespace WheelWizard.ModPacks;
 
 /// <summary>
-/// Plays a mod as a program for this PC instead of in Dolphin. Such a program is made for one mod, so only some mods
-/// have one. It is a game of its own: offline, with its own options and save.
+/// Plays a mod as a program for this PC instead of in Dolphin. Such a program is made for one mod, and every mod can have
+/// one. It is a game of its own: offline, with its own options and save.
 /// </summary>
 public interface IWiiCompiledService
 {
-    /// <summary>Whether there is a WiiCompiled version of the mod at all.</summary>
-    bool IsAvailable(string modId);
+    /// <summary>Whether this PC can play with WiiCompiled at all. Which mod it is makes no difference.</summary>
+    bool IsAvailable { get; }
 
-    /// <summary>Whether the player wants WiiCompiled, for a mod that has it.</summary>
-    bool IsChosen(string modId);
+    /// <summary>Whether the player wants WiiCompiled, on a PC that can do it.</summary>
+    bool IsChosen { get; }
     void Choose(bool wiiCompiled);
 
     /// <summary>The name of the program, such as "FormulaKartWii.exe".</summary>
     string GetFileName(string modId);
+
+    /// <summary>Whether the program can also come from MKW100 itself, instead of being made here.</summary>
+    bool IsMadeElsewhere(string modId);
 
     /// <summary>The program, or null when it is not known where it is.</summary>
     string? FindGame(string modId);
@@ -37,30 +40,30 @@ public sealed class WiiCompiledService(
     IWiiCompiledBuilder builder
 ) : IWiiCompiledService
 {
-    // Where MKW100, which makes these programs, puts them.
-    internal static readonly Dictionary<string, string> Known = new(StringComparer.OrdinalIgnoreCase)
-    {
-        ["fkw"] = "play-fkw/FormulaKartWii.exe",
-    };
+    public bool IsAvailable => environment.IsWindows;
 
-    public bool IsAvailable(string modId) => environment.IsWindows && Known.ContainsKey(modId);
-
-    public bool IsChosen(string modId) => IsAvailable(modId) && settings.PLAY_WITH_WIICOMPILED.Get();
+    public bool IsChosen => IsAvailable && settings.PLAY_WITH_WIICOMPILED.Get();
 
     public void Choose(bool wiiCompiled) => settings.PLAY_WITH_WIICOMPILED.Set(wiiCompiled);
 
-    public string GetFileName(string modId) => fileSystem.Path.GetFileName(Known[modId]);
+    public string GetFileName(string modId) => fileSystem.Path.GetFileName(WiiCompiledGame.For(modId).Program);
+
+    public bool IsMadeElsewhere(string modId) => WiiCompiledGame.For(modId).HasOwnRecipe;
 
     public string? FindGame(string modId)
     {
         var chosen = settings.WIICOMPILED_GAME.Get();
         if (IsGameOf(modId, chosen))
             return chosen;
-        if (Known.ContainsKey(modId) && builder.FindGame(modId) is { } built)
+        if (builder.FindGame(modId) is { } built)
             return built;
+        if (!IsMadeElsewhere(modId))
+            return null;
         // An MKW100 folder inside or next to the launcher's needs no choosing.
         return new[] { "mkw100", "../mkw100" }
-            .Select(folder => fileSystem.Path.GetFullPath(fileSystem.Path.Combine(AppContext.BaseDirectory, folder, Known[modId])))
+            .Select(folder =>
+                fileSystem.Path.GetFullPath(fileSystem.Path.Combine(AppContext.BaseDirectory, folder, WiiCompiledGame.For(modId).Program))
+            )
             .FirstOrDefault(fileSystem.File.Exists);
     }
 
@@ -99,5 +102,5 @@ public sealed class WiiCompiledService(
     }
 
     public bool IsRunning(string modId) =>
-        IsAvailable(modId) && processes.GetProcessIds(fileSystem.Path.GetFileNameWithoutExtension(Known[modId])).Count > 0;
+        IsAvailable && processes.GetProcessIds(fileSystem.Path.GetFileNameWithoutExtension(GetFileName(modId))).Count > 0;
 }

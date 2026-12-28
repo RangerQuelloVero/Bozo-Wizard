@@ -13,7 +13,7 @@
         <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
 
         <!-- Program details -->
-        <Version>0.1.1</Version>
+        <Version>0.1.2</Version>
         <Description>A launcher for many Mario Kart Wii mods, based on Wheel Wizard</Description>
         <Copyright>GNU v3.0</Copyright>
         <Product>Bozo Wizard</Product>
@@ -79,6 +79,7 @@
     <ItemGroup Label="Embedded Resources">
         <EmbeddedResource Include="Resources\Languages\*.yml" />
         <EmbeddedResource Include="Resources\WiiCompiled\prepare_fkw.py" LogicalName="WiiCompiled/prepare_fkw.py" />
+        <EmbeddedResource Include="Resources\WiiCompiled\prepare_mod.py" LogicalName="WiiCompiled/prepare_mod.py" />
 
         <!-- Skinned 3DS Mii body used by the Mii animation player (MiiAnim.Core loads these by logical name). -->
         <EmbeddedResource Include="Features\MiiAnimation\Resources\MaleBody.glb" LogicalName="MiiAnim.Core.Assets.MaleBody.glb" />

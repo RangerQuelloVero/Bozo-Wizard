@@ -115,26 +115,38 @@ public partial class ModPacksPage : UserControl, IFullBleedPage, IPollingListene
             _ = ShowLatestAsync(selected, native);
     }
 
-    private bool IsWiiCompiled => SelectedItem is { Pack: not null } item && _wiiCompiled.IsChosen(item.Id);
+    private bool IsWiiCompiled => SelectedItem?.Pack != null && _wiiCompiled.IsChosen;
 
     private void UpdatePlayer()
     {
         if (SelectedItem is not { } item)
             return;
-        WiiCompiledChoice.IsEnabled = item.Pack != null && _wiiCompiled.IsAvailable(item.Id);
-        ToolTip.SetTip(WiiCompiledArea, _wiiCompiled.IsAvailable(item.Id) ? null : t("mod_packs.wiicompiled.unavailable"));
+        WiiCompiledChoice.IsEnabled = item.Pack != null && _wiiCompiled.IsAvailable;
+        ToolTip.SetTip(WiiCompiledArea, _wiiCompiled.IsAvailable ? null : t("mod_packs.wiicompiled.unavailable"));
         _isShowingPlayer = true;
         WiiCompiledChoice.IsChecked = IsWiiCompiled;
         DolphinChoice.IsChecked = !IsWiiCompiled;
         _isShowingPlayer = false;
 
-        // The options are Dolphin's. The button keeps its place, so the page does not move.
-        var hasOptions = item.Pack != null && !IsWiiCompiled;
+        // What MKW100 makes by itself has its options in the game. The button keeps its place, so the page does not move.
+        var hasOptions = item.Pack != null && !(IsWiiCompiled && _wiiCompiled.IsMadeElsewhere(item.Id));
         OptionsButton.IsEnabled = hasOptions;
         OptionsButton.Opacity = hasOptions ? 1 : 0;
-        _isBuildOutdated = IsWiiCompiled && _builder.IsOutdated(item.Pack!);
+        _isBuildOutdated = false;
+        if (IsWiiCompiled)
+            _ = CheckBuildAsync(item.Pack!);
         UpdatePlayState();
         UpdateOnline();
+    }
+
+    private async Task CheckBuildAsync(ModPack pack)
+    {
+        // Mods can be large, and all of it is read.
+        var isOutdated = await Task.Run(() => _builder.IsOutdated(pack));
+        if (Selected != pack || !IsWiiCompiled)
+            return;
+        _isBuildOutdated = isOutdated;
+        UpdatePlayState();
     }
 
     private void Player_Changed(object? sender, RoutedEventArgs e)
@@ -265,12 +277,12 @@ public partial class ModPacksPage : UserControl, IFullBleedPage, IPollingListene
         PlayerText.Text =
             build != null ? DescribeBuild(build.Phase)
             : dolphin != null ? dolphin.Message
-            : state == PlayState.Compilable ? DescribeCompilable()
-            : IsWiiCompiled ? t("mod_packs.wiicompiled.note")
+            : state == PlayState.Compilable ? DescribeCompilable(item)
+            : IsWiiCompiled ? t(item.Native?.NeedsRoom == true ? "mod_packs.wiicompiled.note_needs_room" : "mod_packs.wiicompiled.note")
             : item.Pack != null && _dolphin.IsMissing ? t("mod_packs.dolphin_first")
             : null;
         PlayerText.IsVisible = PlayerText.Text != null;
-        PickGameButton.IsVisible = state == PlayState.Compilable;
+        PickGameButton.IsVisible = state == PlayState.Compilable && _wiiCompiled.IsMadeElsewhere(item.Id);
         RebuildButton.IsVisible = state == PlayState.Ready && IsWiiCompiled && _isBuildOutdated && _builder.Running == null;
 
         CancelButton.IsVisible = state == PlayState.Installing && PlayButton.Percentage != null;
@@ -298,9 +310,11 @@ public partial class ModPacksPage : UserControl, IFullBleedPage, IPollingListene
             _ => t("mod_packs.wiicompiled.compiling"),
         };
 
-    private string DescribeCompilable()
+    private string DescribeCompilable(ModPackItem item)
     {
         var download = _builder.GetDownloadSize();
+        if (item.Native?.NeedsRoom == true)
+            return t("mod_packs.wiicompiled.note_needs_room");
         return download == 0
             ? t("mod_packs.wiicompiled.build_again_note")
             : t(

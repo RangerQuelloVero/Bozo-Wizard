@@ -30,6 +30,7 @@ public sealed class WiiCompiledBuilderTests
     private readonly FakeRunner _runner;
     private readonly ApplicationDataOperationGate _gate = new();
     private readonly ISettingsManager _settings = Substitute.For<ISettingsManager>();
+    private readonly IModPackLibrary _library = Substitute.For<IModPackLibrary>();
     private readonly WiiCompiledBuilder _builder;
     private readonly ModPack _pack = new("fkw", "/mods/fkw", "/mods/fkw/riivolution/fkw.xml", null!);
 
@@ -48,6 +49,7 @@ public sealed class WiiCompiledBuilderTests
             environment,
             location,
             _gate,
+            _library,
             _discs,
             _downloads,
             _runner,
@@ -84,6 +86,42 @@ public sealed class WiiCompiledBuilderTests
         Assert.Contains(_runner.Programs, line => line.Contains("reset"));
         Assert.DoesNotContain(_runner.Programs, line => line.Contains("fetch"));
         await _downloads.DidNotReceiveWithAnyArgs().DownloadAsync(default!, default!, default, default, default);
+    }
+
+    [Fact]
+    public async Task Build_MakesAnyMod_WithTheOptionsThatWereChosen()
+    {
+        var option = new RiivolutionOption("HNS", "My Stuff", ["On"], 0);
+        var document = new RiivolutionDocument
+        {
+            Title = "HNS Plus",
+            Options = [option],
+            TopLevelPaths = null,
+        };
+        var pack = new ModPack("hns-plus", "/mods/hns", "/mods/hns/riivolution/HNS.xml", document);
+        Write("/mods/hns/hns/code.bin", "code");
+        Write(pack.XmlFilePath, "xml");
+        var choices = new Dictionary<RiivolutionOption, int> { [option] = 0 };
+        _library.GetChoices(pack).Returns(choices);
+        _runner.Built = $"{Root}/mkw100-hns-plus/play-mod/WiiCompiled-hns-plus.exe";
+
+        Assert.True((await _builder.BuildAsync(pack)).IsSuccess);
+
+        Assert.NotNull(_builder.FindGame("hns-plus"));
+        Assert.Null(_builder.FindGame("fkw"));
+        Assert.Equal(["hns-plus"], _builder.GetBuiltMods());
+        Assert.Equal("code", _files.File.ReadAllText($"{Root}/pack-hns-plus/mod/hns/code.bin"));
+        Assert.Equal(
+            """{"xml":"riivolution/HNS.xml","options":[{"section":"HNS","option":"My Stuff","choice":0}]}""",
+            _files.File.ReadAllText($"{Root}/pack-hns-plus/choices.json")
+        );
+        Assert.Contains(
+            _runner.Programs,
+            line => line.Contains("prepare_mod.py") && line.EndsWith("--name=HNS Plus --program WiiCompiled-hns-plus.exe")
+        );
+        Assert.False(_builder.IsOutdated(pack));
+        choices[option] = 1;
+        Assert.True(_builder.IsOutdated(pack));
     }
 
     [Fact]
@@ -221,6 +259,7 @@ public sealed class WiiCompiledBuilderTests
     private sealed class FakeRunner(MockFileSystem files) : IProcessRunner
     {
         public List<string> Programs { get; } = [];
+        public string Built { get; set; } = WiiCompiledBuilderTests.Built;
         public string CompileOutput { get; set; } = "[mkw100] Starting 01_translator";
         public int CompileExitCode { get; set; }
         public Action? OnCompile { get; set; }

@@ -152,6 +152,7 @@ public class OnboardingShellTests
         var location = Substitute.For<IApplicationDataLocation>();
         location.DirectoryPath.Returns(fileSystem.Path.GetTempPath());
         var wiiCompiled = Substitute.For<IWiiCompiledService>();
+        wiiCompiled.IsAvailable.Returns(true);
         var page = new OnboardingPage(
             onboarding,
             Substitute.For<IManagedDolphinService>(),

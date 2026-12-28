@@ -131,7 +131,7 @@ public sealed class UninstallService(
         || nativeMods.Running != null
         || builder.Running != null
         || dolphin.Running != null
-        || WiiCompiledService.Known.Keys.Any(wiiCompiled.IsRunning);
+        || builder.GetBuiltMods().Append("fkw").Any(wiiCompiled.IsRunning);
 
     private OperationResult RemoveMods(bool keepSaves)
     {

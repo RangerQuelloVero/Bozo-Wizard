@@ -5,7 +5,7 @@ using WheelWizard.ModPacks.Views;
 namespace WheelWizard.Onboarding.Views;
 
 /// <summary>A mod in the first-run setup: installed, being installed or one press away.</summary>
-public sealed class OnboardingModItem(ModPackItem mod, bool hasWiiCompiled, bool withoutDolphin) : INotifyPropertyChanged
+public sealed class OnboardingModItem(ModPackItem mod, bool withoutDolphin) : INotifyPropertyChanged
 {
     private NativeModInstall? _running;
 
@@ -22,14 +22,8 @@ public sealed class OnboardingModItem(ModPackItem mod, bool hasWiiCompiled, bool
                 ? $"{t("mod_packs.installing")} {percentage}%"
                 : t("mod_packs.installing")
             : mod.Pack == null
-                ? t(NeedsDolphin ? "onboarding.mod_available_dolphin" : "onboarding.mod_available")
-                : NeedsDolphin
-                    ? t("onboarding.mod_installed_dolphin")
-                    : hasWiiCompiled
-                        ? t(withoutDolphin ? "onboarding.mod_installed_build" : "onboarding.mod_installed_wiicompiled")
-                        : t("onboarding.mod_installed");
-
-    private bool NeedsDolphin => withoutDolphin && !hasWiiCompiled;
+                ? t("onboarding.mod_available")
+                : t(withoutDolphin ? "onboarding.mod_installed_build" : "onboarding.mod_installed");
 
     public void Update(NativeModInstall? running)
     {

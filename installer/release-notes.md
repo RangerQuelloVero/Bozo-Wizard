@@ -1,7 +1,8 @@
 Beta, for testing. Windows 10 and 11, 64 bit.
 
-**New:** the setup guide takes your Miis and Mario Kart Wii progress straight from a `nand.bin` file, the backup of a Wii made
-with BootMii. That file holds the keys of your console, so never send it to anyone.
+**New:** every mod can be compiled with WiiCompiled, not just one. Pick WiiCompiled below Play, then Compile. Mods with a
+code loader the launcher does not know say so instead. HNS Plus compiles, but its races only start in online rooms, so to play
+it you still need Dolphin.
 
 - **BozoWizard-Setup.exe** installs it in Program Files and the Start menu.
 - **BozoWizard-Portable.zip** needs no installation: unpack it and open `BozoWizard.exe`.
@@ -16,8 +17,9 @@ report its problems to the Wheel Wizard team.
 
 Beta, per fare prove. Windows 10 e 11, 64 bit.
 
-**Novità:** la guida iniziale prende Mii e progressi di Mario Kart Wii direttamente da un file `nand.bin`, il backup di una Wii
-fatto con BootMii. Quel file contiene le chiavi della tua console, quindi non mandarlo a nessuno.
+**Novità:** ogni mod si può compilare con WiiCompiled, non più una sola. Scegli WiiCompiled sotto Gioca, poi Compila. Se una
+mod carica il suo codice in un modo che il launcher non conosce, te lo dice. HNS Plus si compila, ma le sue gare partono solo
+nelle stanze online: per giocarci serve ancora Dolphin.
 
 - **BozoWizard-Setup.exe** lo installa in Programmi e nel menu Start.
 - **BozoWizard-Portable.zip** non si installa: estrailo e apri `BozoWizard.exe`.

@@ -32,14 +32,28 @@ public sealed class WiiCompiledServiceTests
     }
 
     [Fact]
-    public void Choice_OnlyCountsForModsThatHaveAWiiCompiledVersion()
+    public void Choice_OnlyCountsOnWindows()
     {
-        Assert.False(_service.IsChosen("fkw"));
+        Assert.False(_service.IsChosen);
         _service.Choose(true);
-        Assert.True(_service.IsChosen("fkw"));
-        Assert.False(_service.IsChosen("hns-plus"));
+        Assert.True(_service.IsChosen);
         _environment.IsWindows.Returns(false);
-        Assert.False(_service.IsChosen("fkw"));
+        Assert.False(_service.IsChosen);
+    }
+
+    [Fact]
+    public void EveryMod_HasAProgramOfItsOwn()
+    {
+        Assert.Equal("FormulaKartWii.exe", _service.GetFileName("fkw"));
+        Assert.Equal("WiiCompiled-hns-plus.exe", _service.GetFileName("hns-plus"));
+        string[] ids = ["my mod", "my.mod", "my-mod", "マリオ"];
+        Assert.Equal(ids.Length, ids.Select(_service.GetFileName).Distinct().Count());
+        foreach (var id in ids)
+        {
+            var key = WiiCompiledGame.For(id).Key;
+            Assert.Matches("^[a-z0-9_-]+$", key);
+            Assert.Equal(key, WiiCompiledGame.For(key).Key);
+        }
     }
 
     [Fact]

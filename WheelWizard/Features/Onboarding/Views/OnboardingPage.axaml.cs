@@ -175,8 +175,8 @@ public partial class OnboardingPage : UserControl, IBlockingPage, IFullBleedPage
             Step.Game => (1, t("onboarding.game_title"), t("onboarding.game_body")),
             Step.Dolphin => (
                 2,
-                t(HasWiiCompiledMods ? "onboarding.dolphin_title" : "onboarding.dolphin_only_title"),
-                t(HasWiiCompiledMods ? "onboarding.dolphin_body" : "onboarding.dolphin_only_body")
+                t(_wiiCompiled.IsAvailable ? "onboarding.dolphin_title" : "onboarding.dolphin_only_title"),
+                t(_wiiCompiled.IsAvailable ? "onboarding.dolphin_body" : "onboarding.dolphin_only_body")
             ),
             Step.DolphinMissingExtension => (
                 2,
@@ -455,7 +455,7 @@ public partial class OnboardingPage : UserControl, IBlockingPage, IFullBleedPage
         var isSet = _settings.PathsSetupCorrectly();
         FoundTile.IsVisible = isSet || _detectedDolphin is not null;
         FoundTile.Classes.Set("Chosen", isSet && !_withoutDolphin);
-        WiiCompiledTile.IsVisible = HasWiiCompiledMods;
+        WiiCompiledTile.IsVisible = _wiiCompiled.IsAvailable;
         // It is made from the code of the European game.
         WiiCompiledTile.IsEnabled = _isEuropean;
         WiiCompiledTile.Classes.Set("Chosen", _withoutDolphin);
@@ -696,16 +696,9 @@ public partial class OnboardingPage : UserControl, IBlockingPage, IFullBleedPage
 
     #region Mods
 
-    /// <summary>Without a mod to use it with, WiiCompiled is a choice that leads nowhere.</summary>
-    private bool HasWiiCompiledMods =>
-        OperatingSystem.IsWindows() && ModPackItem.List(_library.GetPacks()).Any(mod => _wiiCompiled.IsAvailable(mod.Id));
-
     private void ShowMods()
     {
-        ModsList.ItemsSource = ModPackItem
-            .List(_library.GetPacks())
-            .Select(mod => new OnboardingModItem(mod, _wiiCompiled.IsAvailable(mod.Id), _withoutDolphin))
-            .ToArray();
+        ModsList.ItemsSource = ModPackItem.List(_library.GetPacks()).Select(mod => new OnboardingModItem(mod, _withoutDolphin)).ToArray();
         UpdateModInstall();
     }
 
