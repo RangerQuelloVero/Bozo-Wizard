@@ -1,37 +1,57 @@
-# Bozo Wizard
-
 > **Bozo Wizard is a fork of [Wheel Wizard](https://github.com/TeamWheelWizard/WheelWizard)**, modified since December 2026
 > and licensed under the same [GPL v3](LICENSE). It is a separate project, not made or supported by the Wheel Wizard team.
 > See [where it comes from](#where-it-comes-from).
 
-One launcher for many Mario Kart Wii mods. Add a mod, press Play: no folders to sort out, no Dolphin settings to look up.
-Every mod works the same way, and an author does not have to prepare anything for it.
+# Bozo Wizard
 
-## What it does
+**Bozo Wizard** is a launcher designed to simplify and speed up playing **Mario Kart Wii** mods on Dolphin. It eliminates the hassle of manually managing `.xml` and `.json` files, centralizing launching, mod management, and online features into a single interface built for quality of life.
 
-- **Mods:** add a mod from an archive or a folder, choose its options and start it in Dolphin. Updating a mod keeps its
-  options and saves.
-- **Native mods:** offered by the launcher itself, installed and updated in one click from their author's GitHub releases.
-  The first one is [HNS Plus](https://github.com/NITROBOZO/HNS-Plus). The list is in
-  `WheelWizard/Features/ModPacks/Native/NativeMod.cs`; the release needs an archive whose checksum GitHub publishes.
-- **Dolphin or WiiCompiled:** a mod that also exists as a program for the PC can be played with either, with the switch
-  below Play. The program comes from [MKW100](https://github.com/vinichenzo279-wq/mkw100), for now only for FKW, on Windows
-  and with the European game. It is offline and has its own options and save. Compile on the mod's page makes it: the
-  launcher downloads what it needs into its own folder, installs nothing in Windows and can stop and continue later. The
-  steps and the pinned versions are in `WheelWizard/Features/ModPacks/WiiCompiled`.
-- **Matches:** who is online, which rooms are open and which friends are in them, for mods that play on WiiLink.
-  A mod that supports it can be started straight into a chosen room.
-- **Miis and licences:** edit your Miis and see the licences of the mod you picked.
-- **Saves:** every mod has its own, in `ModPackSaves`. It starts as a copy of the game's save, which is never changed; a
-  native mod with its own server starts empty.
-- **First start:** a short guide asks for the game, installs Dolphin for you or uses the one you already have, brings your
-  Miis and progress if you want them, and adds your first mods. Who picks WiiCompiled needs no Dolphin;
-  the launcher installs it later by itself, when Dolphin is chosen or a mod needs it. You can run it again from Settings.
+![Bozo Wizard Banner](path/to/your/banner.png)
 
-- **Updates:** at start the launcher looks for a newer version of itself on this repository's releases. Settings → Updates
-  shows the launcher and every installed mod, and updates them. Downloads are only used when their checksum matches.
-- **Uninstalling:** Settings → Uninstall removes only the mods, also the settings, or everything. Saves and Miis are kept
-  unless you say otherwise. Your game and your own Dolphin are never touched.
+---
+
+## Key Features
+
+### Mod Hub & Manager
+* **Native Mods (Curated Library):** A hand-picked selection of mods curated and maintained by the team, featuring both community favorites and more niche, unusual, and interesting packs worth trying.
+* **Custom / Out-of-Catalog Mods (Riivolution Support):** Missing your favorite mod? No problem. You can manually import its **Riivolution** (`.xml`) file and still enjoy the convenience of managing and launching it straight through the launcher.
+
+### Dolphin Quality of Life
+* **Zero manual setup:** No more juggling loose `.xml` and `.json` files inside Dolphin.
+* **Quick online access:** Jump directly into public rooms and friends' rooms.
+* **My Stuff management:** Streamlined organization of your *My Stuff* folder for custom content and add-ons.
+
+---
+
+## Roadmap / Coming Soon
+
+- [ ] New management and customization features
+- [ ] Expanding the native mod library
+- [ ] *[Add other planned features here]*
+
+---
+
+## Requirements & Installation
+
+> *Complete this section based on your project's tech stack.*
+
+1. Download the latest release from the [Releases](https://github.com/RangerQuelloVero/Bozo-Wizard/releases) page.
+2. Extract the archive and run the **Bozo Wizard** executable.
+3. On first launch, set the path to **Dolphin** and your Mario Kart Wii ISO/WBFS.
+
+---
+
+## Quick Start
+
+1. Pick a mod from the **Native Mods** library, or import a **Riivolution** file under **Custom Mods**.
+2. Configure any extra options (e.g., *My Stuff*).
+3. Launch the game or join a public or friends' room directly.
+
+---
+
+## Contributing
+
+Bug reports, suggestions, and pull requests are always welcome. Open an [Issue](https://github.com/RangerQuelloVero/Bozo-Wizard/issues) to suggest a new native mod or improvement.
 
 ## Getting it
 
