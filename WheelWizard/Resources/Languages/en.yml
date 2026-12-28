@@ -411,6 +411,7 @@ en:
       hide_players: "Hide players"
       join: "Join"
       private: "Private room"
+      wiicompiled_note: "WiiCompiled cannot enter these rooms: pick Dolphin to play in them."
       private_note: "Private rooms are entered from the game: start the mod and, among your friends, join their room."
       join_note: "Join starts the mod. In the game, go online and look for a VS race: it only looks for the room you picked for about 3 minutes, then for any other. You get in once a race starts."
       mirror: "Mirror"

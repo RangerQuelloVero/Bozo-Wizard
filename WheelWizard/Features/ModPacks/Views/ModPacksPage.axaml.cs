@@ -237,8 +237,8 @@ public partial class ModPacksPage : UserControl, IFullBleedPage
         UpdatePlayState();
     }
 
-    // Without Dolphin the game is played offline.
-    private void UpdateRooms() => _rooms.Show(IsWiiCompiled ? null : Selected);
+    // Without Dolphin the rooms can be looked at, not entered.
+    private void UpdateRooms() => _rooms.Show(Selected, IsWiiCompiled);
 
     /// <summary>The picture of the mod gets smaller while its rooms are under it.</summary>
     private void MakeRoom(bool hasRooms)

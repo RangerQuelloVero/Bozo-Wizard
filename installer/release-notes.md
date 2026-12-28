@@ -1,7 +1,6 @@
 Beta, for testing. Windows 10 and 11, 64 bit.
 
-**New:** looking for updates of the launcher no longer runs into GitHub's hourly limit, which could leave a new version
-unnoticed.
+**New:** rooms stay in sight when WiiCompiled is picked. It cannot enter them: pick Dolphin to play in them.
 
 - **BozoWizard-Setup.exe** installs it in Program Files and the Start menu.
 - **BozoWizard-Portable.zip** needs no installation: unpack it and open `BozoWizard.exe`.
@@ -16,8 +15,7 @@ report its problems to the Wheel Wizard team.
 
 Beta, per fare prove. Windows 10 e 11, 64 bit.
 
-**Novità:** la ricerca degli aggiornamenti del launcher non si ferma più per il limite orario di GitHub, che poteva non
-far comparire una versione nuova.
+**Novità:** le stanze restano visibili anche con WiiCompiled selezionato. Da lì non si entra: per giocarci scegli Dolphin.
 
 - **BozoWizard-Setup.exe** lo installa in Programmi e nel menu Start.
 - **BozoWizard-Portable.zip** non si installa: estrailo e apri `BozoWizard.exe`.

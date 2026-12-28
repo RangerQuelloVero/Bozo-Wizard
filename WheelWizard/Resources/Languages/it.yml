@@ -400,6 +400,7 @@ it:
       hide_players: "Nascondi giocatori"
       join: "Entra"
       private: "Stanza privata"
+      wiicompiled_note: "Con WiiCompiled non si entra in queste stanze: per giocarci scegli Dolphin."
       private_note: "Le stanze private si raggiungono dal gioco: avvia la mod e, tra gli amici, entra nella sua stanza."
       join_note: "Entra avvia la mod. Nel gioco vai online e cerca una gara VS: per circa 3 minuti cerca solo la stanza scelta, poi una qualsiasi. Si entra quando comincia una gara."
       mirror: "Specchio"

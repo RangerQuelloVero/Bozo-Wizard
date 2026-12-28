@@ -22,6 +22,7 @@ public partial class RoomsPanel : UserControl, IPollingListener
     private readonly DispatcherTimer _runningTimer;
     private ModPack? _selected;
     private bool _isShown;
+    private bool _isOffline;
     private bool _isStarting;
 
     public ObservableCollection<GameItem> Games { get; } = [];
@@ -45,8 +46,10 @@ public partial class RoomsPanel : UserControl, IPollingListener
     public event Action<bool>? RoomsShown;
 
     /// <summary>Shows the rooms of that mod, or nothing for one that is not played online.</summary>
-    public void Show(ModPack? pack)
+    /// <param name="isOffline">What it would be played with cannot reach them, so they are only to look at.</param>
+    public void Show(ModPack? pack, bool isOffline)
     {
+        _isOffline = isOffline;
         _selected = pack != null && ModPackOnlineInfo.For(pack) != null ? pack : null;
         _isShown = _selected != null;
         // Only mods the launcher knows the server of.
@@ -85,7 +88,8 @@ public partial class RoomsPanel : UserControl, IPollingListener
         SummaryText.Text =
             _selected != null && ModPackOnlineInfo.For(_selected) is { } info ? ModPackOnlineText.Summarize(status, info) : "";
         NoteText.Text =
-            Games.Any(game => game.HostId != null) ? t("mod_packs.games.join_note")
+            _isOffline && (Games.Count > 0 || FriendGames.Count > 0) ? t("mod_packs.games.wiicompiled_note")
+            : Games.Any(game => game.HostId != null) ? t("mod_packs.games.join_note")
             : Games.Any(game => game.IsPrivate) ? t("mod_packs.games.private_note")
             : null;
         NoteText.IsVisible = NoteText.Text != null;
@@ -99,7 +103,9 @@ public partial class RoomsPanel : UserControl, IPollingListener
     {
         items.Clear();
         foreach (var game in games)
-            items.Add(new(game, _expanded.Contains(game.Room.Id), CanStart, game.Pack != null && _launch.CanChooseRoom(game.Pack)));
+            items.Add(
+                new(game, _expanded.Contains(game.Room.Id), CanStart, !_isOffline && game.Pack != null && _launch.CanChooseRoom(game.Pack))
+            );
     }
 
     private void UpdateCanStart()
