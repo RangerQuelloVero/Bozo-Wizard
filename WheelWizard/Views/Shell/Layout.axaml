@@ -38,7 +38,7 @@
                                      VerticalAlignment="Center" Text="{loc:T action.update}" Click="UpdateButton_OnClick" />
             <StackPanel Grid.Column="2" x:Name="NavigationTabs" Orientation="Horizontal" Spacing="20" HorizontalAlignment="Right">
                 <shellControls:NavigationTab Text="{loc:T mod_packs.title}" PageType="{x:Type modPacks:ModPacksPage}" IsChecked="True" />
-                <shellControls:NavigationTab Text="{loc:T mod_packs.games.title}" PageType="{x:Type modPacks:GamesPage}" />
+                <shellControls:NavigationTab Text="{loc:T friends.title}" PageType="{x:Type modPacks:FriendsPage}" />
                 <shellControls:NavigationTab Text="{loc:T page_title.my_miis}" PageType="{x:Type miis:MiiListPage}" />
                 <shellControls:NavigationTab Text="{loc:T page_title.settings}" PageType="{x:Type settingViews:SettingsPage}" />
                 <components:ActionButton x:Name="MoreButton" Text="{loc:T category.other}" Variant="Label" Classes="NavigationMenu"

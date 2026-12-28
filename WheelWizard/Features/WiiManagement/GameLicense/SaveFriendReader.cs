@@ -1,14 +1,22 @@
 using System.IO.Abstractions;
+using System.Text;
 using Microsoft.Extensions.Logging;
 using WheelWizard.Shared.Binary;
 
 namespace WheelWizard.WiiManagement.GameLicense;
 
-/// <summary>The friends in the saves of the mods that play on WiiLink.</summary>
+/// <summary>A friend added inside the game, with the name of their Mii once the game has seen it.</summary>
+public sealed record SaveFriend(uint ProfileId, string Name, bool OwnServer = false);
+
+/// <summary>The friends in the saves of the mods that play online.</summary>
 public interface ISaveFriendReader
 {
     /// <summary>The friends of every license, in every mod and region. Never changes the save.</summary>
+    /// <summary>Those found on WiiLink.</summary>
     IReadOnlySet<uint> ReadProfileIds();
+
+    /// <summary>The friends of every server, each once per server.</summary>
+    IReadOnlyList<SaveFriend> ReadFriends();
 }
 
 public sealed class SaveFriendReader(IFileSystem fileSystem, IGameSaves saves, ILogger<SaveFriendReader> logger) : ISaveFriendReader
@@ -17,10 +25,20 @@ public sealed class SaveFriendReader(IFileSystem fileSystem, IGameSaves saves, I
     private const int FriendsOffset = 0x56D0;
     private const int FriendSize = 0x1C0;
 
-    public IReadOnlySet<uint> ReadProfileIds()
+    // The Mii of a friend starts at 0x1A, its name two bytes further.
+    private const int MiiNameOffset = 0x1C;
+    private const int MiiNameLength = 20;
+
+    public IReadOnlySet<uint> ReadProfileIds() =>
+        ReadFriends().Where(friend => !friend.OwnServer).Select(friend => friend.ProfileId).ToHashSet();
+
+    public IReadOnlyList<SaveFriend> ReadFriends() =>
+        [.. Read(saves.GetWiiLinkSaveFilePaths(), false), .. Read(saves.GetOwnServerSaveFilePaths(), true)];
+
+    private IEnumerable<SaveFriend> Read(IReadOnlyList<string> paths, bool ownServer)
     {
-        var friends = new HashSet<uint>();
-        foreach (var path in saves.GetWiiLinkSaveFilePaths())
+        var friends = new Dictionary<uint, string>();
+        foreach (var path in paths)
         {
             try
             {
@@ -32,7 +50,7 @@ public sealed class SaveFriendReader(IFileSystem fileSystem, IGameSaves saves, I
                 logger.LogWarning(exception, "Could not read the friends in {Path}", path);
             }
         }
-        return friends;
+        return friends.Select(friend => new SaveFriend(friend.Key, friend.Value.Length > 0 ? friend.Value : "Mii", ownServer));
     }
 
     // The game may be running, and must stay able to save.
@@ -46,7 +64,7 @@ public sealed class SaveFriendReader(IFileSystem fileSystem, IGameSaves saves, I
         return data;
     }
 
-    private static void AddFriends(byte[] save, HashSet<uint> friends)
+    private static void AddFriends(byte[] save, Dictionary<uint, string> friends)
     {
         if (!save.AsSpan().StartsWith("RKSD0006"u8))
             return;
@@ -59,7 +77,12 @@ public sealed class SaveFriendReader(IFileSystem fileSystem, IGameSaves saves, I
             {
                 var entry = offset + FriendsOffset + i * FriendSize;
                 if (IsFriendAdded(save, entry) && BigEndianBinary.BufferToUint32(save, entry + 4) is > 0 and var id)
-                    friends.Add(id);
+                {
+                    // Until the game has downloaded a friend's Mii, another license may already know the name.
+                    var name = Encoding.BigEndianUnicode.GetString(save, entry + MiiNameOffset, MiiNameLength).Split('\0')[0].Trim();
+                    if (!friends.TryGetValue(id, out var known) || known.Length == 0)
+                        friends[id] = name;
+                }
             }
         }
     }

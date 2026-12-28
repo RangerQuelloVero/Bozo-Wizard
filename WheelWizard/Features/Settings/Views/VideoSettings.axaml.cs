@@ -3,6 +3,7 @@ using Avalonia.Interactivity;
 using WheelWizard.Settings;
 using WheelWizard.Settings.Types;
 using WheelWizard.Shared.MessageTranslations;
+using WheelWizard.Views.Shell.Navigation;
 
 namespace WheelWizard.Settings.Views;
 
@@ -24,13 +25,14 @@ public partial class VideoSettings : UserControl
 
     private ISettingsManager SettingsService { get; }
 
-    public VideoSettings(ISettingsManager settingsService)
+    public VideoSettings(ISettingsManager settingsService, IPageFactory pages)
     {
         SettingsService = settingsService;
         InitializeComponent();
         _settingsAreDisabled = !SettingsService.PathsSetupCorrectly();
         DisabledWarningText.IsVisible = _settingsAreDisabled;
         VideoBorder.IsEnabled = !_settingsAreDisabled;
+        NandHost.Content = pages.Create<NandSettings>();
 
         foreach (var resolution in ResolutionOptions)
             ResolutionDropdown.Items.Add(resolution);

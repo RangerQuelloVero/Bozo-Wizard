@@ -1,0 +1,34 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:WheelWizard.Localization"
+             xmlns:components1="clr-namespace:WheelWizard.Views.Components"
+             x:Class="WheelWizard.Settings.Views.NandSettings">
+    <Border Classes="SettingsBlockStyle SettingsRowStyle SettingsRowSingle">
+        <Grid ColumnDefinitions="*,Auto,Auto" MinHeight="40">
+            <StackPanel Grid.Column="0" Margin="0,0,16,0" Spacing="3" VerticalAlignment="Center">
+                <components1:FormFieldLabel Text="{loc:T option.wii_nand}" />
+                <SelectableTextBlock x:Name="NandValueText" Classes="TinyText" TextWrapping="Wrap" />
+            </StackPanel>
+            <components1:ActionButton Grid.Column="1"
+                                      x:Name="NandChangeButton"
+                                      Tone="Secondary"
+                                      Size="Compact"
+                                      Text="{loc:T action.change}"
+                                      IconData="{StaticResource Pen}"
+                                      VerticalAlignment="Center"
+                                      Click="NandChange_OnClick" />
+            <components1:ActionButton Grid.Column="2"
+                                      x:Name="NandOpenButton"
+                                      Tone="Secondary"
+                                      Size="Compact"
+                                      Text=""
+                                      IconData="{StaticResource Folder}"
+                                      ToolTip.Tip="{loc:T action.open}"
+                                      ToolTip.Placement="Top"
+                                      ToolTip.ShowDelay="50"
+                                      Margin="6,0,0,0"
+                                      VerticalAlignment="Center"
+                                      Click="NandOpen_OnClick" />
+        </Grid>
+    </Border>
+</UserControl>

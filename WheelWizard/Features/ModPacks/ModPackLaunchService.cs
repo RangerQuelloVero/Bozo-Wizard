@@ -37,7 +37,8 @@ public sealed class ModPackLaunchService(
     IDolphinLaunchService dolphin,
     IDolphinOnDemand dolphinOnDemand,
     IWiiRemoteConfigurationService remotes,
-    IProcessLauncher processes
+    IProcessLauncher processes,
+    IWiiCompiledService wiiCompiled
 ) : IModPackLaunchService
 {
     private static readonly JsonSerializerOptions JsonOptions = new()
@@ -107,6 +108,8 @@ public sealed class ModPackLaunchService(
             // Also without a room, as the file still holds the one from last time.
             if (RoomChoice.IsSupported(fileSystem, pack))
                 RoomChoice.Write(fileSystem, pack, roomHostId);
+            // What was played without Dolphin comes along.
+            wiiCompiled.SyncSave(pack.Id);
             WriteDescriptor(pack, saves.Prepare(pack));
             var batch = settings.Get<bool>(settings.LAUNCH_WITH_DOLPHIN) ? "" : "-b ";
             var descriptor = ShellQuoting.QuoteArgument(fileSystem.Path.GetFullPath(paths.LaunchJsonFilePath), environment.IsWindows);

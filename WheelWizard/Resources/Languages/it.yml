@@ -143,6 +143,7 @@ it:
     creator_name_less11: Il nome dell'autore deve essere lungo al massimo 10 caratteri.
     name_must_between: I nomi devono essere lunghi tra i 3 e i 10 caratteri.
   helper_text:
+    nand_needs_user_folder: "Scegli prima la cartella utente di Dolphin."
     30_fps: Questa impostazione forzerà il gioco a girare a 30FPS (di default è 60)
     enable_animations: Questa impostazione abiliterà le animazioni nell'applicazione
       Bozo Wizard
@@ -187,6 +188,7 @@ it:
   list_title:
     miis: Mii
   message_error:
+    nand_empty: "In questo backup non ci sono Mii né progressi di Mario Kart Wii: non è stato cambiato niente."
     save_in_use:
       extra: "Chiudi Dolphin prima di cambiare una patente: il gioco riscrive il salvataggio e annullerebbe la modifica."
     failed_change_mii:
@@ -365,6 +367,26 @@ it:
     no_other_miis:
       title: "Nessun Mii trovato"
       extra: "Non ci sono altri Mii da scegliere."
+  friends:
+    title: "Amici"
+    name: "Nome"
+    code: "Codice amico"
+    add: "Aggiungi"
+    remove: "Togli dagli amici"
+    remove_question: "Togliere %{name} dalla lista? Viene tolto anche dagli amici nel gioco."
+    empty: "Ancora nessuno. Aggiungi un amico con il suo codice: lo vedrai qui quando è in una stanza, con qualunque mod."
+    note: "Si vede chi è in una stanza su WiiLink o sul server di HNS+. Aggiungere un amico lo scrive anche nelle patenti delle mod del server scelto."
+    not_in_room: "Non è in nessuna stanza"
+    from_game: "aggiunto nel gioco"
+    name_missing: "Scrivi un nome."
+    code_invalid: "Questo codice amico non è valido. Controlla le 12 cifre."
+    already_added: "Questo codice è già nella lista."
+    save_failed: "Impossibile salvare la lista: %{error}"
+    game_added: "Aggiunto anche nel gioco. Risulta confermato quando anche l'altra persona aggiunge il tuo codice."
+    game_failed: "Aggiunto alla lista, ma non nel gioco: %{error}"
+    game_open: "chiudi Dolphin e riprova."
+    game_full: "la lista amici del gioco è piena."
+    no_license: "serve una patente già andata online: entra online una volta con una mod di questo server."
   mod_packs:
     add: 'Aggiungi mod'
     disabled: 'Disattivato'
@@ -377,6 +399,8 @@ it:
       full: "Piena"
       hide_players: "Nascondi giocatori"
       join: "Entra"
+      private: "Stanza privata"
+      private_note: "Le stanze private si raggiungono dal gioco: avvia la mod e, tra gli amici, entra nella sua stanza."
       join_note: "Entra avvia la mod. Nel gioco vai online e cerca una gara VS: per circa 3 minuti cerca solo la stanza scelta, poi una qualsiasi. Si entra quando comincia una gara."
       mirror: "Specchio"
       no_mods: "Aggiungi una mod che si gioca online, come FKW, per vedere le sue partite."
@@ -456,7 +480,7 @@ it:
       close_title: "Chiudere mentre compilo?"
       close_extra: "Si ferma, e riparte da quello che è già fatto quando premi di nuovo Compila."
       missing: "%{file} non c'è. Prima va compilato."
-      note: "Offline, con un suo salvataggio. Opzioni nel gioco con F10."
+      note: "Offline, con i tuoi Mii e il salvataggio di questa mod. Opzioni con F10."
       note_needs_room: "Funzionano solo i menu: le gare di questa mod partono solo nelle stanze online, quindi con Dolphin."
       pick: "Scegli %{file}"
       unavailable: "WiiCompiled funziona solo su Windows"
@@ -469,6 +493,9 @@ it:
       unavailable: "Non riesco a trovare la mod su GitHub. Controlla la connessione a internet e riprova."
       damaged: "Il file scaricato è danneggiato. Riprova."
   option:
+    wii_nand: "NAND della Wii"
+    nand_folder: "Cartella"
+    nand_file: "File nand.bin"
     dolphin_emulator_exe: Eseguibile Emulatore Dolphin
     dolphin_user_path: Cartella dell'Utente Dolphin
     enable_animations: Attiva le animazioni
@@ -511,6 +538,10 @@ it:
     updating_dolphin: "Aggiornando l'emulatore Dolphin"
     retrying: "Riprovo... Tentativo %{attempt}"
   question:
+    use_nand:
+      title: "Usare questa NAND?"
+      copy: "La NAND di adesso viene sostituita. Quella vecchia resta da parte, accanto alla nuova, con 'old' nel nome."
+      link: "Il tuo Dolphin userà e modificherà direttamente la cartella che hai scelto."
     apply_scale:
       extra: Questa modifica si ripristinerà in %{remainingTime} a meno che tu decida
         di mantenerla.

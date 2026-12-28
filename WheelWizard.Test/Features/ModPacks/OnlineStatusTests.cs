@@ -8,6 +8,7 @@ using Refit;
 using Testably.Abstractions;
 using WheelWizard.Dolphin.Paths;
 using WheelWizard.ModPacks.Domain;
+using WheelWizard.ModPacks.Friends;
 using WheelWizard.ModPacks.Online;
 using WheelWizard.ModPacks.Views;
 using WheelWizard.Shared;
@@ -40,12 +41,16 @@ public sealed class OnlineStatusTests : IDisposable
             Directory.Delete(_root, true);
     }
 
-    private static OnlineStatusService Create(string? groups, string? stats, params uint[] friendIds)
+    private static OnlineStatusService Create(string? groups, string? stats, params uint[] friendIds) =>
+        Create(groups, stats, null, friendIds);
+
+    private static OnlineStatusService Create(string? groups, string? stats, string? ownGroups, uint[] friendIds)
     {
-        var friends = Substitute.For<ISaveFriendReader>();
-        friends.ReadProfileIds().Returns(friendIds.ToHashSet());
+        var friends = Substitute.For<IFriendList>();
+        friends.GetFriends().Returns([new Friend("friend", friendIds, true)]);
         return new(
-            new HttpApiCaller(groups, stats),
+            new HttpApiCaller<IWiiLinkApi>(groups, stats),
+            new HttpApiCaller<IBozoWfcApi>(ownGroups, ownGroups == null ? null : "{}"),
             friends,
             Substitute.For<IPollingScheduler>(),
             TimeProvider.System,
@@ -62,6 +67,20 @@ public sealed class OnlineStatusTests : IDisposable
         service.Start();
         await updated.Task.WaitAsync(TimeSpan.FromSeconds(10));
         return service;
+    }
+
+    [Fact]
+    public async Task HnsPlus_CountsTheFriendRoomsOfItsOwnServer_AndOnlyThose()
+    {
+        const string own =
+            """[{"id":"HHHHHH","game":"mariokartwii","created":"2026-12-28T20:00:00Z","type":"private","suspend":true,"host":"0","players":{"0":{"count":"1","pid":"60","name":"f"}}}]""";
+        using var service = await StartAsync(Create(Groups, "{}", own, [60]));
+        var status = service.Status!;
+
+        var room = Assert.Single(status.RoomsOf(new((string?)null, OwnServer: true)));
+        Assert.Equal("HHHHHH", room.Id);
+        Assert.True(room.HasFriend);
+        Assert.DoesNotContain(status.RoomsOf(new("20045")), other => other.OwnServer);
     }
 
     [Fact]
@@ -194,15 +213,16 @@ public sealed class OnlineStatusTests : IDisposable
     }
 
     /// <summary>Runs the real API definition, so its addresses and JSON are covered as well.</summary>
-    private sealed class HttpApiCaller(string? groups, string? stats) : HttpMessageHandler, IApiCaller<IWiiLinkApi>
+    private sealed class HttpApiCaller<TApi>(string? groups, string? stats) : HttpMessageHandler, IApiCaller<TApi>
+        where TApi : class
     {
-        public async Task<OperationResult<TResult>> CallApiAsync<TResult>(Expression<Func<IWiiLinkApi, Task<TResult>>> apiCall)
+        public async Task<OperationResult<TResult>> CallApiAsync<TResult>(Expression<Func<TApi, Task<TResult>>> apiCall)
         {
             using var client = new HttpClient(this, false) { BaseAddress = new("https://api.example") };
             var settings = new RefitSettings(new SystemTextJsonContentSerializer(new(JsonSerializerDefaults.Web)));
             try
             {
-                return await apiCall.Compile()(RestService.For<IWiiLinkApi>(client, settings));
+                return await apiCall.Compile()(RestService.For<TApi>(client, settings));
             }
             catch (Exception exception)
             {

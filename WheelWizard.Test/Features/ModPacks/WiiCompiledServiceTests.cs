@@ -15,6 +15,7 @@ public sealed class WiiCompiledServiceTests
     private readonly IRuntimeEnvironment _environment = Substitute.For<IRuntimeEnvironment>();
     private readonly IProcessLauncher _processes = Substitute.For<IProcessLauncher>();
     private readonly IWiiCompiledBuilder _builder = Substitute.For<IWiiCompiledBuilder>();
+    private readonly IWiiCompiledSaveSync _saveSync = Substitute.For<IWiiCompiledSaveSync>();
     private readonly WiiCompiledService _service;
 
     public WiiCompiledServiceTests()
@@ -25,7 +26,7 @@ public sealed class WiiCompiledServiceTests
         _environment.IsWindows.Returns(true);
         _processes.GetProcessIds(Arg.Any<string>()).Returns([]);
         _builder.FindGame(Arg.Any<string>()).Returns((string?)null);
-        _service = new(settings, _files, _environment, _processes, _builder);
+        _service = new(settings, _files, _environment, _processes, _builder, _saveSync);
         _files.Directory.CreateDirectory("/games/play-fkw");
         _files.File.WriteAllText(Game, "");
         _files.File.WriteAllText("/games/WiiCompiled.exe", "");
@@ -92,6 +93,7 @@ public sealed class WiiCompiledServiceTests
         _service.SetGame("fkw", Game);
 
         Assert.True(_service.Launch("fkw").IsSuccess);
+        _saveSync.Received(1).Sync("fkw", Game);
         _processes.GetProcessIds("FormulaKartWii").Returns([7]);
         Assert.True(_service.IsRunning("fkw"));
         Assert.True(_service.Launch("fkw").IsSuccess);

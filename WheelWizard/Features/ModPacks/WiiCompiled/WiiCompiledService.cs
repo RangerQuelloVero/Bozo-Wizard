@@ -8,7 +8,7 @@ namespace WheelWizard.ModPacks;
 
 /// <summary>
 /// Plays a mod as a program for this PC instead of in Dolphin. Such a program is made for one mod, and every mod can have
-/// one. It is a game of its own: offline, with its own options and save.
+/// one. It is a game of its own: offline and with its own options, but with the Miis and the mod's save of Dolphin.
 /// </summary>
 public interface IWiiCompiledService
 {
@@ -30,6 +30,9 @@ public interface IWiiCompiledService
     OperationResult SetGame(string modId, string filePath);
     OperationResult Launch(string modId);
     bool IsRunning(string modId);
+
+    /// <summary>Brings the save of the mod up to date with what was played in the program, and the other way round.</summary>
+    void SyncSave(string modId);
 }
 
 public sealed class WiiCompiledService(
@@ -37,7 +40,8 @@ public sealed class WiiCompiledService(
     IFileSystem fileSystem,
     IRuntimeEnvironment environment,
     IProcessLauncher processes,
-    IWiiCompiledBuilder builder
+    IWiiCompiledBuilder builder,
+    IWiiCompiledSaveSync saveSync
 ) : IWiiCompiledService
 {
     public bool IsAvailable => environment.IsWindows;
@@ -87,18 +91,26 @@ public sealed class WiiCompiledService(
         // Two at once would write the same save.
         if (IsRunning(modId))
             return Ok();
-        return TryCatch(
-            () =>
-                processes.Start(
-                    new()
-                    {
-                        FileName = game,
-                        // It reads its files from there.
-                        WorkingDirectory = fileSystem.Path.GetDirectoryName(game),
-                        UseShellExecute = false,
-                    }
-                )
-        );
+        return TryCatch(() =>
+        {
+            saveSync.Sync(modId, game);
+            processes.Start(
+                new()
+                {
+                    FileName = game,
+                    // It reads its files from there.
+                    WorkingDirectory = fileSystem.Path.GetDirectoryName(game),
+                    UseShellExecute = false,
+                }
+            );
+        });
+    }
+
+    public void SyncSave(string modId)
+    {
+        // While it runs, its save is still being written.
+        if (FindGame(modId) is { } game && !IsRunning(modId))
+            saveSync.Sync(modId, game);
     }
 
     public bool IsRunning(string modId) =>

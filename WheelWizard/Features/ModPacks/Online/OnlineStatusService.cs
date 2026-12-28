@@ -1,15 +1,16 @@
 using System.Globalization;
 using Microsoft.Extensions.Logging;
+using WheelWizard.ModPacks.Friends;
 using WheelWizard.Shared.Polling;
 using WheelWizard.Shared.Services;
-using WheelWizard.WiiManagement.GameLicense;
 
 namespace WheelWizard.ModPacks.Online;
 
-/// <summary>Who is playing on WiiLink. It is only started once a mod that plays there is shown.</summary>
+/// <summary>Who is playing on WiiLink and on the server of HNS Plus. It is only started once a mod that plays there is shown.</summary>
 public sealed class OnlineStatusService(
     IApiCaller<IWiiLinkApi> api,
-    ISaveFriendReader friends,
+    IApiCaller<IBozoWfcApi> ownApi,
+    IFriendList friends,
     IPollingScheduler scheduler,
     TimeProvider timeProvider,
     ILogger<OnlineStatusService> logger
@@ -25,17 +26,30 @@ public sealed class OnlineStatusService(
     {
         var groupsTask = api.CallApiAsync(wiiLink => wiiLink.GetGroupsAsync(IWiiLinkApi.MarioKartWii));
         var statsTask = api.CallApiAsync(wiiLink => wiiLink.GetStatsAsync(IWiiLinkApi.MarioKartWii));
-        var friendsTask = Task.Run(friends.ReadProfileIds, cancellationToken);
-        await Task.WhenAll(groupsTask, statsTask, friendsTask).WaitAsync(cancellationToken);
+        var ownGroupsTask = ownApi.CallApiAsync(server => server.GetGroupsAsync(IWiiLinkApi.MarioKartWii));
+        var ownStatsTask = ownApi.CallApiAsync(server => server.GetStatsAsync(IWiiLinkApi.MarioKartWii));
+        var friendsTask = Task.Run(friends.GetFriends, cancellationToken);
+        await Task.WhenAll(groupsTask, statsTask, ownGroupsTask, ownStatsTask, friendsTask).WaitAsync(cancellationToken);
         // Stop may run after the request completes but before this continuation.
         cancellationToken.ThrowIfCancellationRequested();
 
         var groups = await groupsTask;
         var stats = await statsTask;
-        var friendIds = await friendsTask;
+        var ownGroups = await ownGroupsTask;
+        var ownStats = await ownStatsTask;
+        var list = await friendsTask;
+        HashSet<uint> Ids(bool ownServer) => list.SelectMany(friend => friend.ProfileIds.Where(id => friend.Is(id, ownServer))).ToHashSet();
+        var friendIds = Ids(ownServer: false);
+        var ownFriendIds = Ids(ownServer: true);
         // The server leaves a game out of the statistics when nobody plays it.
         int? online = stats.IsSuccess ? stats.Value.GetValueOrDefault(IWiiLinkApi.MarioKartWii)?.Online ?? 0 : null;
-        Status = groups.IsSuccess ? new(online, groups.Value.Select(group => MapRoom(group, friendIds)).ToArray()) : null;
+        int? ownOnline = ownStats.IsSuccess ? ownStats.Value.GetValueOrDefault(IWiiLinkApi.MarioKartWii)?.Online ?? 0 : null;
+        OnlineRoom[] rooms =
+        [
+            .. groups.IsSuccess ? groups.Value.Select(group => MapRoom(group, friendIds)) : [],
+            .. ownGroups.IsSuccess ? ownGroups.Value.Select(group => MapRoom(group, ownFriendIds) with { OwnServer = true }) : [],
+        ];
+        Status = groups.IsSuccess || ownGroups.IsSuccess ? new(online, rooms, ownOnline, groups.IsSuccess, ownGroups.IsSuccess) : null;
         IsLoaded = true;
     }
 
@@ -56,13 +70,16 @@ public sealed class OnlineStatusService(
     private static OnlinePlayer MapPlayer(WiiLinkPlayer player, IReadOnlySet<uint> friendIds)
     {
         var name = player.Mii?.FirstOrDefault()?.Name;
-        var isFriend = ParseId(player.ProfileId) is { } id && friendIds.Contains(id);
+        var id = ParseId(player.ProfileId) ?? 0;
+        var isFriend = friendIds.Contains(id);
         return new(
             string.IsNullOrWhiteSpace(name) ? player.Name ?? "" : name,
             player.FriendCode ?? "",
             ParseInt(player.VersusRating),
             isFriend,
-            Math.Max(1, ParseInt(player.Count) ?? 1)
+            Math.Max(1, ParseInt(player.Count) ?? 1),
+            id,
+            player.Mii?.FirstOrDefault()?.Data
         );
     }
 

@@ -1,4 +1,5 @@
 using System.Text.Json;
+using WheelWizard.ModPacks.Friends;
 using WheelWizard.ModPacks.Native;
 using WheelWizard.ModPacks.Online;
 using WheelWizard.WiiManagement.GameLicense;
@@ -15,10 +16,14 @@ public static class ModPacksExtensions
         services.AddSingleton<IModPackSaves, ModPackSaves>();
         services.AddSingleton<IGameSaves>(provider => provider.GetRequiredService<IModPackSaves>());
         services.AddSingleton<IWiiCompiledBuilder, WiiCompiledBuilder>();
+        services.AddSingleton<IWiiCompiledSaveSync, WiiCompiledSaveSync>();
         services.AddSingleton<IWiiCompiledService, WiiCompiledService>();
         services.AddSingleton<INativeModService, NativeModService>();
         services.AddWhWzRefitApi<IWiiLinkApi>("https://api.wfc.wiilink24.com", new(JsonSerializerDefaults.Web));
+        services.AddWhWzRefitApi<IBozoWfcApi>(IBozoWfcApi.Address, new(JsonSerializerDefaults.Web));
+        services.AddSingleton<ISaveFriendWriter, SaveFriendWriter>();
         services.AddSingleton<ISaveFriendReader, SaveFriendReader>();
+        services.AddSingleton<IFriendList, FriendList>();
         services.AddSingleton<OnlineStatusService>();
         return services;
     }

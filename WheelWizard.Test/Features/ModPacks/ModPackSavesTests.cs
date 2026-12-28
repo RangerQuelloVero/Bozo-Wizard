@@ -122,6 +122,14 @@ public sealed class ModPackSavesTests
     }
 
     [Fact]
+    public void OwnServerSaves_AreThoseOfHnsPlus()
+    {
+        var saves = _saves.GetOwnServerSaveFilePaths();
+        Assert.NotEmpty(saves);
+        Assert.All(saves, path => Assert.Contains("hns-plus", path));
+    }
+
+    [Fact]
     public void Patch_PointsDolphinToTheSameFolder()
     {
         var patch = _saves.Prepare(_fkw);

@@ -148,6 +148,7 @@ en:
     creator_name_less11: Creator name must be less than 11 characters long.
     name_must_between: Names must be between 3 and 10 characters long.
   helper_text:
+    nand_needs_user_folder: "Choose the Dolphin user folder first."
     30_fps: This setting will force the game to run in 30 FPS (default is 60)
     christmas_decorations: Santa hats, snow and lights during December
     enable_animations: This enables the animations in the Bozo Wizard app
@@ -192,6 +193,7 @@ en:
   list_title:
     miis: Miis
   message_error:
+    nand_empty: "This backup has no Miis or Mario Kart Wii progress: nothing was changed."
     save_in_use:
       extra: "Close Dolphin before changing a license. The game writes its own save and would undo the change."
     data_folder_move:
@@ -376,6 +378,26 @@ en:
     no_other_miis:
       title: "No Miis Found"
       extra: "There are no other Miis available to select."
+  friends:
+    title: "Friends"
+    name: "Name"
+    code: "Friend code"
+    add: "Add"
+    remove: "Remove friend"
+    remove_question: "Remove %{name} from the list? They are also removed from your friends in the game."
+    empty: "Nobody yet. Add a friend with their code: they show up here while they are in a room, whichever mod they play."
+    note: "Shows who is in a room on WiiLink or on the server of HNS+. Adding a friend also writes them into the licenses of the mods on the chosen server."
+    not_in_room: "Not in any room"
+    from_game: "added in the game"
+    name_missing: "Type a name."
+    code_invalid: "This friend code is not valid. Check the 12 digits."
+    already_added: "This code is already in the list."
+    save_failed: "Could not save the list: %{error}"
+    game_added: "Added in the game too. They show as confirmed once they add your code as well."
+    game_failed: "Added to the list, but not to the game: %{error}"
+    game_open: "close Dolphin and try again."
+    game_full: "the friend list of the game is full."
+    no_license: "a license that has been online is needed: go online once with a mod of this server."
   mod_packs:
     add: 'Add mod'
     disabled: 'Off'
@@ -388,6 +410,8 @@ en:
       full: "Full"
       hide_players: "Hide players"
       join: "Join"
+      private: "Private room"
+      private_note: "Private rooms are entered from the game: start the mod and, among your friends, join their room."
       join_note: "Join starts the mod. In the game, go online and look for a VS race: it only looks for the room you picked for about 3 minutes, then for any other. You get in once a race starts."
       mirror: "Mirror"
       no_mods: "Add a mod that is played online, such as FKW, to see its games."
@@ -467,7 +491,7 @@ en:
       close_title: "Close while compiling?"
       close_extra: "It stops, and goes on from what is done when you press Compile again."
       missing: "%{file} is not there. Compile it first."
-      note: "Offline, with its own save. Press F10 in the game for options."
+      note: "Offline, with your Miis and the save of this mod. Press F10 for options."
       note_needs_room: "Only the menus work: the races of this mod start in online rooms only, so with Dolphin."
       pick: "Choose %{file}"
       unavailable: "WiiCompiled only works on Windows"
@@ -561,6 +585,9 @@ en:
     leave: "Leave"
     run_again: "Run the first-time setup again"
   option:
+    wii_nand: "Wii NAND"
+    nand_folder: "Folder"
+    nand_file: "nand.bin file"
     christmas_decorations: Christmas Decorations
     dolphin_emulator_exe: Dolphin Emulator executable
     dolphin_user_path: Dolphin User Folder
@@ -603,6 +630,10 @@ en:
     updating_dolphin: Updating Dolphin Emulator
     retrying: "Retrying... Attempt %{attempt}"
   question:
+    use_nand:
+      title: "Use this NAND?"
+      copy: "The current NAND is replaced. The old one is kept beside the new one, with 'old' in its name."
+      link: "Your Dolphin will use and change the folder you picked."
     apply_language_settings:
       extra: Do you want to apply the new language settings?
       title: This will close the current window and open a new one with the new language

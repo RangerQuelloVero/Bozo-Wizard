@@ -118,7 +118,7 @@ public class ApplicationCompositionTests
             original.UpdateLayout();
             await Dispatcher.UIThread.InvokeAsync(() => { }, DispatcherPriority.Background);
             Assert.Same(home, navigation.CurrentPage);
-            Type[] pages = [typeof(ModPacksPage), typeof(GamesPage), typeof(MiiListPage), typeof(LicensePage), typeof(SettingsPage)];
+            Type[] pages = [typeof(ModPacksPage), typeof(MiiListPage), typeof(LicensePage), typeof(SettingsPage)];
             foreach (var page in pages)
             {
                 navigation.NavigateTo(page);

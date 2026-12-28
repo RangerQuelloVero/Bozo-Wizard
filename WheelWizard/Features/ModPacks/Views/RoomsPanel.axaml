@@ -1,0 +1,86 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:loc="clr-namespace:WheelWizard.Localization"
+             xmlns:components="clr-namespace:WheelWizard.Views.Components"
+             xmlns:views="clr-namespace:WheelWizard.ModPacks.Views"
+             xmlns:miiImages="clr-namespace:WheelWizard.MiiImages.Views"
+             xmlns:miiVars="using:WheelWizard.MiiImages.Domain"
+             mc:Ignorable="d" d:DesignWidth="656"
+             x:Class="WheelWizard.ModPacks.Views.RoomsPanel"
+             x:DataType="views:RoomsPanel">
+    <UserControl.Resources>
+        <!-- One game, in either list -->
+        <DataTemplate x:Key="GameTemplate" DataType="views:GameItem">
+            <Border BorderBrush="{StaticResource Neutral800}" BorderThickness="0,0,0,1" Padding="0,8">
+                <StackPanel>
+                    <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Spacing="2">
+                            <StackPanel Orientation="Horizontal" Spacing="12">
+                                <TextBlock Text="{Binding PlayerCount}" FontSize="21" Foreground="{StaticResource Neutral50}" />
+                                <components:StatusBadge Text="{Binding State}" Variant="{Binding StateVariant}" VerticalAlignment="Center" />
+                            </StackPanel>
+                            <TextBlock Text="{Binding Details}" Classes="BodyText" TextWrapping="Wrap" IsVisible="{Binding HasDetails}" />
+                            <TextBlock Text="{Binding Friends}" Classes="BodyText" TextWrapping="Wrap" IsVisible="{Binding HasFriends}"
+                                       Foreground="{StaticResource Neutral50}" />
+                            <components:ActionButton Text="{Binding PlayersText}" Variant="Label" Tone="Secondary" Padding="0" MinHeight="0"
+                                                     Margin="0,4,0,0" HorizontalAlignment="Left" Click="Players_Click" />
+                        </StackPanel>
+                        <components:ActionButton Grid.Column="1" Text="{Binding StartText}" Tone="Primary" Margin="16,0,4,0" VerticalAlignment="Center"
+                                                 IsVisible="{Binding CanEnter}" IsEnabled="{Binding CanStart}" Click="Start_Click" />
+                    </Grid>
+                    <ItemsControl ItemsSource="{Binding Players}" IsVisible="{Binding IsExpanded}" Margin="0,10,0,0">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Columns="2" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="views:GamePlayerItem">
+                                <Grid ColumnDefinitions="Auto,*" Margin="0,2,16,2" Background="Transparent" ToolTip.Tip="{Binding FriendCode}">
+                                    <Border Width="34" Height="34" Margin="0,0,8,0" ClipToBounds="True"
+                                            Background="{StaticResource Neutral800}">
+                                        <miiImages:MiiImageLoader Mii="{Binding Mii}" IsVisible="{Binding HasMii}"
+                                                                  ImageVariant="{x:Static miiVars:MiiImageVariants.OnlinePlayerSmall}"
+                                                                  LoadingColor="{StaticResource Neutral700}"
+                                                                  FallBackColor="{StaticResource Neutral500}" />
+                                    </Border>
+                                    <TextBlock Grid.Column="1" Classes="Player" Classes.Friend="{Binding IsFriend}" Text="{Binding Text}"
+                                               VerticalAlignment="Center" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+        </DataTemplate>
+    </UserControl.Resources>
+    <UserControl.Styles>
+        <Style Selector="TextBlock.Player">
+            <Setter Property="FontSize" Value="19" />
+            <Setter Property="Foreground" Value="{StaticResource Neutral300}" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        </Style>
+        <Style Selector="TextBlock.Friend">
+            <Setter Property="FontWeight" Value="ExtraBold" />
+            <Setter Property="FontStyle" Value="Italic" />
+            <Setter Property="Foreground" Value="{StaticResource Neutral50}" />
+        </Style>
+    </UserControl.Styles>
+    <StackPanel Spacing="4">
+        <!-- Who is playing this mod now, then its rooms -->
+        <TextBlock x:Name="SummaryText" FontSize="18" Foreground="{StaticResource Neutral50}" TextWrapping="Wrap" />
+        <TextBlock x:Name="InstallText" Classes="BodyText" TextWrapping="Wrap" IsVisible="False" />
+        <ScrollViewer x:Name="RoomsView" MaxHeight="185">
+            <StackPanel Margin="0,0,12,0">
+                <TextBlock x:Name="NoteText" Classes="TinyText" TextWrapping="Wrap" />
+                <ItemsControl ItemsSource="{Binding Games}" ItemTemplate="{StaticResource GameTemplate}" />
+                <StackPanel x:Name="FriendsView" Margin="0,12,0,0">
+                    <TextBlock Text="{loc:T mod_packs.online.other_rooms}" Classes="TitleText" FontSize="22" />
+                    <ItemsControl ItemsSource="{Binding FriendGames}" ItemTemplate="{StaticResource GameTemplate}" />
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+    </StackPanel>
+</UserControl>

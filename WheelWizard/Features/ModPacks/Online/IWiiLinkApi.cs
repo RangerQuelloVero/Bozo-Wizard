@@ -41,4 +41,4 @@ public sealed record WiiLinkPlayer(
     List<WiiLinkMii>? Mii
 );
 
-public sealed record WiiLinkMii(string? Name);
+public sealed record WiiLinkMii(string? Name, string? Data = null);

@@ -18,19 +18,16 @@
     </UserControl.Styles>
 
     <Panel>
-        <Grid RowDefinitions="*,Auto,Auto">
+        <Grid RowDefinitions="*,Auto,Auto,Auto">
             <!-- The mod in front of you: its colour, short name and drawing, and the way to play it -->
             <Panel x:Name="Stage" ClipToBounds="True">
-                <Viewbox Margin="26,-32,26,0" Height="250" ClipToBounds="False" HorizontalAlignment="Left" VerticalAlignment="Top" StretchDirection="DownOnly">
+                <Viewbox x:Name="ShortNameViewbox" Margin="26,-32,26,0" Height="250" ClipToBounds="False" HorizontalAlignment="Left" VerticalAlignment="Top" StretchDirection="DownOnly">
                     <TextBlock x:Name="ShortNameText" FontSize="262" FontWeight="ExtraBold" FontStyle="Italic" LetterSpacing="-6"
                                LineHeight="250" Foreground="{StaticResource Neutral950}" />
                 </Viewbox>
                 <Image x:Name="DrawingImage" Width="690" Margin="32,216,-80,0" HorizontalAlignment="Left" VerticalAlignment="Top" />
                 <StackPanel Width="264" Margin="32,0,0,36" Spacing="4" HorizontalAlignment="Left" VerticalAlignment="Bottom">
                     <TextBlock x:Name="TitleText" FontSize="24" TextWrapping="Wrap" Foreground="{StaticResource Neutral950}" />
-                    <!-- Who is playing it now. Opens the games. -->
-                    <components:ActionButton x:Name="OnlineButton" Variant="Label" FontSize="18" Padding="0" MinHeight="0" HorizontalAlignment="Left"
-                                             Foreground="{StaticResource Neutral950}" IsVisible="False" Click="Online_Click" />
                     <!-- What goes with Dolphin or WiiCompiled: what has to happen first, or how far that is -->
                     <TextBlock x:Name="PlayerText" FontSize="18" TextWrapping="Wrap" Foreground="{StaticResource Neutral950}" IsVisible="False" />
                     <components:ActionButton x:Name="PickGameButton" Variant="Label" Text="{loc:T mod_packs.wiicompiled.already_made}" FontSize="18" Padding="0"
@@ -62,7 +59,7 @@
                 </StackPanel>
             </Panel>
 
-            <Grid Grid.Row="1" ColumnDefinitions="*,Auto,Auto" Height="108" Margin="16,0,32,0">
+            <Grid x:Name="PacksRow" Grid.Row="1" ColumnDefinitions="*,Auto,Auto" Height="108" Margin="16,0,32,0">
                 <ScrollViewer HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled" ClipToBounds="True"
                               VerticalAlignment="Center">
                     <ItemsControl ItemsSource="{Binding Packs}" Margin="6,0" ClipToBounds="False">
@@ -93,7 +90,9 @@
                 </components:ActionButton>
             </Grid>
 
-            <components:ActionButton Grid.Row="2" x:Name="OptionsButton" Variant="Label" Tone="Secondary" Text="{loc:T mod_packs.options}" FontSize="24"
+            <ContentControl Grid.Row="2" x:Name="RoomsHost" Margin="32,0,20,12" />
+
+            <components:ActionButton Grid.Row="3" x:Name="OptionsButton" Variant="Label" Tone="Secondary" Text="{loc:T mod_packs.options}" FontSize="24"
                                      Padding="0" Margin="32,0,32,28" HorizontalAlignment="Left"
                                      Click="Options_Click" />
         </Grid>

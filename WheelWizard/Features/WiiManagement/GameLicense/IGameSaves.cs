@@ -13,4 +13,7 @@ public interface IGameSaves
 
     /// <summary>The saves of the mods whose friends can be found on WiiLink, in every region.</summary>
     IReadOnlyList<string> GetWiiLinkSaveFilePaths();
+
+    /// <summary>The same for the mods with a server of their own, whose friends are other numbers.</summary>
+    IReadOnlyList<string> GetOwnServerSaveFilePaths();
 }

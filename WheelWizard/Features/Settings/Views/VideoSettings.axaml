@@ -33,6 +33,8 @@
                 </Border>
             </Grid>
 
+            <ContentControl x:Name="NandHost" Margin="0,0,0,10" />
+
             <!-- Graphics Section -->
             <components1:FormFieldLabel Text="{loc:T section.graphics}" Margin="0,0,0,4" />
             <StackPanel Spacing="4" Margin="0,0,0,7">

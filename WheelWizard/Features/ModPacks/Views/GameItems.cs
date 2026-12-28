@@ -2,19 +2,27 @@ using System.ComponentModel;
 using WheelWizard.ModPacks.Domain;
 using WheelWizard.ModPacks.Online;
 using WheelWizard.Views.Components;
+using WheelWizard.WiiManagement.MiiManagement;
+using WheelWizard.WiiManagement.MiiManagement.Domain.Mii;
 
 namespace WheelWizard.ModPacks.Views;
 
-/// <summary>A mod to look for, or all of them when there is no pack.</summary>
-public sealed class GameFilterItem(ModPack? pack, ModPackLook look, bool isSelected) : IModPackTab
+public sealed record GamePlayerItem(string Text, string FriendCode, bool IsFriend, Mii? Mii = null)
 {
-    public ModPack? Pack => pack;
-    public ModPackLook Look => look;
-    public bool IsSelected => isSelected;
-    public string Title => pack?.Title ?? look.ShortName;
-}
+    public bool HasMii => Mii != null;
 
-public sealed record GamePlayerItem(string Text, string FriendCode, bool IsFriend);
+    /// <summary>The server sends the Mii as the game keeps it, sometimes with a checksum behind it.</summary>
+    public static Mii? ReadMii(string? data)
+    {
+        if (string.IsNullOrWhiteSpace(data))
+            return null;
+        var bytes = new byte[data.Length];
+        if (!Convert.TryFromBase64String(data, bytes, out var length) || length < MiiSerializer.MiiBlockSize)
+            return null;
+        var mii = MiiSerializer.Deserialize(bytes[..MiiSerializer.MiiBlockSize]);
+        return mii.IsSuccess ? mii.Value : null;
+    }
+}
 
 public sealed class GameItem : INotifyPropertyChanged
 {
@@ -32,11 +40,13 @@ public sealed class GameItem : INotifyPropertyChanged
         if (canChooseRoom && room.PlayerCount < OnlineRoom.MaxPlayers)
             HostId = room.HostId;
         PlayerCount = t("mod_packs.games.seats", new { players = room.PlayerCount, max = OnlineRoom.MaxPlayers });
+        IsPrivate = !room.IsPublic;
         State =
-            room.PlayerCount >= OnlineRoom.MaxPlayers ? t("mod_packs.games.full")
+            IsPrivate ? t("mod_packs.games.private")
+            : room.PlayerCount >= OnlineRoom.MaxPlayers ? t("mod_packs.games.full")
             : room.IsOpen ? t("mod_packs.online.open")
             : t("mod_packs.online.closed");
-        StateVariant = room.CanJoin ? StatusVariant.Success : StatusVariant.Gray;
+        StateVariant = room.CanJoin && !IsPrivate ? StatusVariant.Success : StatusVariant.Gray;
         Details = string.Join(Separator, Describe(game));
         Friends = room.HasFriend
             ? t("mod_packs.games.with", new { names = string.Join(", ", room.Players.Where(p => p.IsFriend).Select(p => p.Name)) })
@@ -45,7 +55,8 @@ public sealed class GameItem : INotifyPropertyChanged
             .Players.Select(player => new GamePlayerItem(
                 player.Rating is { } rating ? $"{player.Name}  {rating} VR" : player.Name,
                 player.FriendCode,
-                player.IsFriend
+                player.IsFriend,
+                GamePlayerItem.ReadMii(player.MiiData)
             ))
             .ToArray();
         _isExpanded = isExpanded;
@@ -56,6 +67,10 @@ public sealed class GameItem : INotifyPropertyChanged
     public ModPack? Pack { get; }
     public ModPackLook? Look { get; }
     public bool HasPack => Pack != null;
+    public bool IsPrivate { get; }
+
+    /// <summary>Starting the mod is what the play button is for, so a room only has one that goes into it.</summary>
+    public bool CanEnter => Pack != null && HostId != null;
 
     /// <summary>Whose room the button enters, or null when it only starts the mod.</summary>
     public uint? HostId { get; }

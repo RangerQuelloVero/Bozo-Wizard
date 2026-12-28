@@ -58,10 +58,14 @@ public sealed class ModPackSaves(
     public string GetActiveSaveFilePath(MarioKartWiiEnums.Regions region) =>
         FindActive() is { } pack ? GetSaveFilePath(pack, region) : GetGameSaveFilePath(region);
 
-    public IReadOnlyList<string> GetWiiLinkSaveFilePaths() =>
+    public IReadOnlyList<string> GetWiiLinkSaveFilePaths() => GetOnlineSaveFilePaths(ownServer: false);
+
+    public IReadOnlyList<string> GetOwnServerSaveFilePaths() => GetOnlineSaveFilePaths(ownServer: true);
+
+    private string[] GetOnlineSaveFilePaths(bool ownServer) =>
         library
             .GetPacks()
-            .Where(pack => ModPackOnlineInfo.For(pack) != null)
+            .Where(pack => ModPackOnlineInfo.For(pack)?.OwnServer == ownServer)
             .SelectMany(pack => Regions.Select(region => GetSaveFilePath(pack, region)))
             .ToArray();
 

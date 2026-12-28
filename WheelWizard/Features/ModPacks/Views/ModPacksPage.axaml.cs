@@ -8,10 +8,8 @@ using Avalonia.Threading;
 using WheelWizard.DolphinInstaller;
 using WheelWizard.ModPacks.Domain;
 using WheelWizard.ModPacks.Native;
-using WheelWizard.ModPacks.Online;
 using WheelWizard.Settings;
 using WheelWizard.Shared.Desktop.Storage;
-using WheelWizard.Shared.Polling;
 using WheelWizard.Views.Dialogs;
 using WheelWizard.Views.Shell;
 using WheelWizard.Views.Shell.Navigation;
@@ -19,14 +17,14 @@ using WheelWizard.Views.Shell.Navigation;
 namespace WheelWizard.ModPacks.Views;
 
 /// <summary>The first page: one mod at a time, ready to play.</summary>
-public partial class ModPacksPage : UserControl, IFullBleedPage, IPollingListener
+public partial class ModPacksPage : UserControl, IFullBleedPage
 {
     private readonly IModPackLibrary _library;
     private readonly IModPackLaunchService _launch;
     private readonly IFilePickerService _filePicker;
     private readonly INavigationService _navigation;
     private readonly ISettingsManager _settings;
-    private readonly OnlineStatusService _online;
+    private readonly RoomsPanel _rooms;
     private readonly INativeModService _native;
     private readonly IWiiCompiledService _wiiCompiled;
     private readonly IWiiCompiledBuilder _builder;
@@ -52,7 +50,7 @@ public partial class ModPacksPage : UserControl, IFullBleedPage, IPollingListene
         IFilePickerService filePicker,
         INavigationService navigation,
         ISettingsManager settings,
-        OnlineStatusService online,
+        IPageFactory pages,
         INativeModService native,
         IWiiCompiledService wiiCompiled,
         IWiiCompiledBuilder builder,
@@ -64,7 +62,6 @@ public partial class ModPacksPage : UserControl, IFullBleedPage, IPollingListene
         _filePicker = filePicker;
         _navigation = navigation;
         _settings = settings;
-        _online = online;
         _native = native;
         _wiiCompiled = wiiCompiled;
         _builder = builder;
@@ -74,6 +71,9 @@ public partial class ModPacksPage : UserControl, IFullBleedPage, IPollingListene
         _runningTimer.Stop();
         InitializeComponent();
         DataContext = this;
+        _rooms = pages.Create<RoomsPanel>();
+        RoomsHost.Content = _rooms;
+        _rooms.RoomsShown += MakeRoom;
         AddHandler(DragDrop.DropEvent, OnDrop);
         Reload(settings.SELECTED_MOD_PACK.Get());
     }
@@ -82,14 +82,12 @@ public partial class ModPacksPage : UserControl, IFullBleedPage, IPollingListene
     {
         base.OnAttachedToVisualTree(e);
         _runningTimer.Start();
-        _online.Subscribe(this);
-        UpdateOnline();
+        UpdateRooms();
     }
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         _runningTimer.Stop();
-        _online.Unsubscribe(this);
         base.OnDetachedFromVisualTree(e);
     }
 
@@ -136,7 +134,7 @@ public partial class ModPacksPage : UserControl, IFullBleedPage, IPollingListene
         if (IsWiiCompiled)
             _ = CheckBuildAsync(item.Pack!);
         UpdatePlayState();
-        UpdateOnline();
+        UpdateRooms();
     }
 
     private async Task CheckBuildAsync(ModPack pack)
@@ -239,23 +237,16 @@ public partial class ModPacksPage : UserControl, IFullBleedPage, IPollingListene
         UpdatePlayState();
     }
 
-    public void OnUpdate(ObservablePollingService sender) => UpdateOnline();
+    // Without Dolphin the game is played offline.
+    private void UpdateRooms() => _rooms.Show(IsWiiCompiled ? null : Selected);
 
-    private void UpdateOnline()
+    /// <summary>The picture of the mod gets smaller while its rooms are under it.</summary>
+    private void MakeRoom(bool hasRooms)
     {
-        var info = Selected is { } pack ? ModPackOnlineInfo.For(pack) : null;
-        if (info != null)
-            _online.Start();
-        OnlineButton.IsVisible = info != null && _online.IsLoaded && !IsWiiCompiled;
-        if (info != null)
-            // The space keeps the slanted last letter inside the text bounds, which cut it off otherwise.
-            OnlineButton.Text = ModPackOnlineText.Summarize(_online.Status, info) + "\u00A0";
-    }
-
-    private void Online_Click(object? sender, RoutedEventArgs e)
-    {
-        if (Selected is { } pack)
-            _navigation.NavigateTo<GamesPage>(pack);
+        PacksRow.Height = hasRooms ? 72 : 108;
+        ShortNameViewbox.Height = hasRooms ? 170 : 250;
+        DrawingImage.Width = hasRooms ? 520 : 690;
+        DrawingImage.Margin = hasRooms ? new(120, 120, 0, 0) : new(32, 216, -80, 0);
     }
 
     private void UpdatePlayState()

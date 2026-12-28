@@ -1,0 +1,51 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:WheelWizard.Localization"
+             xmlns:components="clr-namespace:WheelWizard.Views.Components"
+             xmlns:views="clr-namespace:WheelWizard.ModPacks.Views"
+             x:Class="WheelWizard.ModPacks.Views.FriendsPage"
+             x:DataType="views:FriendsPage">
+    <Grid RowDefinitions="Auto,Auto,*">
+        <TextBlock Text="{loc:T friends.title}" Classes="PageTitleText" Margin="0,16,0,12" />
+
+        <StackPanel Grid.Row="1" Spacing="6" Margin="0,0,0,8">
+            <Grid ColumnDefinitions="*,8,*,8,Auto,8,Auto">
+                <components:InputField x:Name="NameField" Placeholder="{loc:T friends.name}" MaxLength="30" />
+                <components:InputField Grid.Column="2" x:Name="CodeField" Placeholder="{loc:T friends.code}" MaxLength="14" />
+                <components:Dropdown Grid.Column="4" x:Name="ServerDropdown" Width="130" VerticalAlignment="Center" />
+                <components:ActionButton Grid.Column="6" x:Name="AddButton" Text="{loc:T friends.add}" Tone="Primary" Click="Add_Click" />
+            </Grid>
+            <TextBlock x:Name="DoneText" Classes="BodyText" TextWrapping="Wrap" IsVisible="False" />
+            <TextBlock x:Name="ErrorText" Classes="BodyText" TextWrapping="Wrap" Foreground="{StaticResource Warning500}" IsVisible="False" />
+        </StackPanel>
+
+        <ScrollViewer Grid.Row="2">
+            <StackPanel>
+                <TextBlock x:Name="EmptyText" Text="{loc:T friends.empty}" Classes="BodyText" FontSize="19" TextWrapping="Wrap" Margin="0,24" />
+                <ItemsControl ItemsSource="{Binding Friends}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="views:FriendItem">
+                            <Border BorderBrush="{StaticResource Neutral800}" BorderThickness="0,0,0,1" Padding="0,12">
+                                <Grid ColumnDefinitions="*,Auto,Auto">
+                                    <StackPanel Spacing="2">
+                                        <TextBlock Text="{Binding Name}" FontSize="21" Foreground="{StaticResource Neutral50}"
+                                                   TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Text="{Binding Status}" Classes="BodyText" TextWrapping="Wrap" />
+                                        <SelectableTextBlock Text="{Binding Codes}" Classes="TinyText" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                    <components:ActionButton Grid.Column="1" Text="{Binding StartText}" Tone="Primary" Margin="12,0,0,0"
+                                                             VerticalAlignment="Center" IsVisible="{Binding CanShowStart}"
+                                                             IsEnabled="{Binding CanStart}" Click="Start_Click" />
+                                    <components:ActionButton Grid.Column="2" IconData="{StaticResource XMark}" Variant="Ghost" Tone="Secondary"
+                                                             Margin="8,0,0,0" VerticalAlignment="Center" IsVisible="{Binding IsOwn}"
+                                                             ToolTip.Tip="{loc:T friends.remove}" Click="Remove_Click" />
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock Text="{loc:T friends.note}" Classes="TinyText" TextWrapping="Wrap" Margin="0,16" />
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>
