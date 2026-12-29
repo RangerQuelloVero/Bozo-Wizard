@@ -49,6 +49,25 @@ public static class ViewUtils
         return Math.Clamp(requestedScale, Math.Min(SettingValues.MinWindowScale, maxScale), maxScale);
     }
 
+    /// <summary>How much of the screen the window takes at most, unless the player asks for a bigger one.</summary>
+    private const double ScreenShare = 0.85;
+
+    /// <summary>
+    /// What shrinks the window on a small screen, in the same proportions; 1 where it has room at its own size.
+    /// </summary>
+    public static double GetScreenFit(Size available, Size unscaledSize) =>
+        Math.Min(1, ScreenShare * Math.Min(available.Width / unscaledSize.Width, available.Height / unscaledSize.Height));
+
+    /// <summary>The part of the window's screen that is free to use, or null when it is not known.</summary>
+    public static Size? GetAvailableSize(Window window)
+    {
+        var screen = window.Screens.ScreenFromWindow(window) ?? window.Screens.Primary;
+        if (screen == null)
+            return null;
+        var scaling = screen.Scaling <= 0 ? 1 : screen.Scaling;
+        return new(screen.WorkingArea.Width / scaling, screen.WorkingArea.Height / scaling);
+    }
+
     public static T? FindParent<T>(object? child, int maxSearchDepth = 10)
     {
         StyledElement? currentParent = null;

@@ -167,7 +167,8 @@ public partial class Layout : BaseWindow
         // Note that this method will also be called whenever the setting changes
         if (setting == SettingsService.WINDOW_SCALE || setting == SettingsService.SAVED_WINDOW_SCALE)
         {
-            var scaleFactor = GetUsableWindowScale(SettingsService.WINDOW_SCALE.Value);
+            // The setting is on top of what fits the screen, so 1 is right on any of them.
+            var scaleFactor = ScreenFit * GetUsableWindowScale(SettingsService.WINDOW_SCALE.Value);
             CompleteGrid.Resources["SettingsRowGap"] = 2d / scaleFactor;
             _scale = scaleFactor;
             // Widest limits first, so that no step asks for a size outside them.
@@ -197,12 +198,23 @@ public partial class Layout : BaseWindow
     {
         var savedScale = SettingsService.Get<double>(SettingsService.SAVED_WINDOW_SCALE);
         var usableScale = GetUsableWindowScale(savedScale);
+        // Earlier versions saved the scale that filled a small screen: nobody chose it, and it would now shrink twice.
+        if (
+            savedScale < 1
+            && ViewUtils.GetAvailableSize(this) is { } screen
+            && Math.Abs(savedScale - Math.Min(screen.Width / WindowWidth, screen.Height / WindowHeight)) < 0.005
+        )
+            usableScale = 1;
         if (!savedScale.Equals(usableScale))
             SettingsService.Set(SettingsService.SAVED_WINDOW_SCALE, usableScale);
     }
 
-    private double GetUsableWindowScale(double requestedScale) =>
-        ViewUtils.GetUsableWindowScale(requestedScale, new Size(WindowWidth, WindowHeight), this);
+    private double ScreenFit =>
+        ViewUtils.GetAvailableSize(this) is { } screen ? ViewUtils.GetScreenFit(screen, new(WindowWidth, WindowHeight)) : 1;
+
+    /// <summary>The nearest scale to the asked one that keeps the window on its screen.</summary>
+    public double GetUsableWindowScale(double requestedScale) =>
+        ViewUtils.GetUsableWindowScale(requestedScale, new Size(WindowWidth, WindowHeight) * ScreenFit, this);
 
     private void Navigation_OnPageChanged(object? sender, UserControl page) => NavigateToPage(page);
 
