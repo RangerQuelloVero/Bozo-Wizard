@@ -6,7 +6,9 @@ using WheelWizard.DolphinInstaller;
 using WheelWizard.Launching;
 using WheelWizard.Models.RRLaunchModels;
 using WheelWizard.ModPacks.Domain;
+using WheelWizard.ModPacks.Native;
 using WheelWizard.ModPacks.Online;
+using WheelWizard.ModPacks.Views;
 using WheelWizard.Settings;
 using WheelWizard.Shared.Platform;
 using WheelWizard.Shared.Processes;
@@ -18,6 +20,9 @@ public interface IModPackLaunchService
 {
     /// <param name="roomHostId">Whose room to enter, for a pack that can do that. Otherwise the game picks one.</param>
     Task<OperationResult> LaunchAsync(ModPack pack, uint? roomHostId = null);
+
+    /// <summary>The game without any mod, with its own save. Its running id is <see cref="ModPackItem.OriginalId"/>.</summary>
+    Task<OperationResult> LaunchOriginalAsync();
 
     /// <summary>Whether the installed version of the pack can enter a chosen room.</summary>
     bool CanChooseRoom(ModPack pack);
@@ -38,7 +43,10 @@ public sealed class ModPackLaunchService(
     IDolphinOnDemand dolphinOnDemand,
     IWiiRemoteConfigurationService remotes,
     IProcessLauncher processes,
-    IWiiCompiledService wiiCompiled
+    IWiiCompiledService wiiCompiled,
+    ILicenseSync licenses,
+    IQuickOnline quickOnline,
+    IFriendJoin friendJoin
 ) : IModPackLaunchService
 {
     private static readonly JsonSerializerOptions JsonOptions = new()
@@ -64,7 +72,7 @@ public sealed class ModPackLaunchService(
     {
         try
         {
-            return RoomChoice.IsSupported(fileSystem, pack);
+            return RoomChoice.IsSupported(fileSystem, pack) || friendJoin.IsSupported(pack);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -72,7 +80,39 @@ public sealed class ModPackLaunchService(
         }
     }
 
-    public async Task<OperationResult> LaunchAsync(ModPack pack, uint? roomHostId = null)
+    public Task<OperationResult> LaunchAsync(ModPack pack, uint? roomHostId = null) =>
+        LaunchInDolphinAsync(
+            pack.Id,
+            pack.Title,
+            () =>
+            {
+                // Also without a room, as the file still holds the one from last time.
+                if (RoomChoice.IsSupported(fileSystem, pack))
+                    RoomChoice.Write(fileSystem, pack, roomHostId);
+                // What was played without Dolphin comes along, and the licenses as the other mods have them.
+                wiiCompiled.SyncSave(pack.Id);
+                licenses.Sync();
+                quickOnline.Prepare(pack, false);
+                if (friendJoin.Prepare(pack, roomHostId) is { IsFailure: true } join)
+                    throw new InvalidOperationException(join.Error.Message);
+                WriteDescriptor(pack, saves.Prepare(pack));
+                return paths.LaunchJsonFilePath;
+            }
+        );
+
+    public Task<OperationResult> LaunchOriginalAsync() =>
+        LaunchInDolphinAsync(
+            ModPackItem.OriginalId,
+            t("mod_packs.original.title"),
+            () =>
+            {
+                licenses.Sync();
+                return settings.Get<string>(settings.GAME_LOCATION);
+            }
+        );
+
+    /// <param name="prepare">Gives what Dolphin is to open, once nothing stands in the way.</param>
+    private async Task<OperationResult> LaunchInDolphinAsync(string id, string title, Func<string> prepare)
     {
         try
         {
@@ -105,28 +145,19 @@ public sealed class ModPackLaunchService(
             if (settings.Get<bool>(settings.FORCE_WIIMOTE))
                 remotes.SetVirtualRemoteEnabled(dolphinPaths.ConfigFolderPath, false);
 
-            // Also without a room, as the file still holds the one from last time.
-            if (RoomChoice.IsSupported(fileSystem, pack))
-                RoomChoice.Write(fileSystem, pack, roomHostId);
-            // What was played without Dolphin comes along.
-            wiiCompiled.SyncSave(pack.Id);
-            WriteDescriptor(pack, saves.Prepare(pack));
+            var opened = fileSystem.Path.GetFullPath(prepare());
             var batch = settings.Get<bool>(settings.LAUNCH_WITH_DOLPHIN) ? "" : "-b ";
-            var descriptor = ShellQuoting.QuoteArgument(fileSystem.Path.GetFullPath(paths.LaunchJsonFilePath), environment.IsWindows);
+            var descriptor = ShellQuoting.QuoteArgument(opened, environment.IsWindows);
             var launched = await dolphin.LaunchDolphin(
                 $"{batch}-e {descriptor} --config=Dolphin.Core.EnableCheats=False --config=Achievements.Achievements.Enabled=False",
                 versionPreflightResult: preflight
             );
-            _startedPackId = launched.IsSuccess ? pack.Id : null;
+            _startedPackId = launched.IsSuccess ? id : null;
             return launched;
         }
         catch (Exception ex)
         {
-            return new OperationError
-            {
-                Message = t("mod_packs.launch_failed", new { name = pack.Title, error = ex.Message }),
-                Exception = ex,
-            };
+            return new OperationError { Message = t("mod_packs.launch_failed", new { name = title, error = ex.Message }), Exception = ex };
         }
     }
 
@@ -168,7 +199,9 @@ public sealed class ModPackLaunchService(
                             {
                                 SectionName = choice.Key.Section,
                                 OptionName = choice.Key.Name,
-                                Choice = choice.Value,
+                                // Without it the game starts as if there were no mod.
+                                Choice =
+                                    choice.Key.Name == NativeMod.Find(pack.Id)?.AlwaysOnOption ? Math.Max(1, choice.Value) : choice.Value,
                             })
                             .ToArray(),
                     },

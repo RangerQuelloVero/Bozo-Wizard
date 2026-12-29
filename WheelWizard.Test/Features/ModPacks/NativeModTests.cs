@@ -158,7 +158,7 @@ public sealed class NativeModTests : IDisposable
     [Fact]
     public async Task List_ShowsNativeModsFirst_InstalledOrNot()
     {
-        var before = Assert.Single(ModPackItem.List(_library.GetPacks()));
+        var before = ModPackItem.List(_library.GetPacks()).First();
         Assert.Null(before.Pack);
         Assert.Equal("HNS+", before.Look.ShortName);
 
@@ -166,6 +166,6 @@ public sealed class NativeModTests : IDisposable
         var installed = await _service.InstallAsync(Mod);
         var other = new ModPack("another", "", "", installed.Value.Document);
 
-        Assert.Equal(["hns-plus", "another"], ModPackItem.List([other, installed.Value]).Select(item => item.Id));
+        Assert.Equal(["hns-plus", "retrorewind6", "another"], ModPackItem.List([other, installed.Value]).Select(item => item.Id));
     }
 }

@@ -1,3 +1,5 @@
+using WheelWizard.WiiManagement.GameLicense;
+
 namespace WheelWizard.ModPacks.Online;
 
 public sealed record OnlinePlayer(
@@ -22,7 +24,7 @@ public sealed record OnlineRoom(
     IReadOnlyList<OnlinePlayer> Players,
     OnlineRace? Race = null,
     uint? HostId = null,
-    bool OwnServer = false
+    WfcServer Server = WfcServer.WiiLink
 )
 {
     public const int MaxPlayers = 12;
@@ -33,26 +35,35 @@ public sealed record OnlineRoom(
     public bool HasFriend => Players.Any(player => player.IsFriend);
 }
 
-/// <summary>The players are those of WiiLink, then of the server of HNS Plus. A server that did not answer adds no rooms.</summary>
+/// <summary>The players are those of WiiLink, then of the other servers. A server that did not answer adds no rooms.</summary>
 public sealed record OnlineStatus(
     int? OnlinePlayers,
     IReadOnlyList<OnlineRoom> Rooms,
     int? OwnServerPlayers = null,
     bool HasMainServer = true,
-    bool HasOwnServer = true
+    bool HasOwnServer = true,
+    bool HasRetroServer = true
 )
 {
-    public bool Knows(ModPackOnlineInfo mod) => mod.OwnServer ? HasOwnServer : HasMainServer;
+    public bool Knows(ModPackOnlineInfo mod) =>
+        mod.Server switch
+        {
+            WfcServer.Bozo => HasOwnServer,
+            WfcServer.RetroWfc => HasRetroServer,
+            _ => HasMainServer,
+        };
 
     /// <summary>Friends are only visible while they are in a room, whichever mod they play.</summary>
     public int OnlineFriends => Rooms.Sum(room => room.Players.Count(player => player.IsFriend));
 
     public IReadOnlyList<OnlineRoom> RoomsOf(ModPackOnlineInfo mod) =>
-        // Friend rooms are how HNS Plus is played, so on its own server they all count.
-        mod.OwnServer
-            ? Rooms.Where(room => room.OwnServer).ToArray()
+        // Friend rooms are how HNS Plus is played, and Retro Rewind has its server to itself: there they all count.
+        mod.Server != WfcServer.WiiLink
+            ? Rooms.Where(room => room.Server == mod.Server).ToArray()
         : mod.Region == null ? []
         : Rooms
-            .Where(room => !room.OwnServer && room.IsPublic && room.Region?.EndsWith($"_{mod.Region}", StringComparison.Ordinal) == true)
+            .Where(room =>
+                room.Server == mod.Server && room.IsPublic && room.Region?.EndsWith($"_{mod.Region}", StringComparison.Ordinal) == true
+            )
             .ToArray();
 }

@@ -84,12 +84,15 @@ public sealed class WiiCompiledToolStore(IFileSystem files, IDownloadService dow
 
         var folder = GetFolder(tool);
         files.DeleteFolder(folder);
-        await Task.Run(() => Extract(archive.Value, folder, cancellationToken), cancellationToken);
+        await ExtractAsync(archive.Value, folder, cancellationToken);
         // Last, so a folder that was only half unpacked is never used.
         files.File.WriteAllText(files.Path.Combine(folder, ReadyFileName), tool.Sha256);
         files.File.Delete(archive.Value);
         return Ok();
     }
+
+    public Task ExtractAsync(string archivePath, string folder, CancellationToken cancellationToken) =>
+        Task.Run(() => Extract(archivePath, folder, cancellationToken), cancellationToken);
 
     private void Extract(string archivePath, string folder, CancellationToken cancellationToken)
     {

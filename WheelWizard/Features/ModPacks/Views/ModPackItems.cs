@@ -11,7 +11,7 @@ public interface IModPackTab
     bool IsSelected { get; }
 }
 
-/// <summary>An installed mod, one the launcher can install by itself, or both.</summary>
+/// <summary>An installed mod, one the launcher can install by itself, or both. Or the game without any.</summary>
 public sealed class ModPackItem(string id, string title, ModPack? pack, NativeMod? native) : IModPackTab, INotifyPropertyChanged
 {
     private bool _isSelected;
@@ -22,6 +22,13 @@ public sealed class ModPackItem(string id, string title, ModPack? pack, NativeMo
     public ModPack? Pack => pack;
     public NativeMod? Native => native;
     public ModPackLook Look { get; } = ModPackLook.For(id, title);
+
+    /// <summary>The game without a mod. No mod can have this name, as ids come from file names.</summary>
+    public const string OriginalId = ":original";
+
+    public bool IsOriginal => id == OriginalId;
+
+    public static ModPackItem Original() => new(OriginalId, t("mod_packs.original.title"), null, null);
 
     /// <summary>The native mods are always there and come first.</summary>
     public static IEnumerable<ModPackItem> List(IReadOnlyList<ModPack> installed) =>

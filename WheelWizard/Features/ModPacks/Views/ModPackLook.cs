@@ -19,6 +19,8 @@ public sealed partial record ModPackLook(string ShortName, Color Color, string? 
 
     private static readonly Dictionary<string, ModPackLook> Known = new(StringComparer.OrdinalIgnoreCase)
     {
+        [ModPackItem.OriginalId] = new("MKW", Color.Parse("#14663A"), "ModPackDrawing_original"),
+        ["retrorewind6"] = new("RR", Color.Parse("#B35A00"), "ModPackDrawing_retrorewind6"),
         ["fkw"] = new("FKW", Color.Parse("#B80F2E"), "ModPackDrawing_fkw"),
         ["hns-plus"] = new("HNS+", Color.Parse("#6A1FB0"), "ModPackDrawing_hns_plus"),
         ["hns"] = new("HNS", Color.Parse("#1F3FC4"), "ModPackDrawing_hns"),

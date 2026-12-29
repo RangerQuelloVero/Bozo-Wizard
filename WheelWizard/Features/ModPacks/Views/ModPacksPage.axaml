@@ -28,6 +28,24 @@
                 <Image x:Name="DrawingImage" Width="690" Margin="32,216,-80,0" HorizontalAlignment="Left" VerticalAlignment="Top" />
                 <StackPanel Width="264" Margin="32,0,0,36" Spacing="4" HorizontalAlignment="Left" VerticalAlignment="Bottom">
                     <TextBlock x:Name="TitleText" FontSize="24" TextWrapping="Wrap" Foreground="{StaticResource Neutral950}" />
+                    <!-- Who made it, with more about it behind the i -->
+                    <Grid x:Name="AboutRow" ColumnDefinitions="*,Auto">
+                        <TextBlock x:Name="CreditText" FontSize="16" TextWrapping="Wrap" VerticalAlignment="Center"
+                                   Foreground="{StaticResource Neutral950}" />
+                        <components:ActionButton Grid.Column="1" x:Name="InfoButton" IconData="{StaticResource InfoTip}" Variant="Label"
+                                                 Width="32" Height="32" MinHeight="0" Padding="0" Margin="8,0,0,0"
+                                                 Foreground="{StaticResource Neutral950}" ToolTip.Tip="{loc:T mod_packs.about.more}"
+                                                 AutomationProperties.Name="{loc:T mod_packs.about.more}">
+                            <components:ActionButton.Flyout>
+                                <Flyout Placement="TopEdgeAlignedLeft">
+                                    <StackPanel Width="300" Spacing="8">
+                                        <TextBlock x:Name="DescriptionText" Classes="BodyText" TextWrapping="Wrap" />
+                                        <WrapPanel x:Name="LinksPanel" Orientation="Horizontal" />
+                                    </StackPanel>
+                                </Flyout>
+                            </components:ActionButton.Flyout>
+                        </components:ActionButton>
+                    </Grid>
                     <!-- What goes with Dolphin or WiiCompiled: what has to happen first, or how far that is -->
                     <TextBlock x:Name="PlayerText" FontSize="18" TextWrapping="Wrap" Foreground="{StaticResource Neutral950}" IsVisible="False" />
                     <components:ActionButton x:Name="PickGameButton" Variant="Label" Text="{loc:T mod_packs.wiicompiled.already_made}" FontSize="18" Padding="0"
@@ -56,6 +74,10 @@
                             </Panel>
                         </Grid>
                     </Panel>
+                    <CheckBox x:Name="QuickOnlineBox" Margin="36,0,0,0" MinHeight="0" IsVisible="False" Click="QuickOnline_Click"
+                              ToolTip.Tip="{loc:T mod_packs.quick_online_tip}">
+                        <TextBlock Text="{loc:T mod_packs.quick_online}" FontSize="18" Foreground="{StaticResource Neutral950}" />
+                    </CheckBox>
                 </StackPanel>
             </Panel>
 

@@ -1,4 +1,5 @@
 using WheelWizard.ModPacks.Online;
+using WheelWizard.WiiManagement.GameLicense;
 
 namespace WheelWizard.ModPacks.Views;
 
@@ -14,7 +15,7 @@ public static class ModPackOnlineText
 
         var parts = new List<string>();
         var rooms = status.RoomsOf(mod);
-        if (mod.Region == null && !mod.OwnServer)
+        if (mod.Region == null && mod.Server == WfcServer.WiiLink)
         {
             if (status.OnlinePlayers is { } online)
                 parts.Add(t("mod_packs.online.on_server", count: online));

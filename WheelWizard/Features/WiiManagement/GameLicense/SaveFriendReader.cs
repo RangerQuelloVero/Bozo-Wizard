@@ -6,7 +6,7 @@ using WheelWizard.Shared.Binary;
 namespace WheelWizard.WiiManagement.GameLicense;
 
 /// <summary>A friend added inside the game, with the name of their Mii once the game has seen it.</summary>
-public sealed record SaveFriend(uint ProfileId, string Name, bool OwnServer = false);
+public sealed record SaveFriend(uint ProfileId, string Name, WfcServer Server = WfcServer.WiiLink);
 
 /// <summary>The friends in the saves of the mods that play online.</summary>
 public interface ISaveFriendReader
@@ -30,12 +30,12 @@ public sealed class SaveFriendReader(IFileSystem fileSystem, IGameSaves saves, I
     private const int MiiNameLength = 20;
 
     public IReadOnlySet<uint> ReadProfileIds() =>
-        ReadFriends().Where(friend => !friend.OwnServer).Select(friend => friend.ProfileId).ToHashSet();
+        ReadFriends().Where(friend => friend.Server == WfcServer.WiiLink).Select(friend => friend.ProfileId).ToHashSet();
 
     public IReadOnlyList<SaveFriend> ReadFriends() =>
-        [.. Read(saves.GetWiiLinkSaveFilePaths(), false), .. Read(saves.GetOwnServerSaveFilePaths(), true)];
+        Enum.GetValues<WfcServer>().SelectMany(server => Read(saves.GetSaveFilePaths(server), server)).ToArray();
 
-    private IEnumerable<SaveFriend> Read(IReadOnlyList<string> paths, bool ownServer)
+    private IEnumerable<SaveFriend> Read(IReadOnlyList<string> paths, WfcServer server)
     {
         var friends = new Dictionary<uint, string>();
         foreach (var path in paths)
@@ -50,7 +50,7 @@ public sealed class SaveFriendReader(IFileSystem fileSystem, IGameSaves saves, I
                 logger.LogWarning(exception, "Could not read the friends in {Path}", path);
             }
         }
-        return friends.Select(friend => new SaveFriend(friend.Key, friend.Value.Length > 0 ? friend.Value : "Mii", ownServer));
+        return friends.Select(friend => new SaveFriend(friend.Key, friend.Value.Length > 0 ? friend.Value : "Mii", server));
     }
 
     // The game may be running, and must stay able to save.

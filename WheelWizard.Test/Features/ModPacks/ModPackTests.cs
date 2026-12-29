@@ -265,7 +265,10 @@ public sealed class ModPackTests : IDisposable
             dolphinOnDemand ?? Substitute.For<IDolphinOnDemand>(),
             Substitute.For<IWiiRemoteConfigurationService>(),
             processes,
-            Substitute.For<IWiiCompiledService>()
+            Substitute.For<IWiiCompiledService>(),
+            Substitute.For<ILicenseSync>(),
+            Substitute.For<IQuickOnline>(),
+            Substitute.For<IFriendJoin>()
         );
     }
 }

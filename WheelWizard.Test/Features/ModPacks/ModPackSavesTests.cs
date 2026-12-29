@@ -5,9 +5,11 @@ using WheelWizard.Dolphin.Paths;
 using WheelWizard.Models.Enums;
 using WheelWizard.ModPacks;
 using WheelWizard.ModPacks.Domain;
+using WheelWizard.ModPacks.Views;
 using WheelWizard.Settings;
 using WheelWizard.Settings.Types;
 using WheelWizard.WiiManagement;
+using WheelWizard.WiiManagement.GameLicense;
 
 namespace WheelWizard.Test.Features.ModPacks;
 
@@ -81,10 +83,29 @@ public sealed class ModPackSavesTests
     }
 
     [Fact]
-    public void ModWithItsOwnServer_StartsEmpty()
+    public void ModWithItsOwnServer_StartsWithTheLicensesToo()
     {
         _saves.Prepare(_hnsPlus);
-        Assert.False(_files.File.Exists(ActiveSave(_hnsPlus)));
+        Assert.Equal("game", _files.File.ReadAllText(ActiveSave(_hnsPlus)));
+    }
+
+    [Fact]
+    public void SaveWithoutLicenses_GetsThemOnceTheGameHasSome()
+    {
+        _files.File.WriteAllText(GameSave, "RKSD0006");
+        _saves.Prepare(_fkw);
+        var save = ActiveSave(_fkw);
+        _files.File.WriteAllText(GameSave, "RKSD0006RKPD mine");
+
+        _saves.Prepare(_fkw);
+
+        Assert.Equal("RKSD0006RKPD mine", _files.File.ReadAllText(save));
+        Assert.Equal("RKSD0006", _files.File.ReadAllText(save + ".bak"));
+
+        // Once it has licenses it goes its own way.
+        _files.File.WriteAllText(GameSave, "RKSD0006RKPD other");
+        _saves.Prepare(_fkw);
+        Assert.Equal("RKSD0006RKPD mine", _files.File.ReadAllText(save));
     }
 
     [Fact]
@@ -115,16 +136,24 @@ public sealed class ModPackSavesTests
     [Fact]
     public void WiiLinkSaves_LeaveOutModsThatPlayElsewhere()
     {
-        var saves = _saves.GetWiiLinkSaveFilePaths();
+        var saves = _saves.GetSaveFilePaths(WfcServer.WiiLink);
         Assert.Equal(8, saves.Count);
         Assert.Equal(2, saves.Count(_files.File.Exists));
         Assert.DoesNotContain(saves, path => path.Contains("hns-plus") || path.Contains("other"));
     }
 
     [Fact]
+    public void TheOriginalGame_HasItsOwnSave()
+    {
+        _selected.Set(ModPackItem.OriginalId);
+
+        Assert.Null(_saves.ActiveModTitle);
+    }
+
+    [Fact]
     public void OwnServerSaves_AreThoseOfHnsPlus()
     {
-        var saves = _saves.GetOwnServerSaveFilePaths();
+        var saves = _saves.GetSaveFilePaths(WfcServer.Bozo);
         Assert.NotEmpty(saves);
         Assert.All(saves, path => Assert.Contains("hns-plus", path));
     }

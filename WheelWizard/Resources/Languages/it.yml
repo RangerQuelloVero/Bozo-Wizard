@@ -368,6 +368,7 @@ it:
       title: "Nessun Mii trovato"
       extra: "Non ci sono altri Mii da scegliere."
   friends:
+    added_launcher_only: "Aggiunto al launcher. In Retro Rewind va aggiunto anche dal gioco."
     title: "Amici"
     name: "Nome"
     code: "Codice amico"
@@ -388,6 +389,19 @@ it:
     game_full: "la lista amici del gioco è piena."
     no_license: "serve una patente già andata online: entra online una volta con una mod di questo server."
   mod_packs:
+    quick_online: "Entra subito online"
+    quick_online_tip: "Il gioco parte con la patente predefinita e va online da solo. La stanza si sceglie ancora in gioco."
+    about:
+      by: "di %{authors}"
+      more: "Informazioni sulla mod"
+      original: "Mario Kart Wii così com'è uscito nel 2008, senza mod."
+      fkw: "Gare da 50 giri sulla stessa pista, con oggetti casuali e tante altre modifiche per gare più vivaci e caotiche. Ispirata alla Formula 1."
+      hns_plus_credit: "Fork di CLF78, reinterpretato da NitroFox"
+      hns_plus: "Nascondino su Mario Kart Wii. È un fork non ufficiale di HideNSeek, mantenuto a parte, con online sul server BOZO WFC."
+      retro_rewind: "Tutte le piste retro da Super Mario Kart a Mario Kart 7, altre dai capitoli successivi e tante piste originali, con un server online proprio."
+    original:
+      title: "Gioco originale"
+      note: "Il gioco com'è, senza mod, con il suo salvataggio. Solo offline."
     add: 'Aggiungi mod'
     disabled: 'Disattivato'
     failed: 'Qualcosa è andato storto'
@@ -399,6 +413,8 @@ it:
       full: "Piena"
       hide_players: "Nascondi giocatori"
       join: "Entra"
+      join_friend: "Entra da un amico"
+      join_friend_note: "Premi A al titolo: entri da solo nella sua stanza. Deve averla aperta, con Open Host acceso (tasto + nel gioco) o con te tra i suoi amici."
       private: "Stanza privata"
       wiicompiled_note: "Con WiiCompiled non si entra in queste stanze: per giocarci scegli Dolphin."
       private_note: "Le stanze private si raggiungono dal gioco: avvia la mod e, tra gli amici, entra nella sua stanza."
@@ -482,7 +498,8 @@ it:
       close_extra: "Si ferma, e riparte da quello che è già fatto quando premi di nuovo Compila."
       missing: "%{file} non c'è. Prima va compilato."
       note: "Offline, con i tuoi Mii e il salvataggio di questa mod. Opzioni con F10."
-      note_needs_room: "Funzionano solo i menu: le gare di questa mod partono solo nelle stanze online, quindi con Dolphin."
+      note_online_official: "Online sul server di questa mod, anche con chi usa Dolphin."
+      note_online: "Online sul server di questa mod, anche con chi usa Dolphin. Le gare partono solo nelle stanze."
       pick: "Scegli %{file}"
       unavailable: "WiiCompiled funziona solo su Windows"
       wrong_file: "La versione WiiCompiled di questa mod si chiama %{file}."
@@ -696,7 +713,7 @@ it:
     dolphin_own: "Ho già Dolphin"
     dolphin_own_description: "Scegli il Dolphin che usi già."
     wiicompiled: "Uso WiiCompiled"
-    wiicompiled_description: "Niente Dolphin: ogni mod diventa un programma per questo PC, offline. La compili dalla sua pagina."
+    wiicompiled_description: "Niente Dolphin: ogni mod diventa un programma per questo PC. La compili dalla sua pagina."
     wiicompiled_not_europe: "Serve la versione europea (PAL) del gioco."
     mods_body_wiicompiled: "Scegli con cosa iniziare. Una volta installata, la mod si compila dalla sua pagina."
     ready_body_wiicompiled: "Premi Compila nella pagina della mod, poi gioca. F10 nel gioco apre le opzioni, anche quelle del controller."
@@ -846,3 +863,15 @@ it:
     saves_go: "Anche i salvataggi e i Mii vengono cancellati, e non si possono recuperare."
     busy: "Prima chiudi il gioco e aspetta che finiscano download e compilazioni."
     declined: "Windows non ha avuto il permesso di disinstallare. Non è stato cancellato niente."
+  mii_page:
+    licenses:
+      title: "Patenti"
+      note: "Clicca una patente per modificarla. Tutte le mod hanno le stesse quattro: Mii e nome si copiano, i progressi restano di ogni mod. Una patente nuova si crea in gioco."
+      empty: "Vuota"
+      default: "Predefinita"
+      set_default: "Imposta come predefinita"
+      change_mii: "Cambia Mii"
+      delete_question: "Eliminare la patente %{name}?"
+      delete_extra: "Viene eliminata da tutte le mod, con i suoi progressi. Una copia dei salvataggi resta in ModPackSaves/license-backups."
+      no_mii: "Mii mancante"
+      sync_failed: "Non è stato possibile copiare le patenti nelle altre mod."

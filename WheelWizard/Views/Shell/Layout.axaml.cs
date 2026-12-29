@@ -21,6 +21,7 @@ using WheelWizard.Views.Dialogs;
 using WheelWizard.Views.Shell.Controls;
 using WheelWizard.Views.Shell.Navigation;
 using WheelWizard.WiiManagement.GameLicense;
+using WheelWizard.WiiManagement.GameLicense.Views;
 using WheelWizard.WiiManagement.MiiManagement.Domain.Mii;
 using WheelWizard.WiiManagement.MiiManagement.Views;
 using WheelWizard.WiiManagement.MiiManagement.Views.Editor;
@@ -288,16 +289,11 @@ public partial class Layout : BaseWindow
         {
             ModPackOptionsPage => typeof(ModPacksPage),
             MiiEditorPage => typeof(MiiListPage),
+            LicensePage => typeof(SettingsPage),
             _ => page.GetType(),
         };
         foreach (var tab in NavigationTabs.Children.OfType<NavigationTab>())
             tab.IsChecked = tab.PageType == section;
-    }
-
-    private void MenuPage_Click(object? sender, RoutedEventArgs e)
-    {
-        if (sender is Control { Tag: Type pageType })
-            NavigateFromHeader(pageType);
     }
 
     /// <summary>
@@ -334,8 +330,6 @@ public partial class Layout : BaseWindow
 
     /// <summary>The project this launcher is based on.</summary>
     public void OpenProject() => ViewUtils.OpenLink(BrandingService.Branding.RepositoryUrl.ToString());
-
-    private void About_Click(object? sender, RoutedEventArgs e) => Navigation.NavigateTo<SettingsPage>(typeof(AppInfo));
 
     private void CloseSnackbar_OnClick(object? sender, RoutedEventArgs e)
     {

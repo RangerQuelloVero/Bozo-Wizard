@@ -33,6 +33,9 @@ public interface IWiiCompiledService
 
     /// <summary>Brings the save of the mod up to date with what was played in the program, and the other way round.</summary>
     void SyncSave(string modId);
+
+    /// <summary>The NAND the program of the mod plays with, or null while there is none.</summary>
+    string? FindNand(string modId);
 }
 
 public sealed class WiiCompiledService(
@@ -94,15 +97,16 @@ public sealed class WiiCompiledService(
         return TryCatch(() =>
         {
             saveSync.Sync(modId, game);
-            processes.Start(
-                new()
-                {
-                    FileName = game,
-                    // It reads its files from there.
-                    WorkingDirectory = fileSystem.Path.GetDirectoryName(game),
-                    UseShellExecute = false,
-                }
-            );
+            var start = new System.Diagnostics.ProcessStartInfo
+            {
+                FileName = game,
+                // It reads its files from there.
+                WorkingDirectory = fileSystem.Path.GetDirectoryName(game),
+                UseShellExecute = false,
+            };
+            if (WiiCompiledGame.For(modId).LaunchArgument is { } argument)
+                start.ArgumentList.Add(argument);
+            processes.Start(start);
         });
     }
 
@@ -112,6 +116,8 @@ public sealed class WiiCompiledService(
         if (FindGame(modId) is { } game && !IsRunning(modId))
             saveSync.Sync(modId, game);
     }
+
+    public string? FindNand(string modId) => FindGame(modId) is { } game ? saveSync.FindNandOf(modId, game) : null;
 
     public bool IsRunning(string modId) =>
         IsAvailable && processes.GetProcessIds(fileSystem.Path.GetFileNameWithoutExtension(GetFileName(modId))).Count > 0;
