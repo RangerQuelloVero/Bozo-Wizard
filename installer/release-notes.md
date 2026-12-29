@@ -1,5 +1,9 @@
 Beta, for testing. Windows 10 and 11, 64 bit.
 
+**New in 0.4**
+- **Dark theme:** turn it on in Settings, Appearance. It applies after a restart, which the launcher offers to do.
+- **Open host:** in Retro Rewind rooms, an open padlock marks the players who have Open Host on.
+
 **New in 0.3.1**
 - On small screens, such as 720p, the window now shrinks to fit, in the same proportions.
 
@@ -23,6 +27,10 @@ report its problems to the Wheel Wizard team.
 ---
 
 Beta, per fare prove. Windows 10 e 11, 64 bit.
+
+**Novità della 0.4**
+- **Tema scuro:** si attiva in Impostazioni, Aspetto. Si applica al riavvio, che il launcher propone di fare.
+- **Open host:** nelle stanze di Retro Rewind un lucchetto aperto indica i giocatori con l'Open Host acceso.
 
 **Novità della 0.3.1**
 - Sugli schermi piccoli, per esempio 720p, ora la finestra si riduce per starci, con le stesse proporzioni.

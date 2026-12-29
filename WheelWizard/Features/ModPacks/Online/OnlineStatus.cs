@@ -9,7 +9,9 @@ public sealed record OnlinePlayer(
     bool IsFriend,
     int LocalPlayers,
     uint ProfileId = 0,
-    string? MiiData = null
+    string? MiiData = null,
+    // Only Retro WFC says it.
+    bool IsOpenHost = false
 );
 
 /// <summary>The race a room plays, or played last.</summary>

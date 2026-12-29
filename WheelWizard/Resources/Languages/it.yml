@@ -1,6 +1,8 @@
 ---
 it:
   action:
+    later: "Più tardi"
+    restart_now: "Riavvia ora"
     apply: Applica
     back: Ritorna
     cancel: Annulla
@@ -143,6 +145,7 @@ it:
     creator_name_less11: Il nome dell'autore deve essere lungo al massimo 10 caratteri.
     name_must_between: I nomi devono essere lunghi tra i 3 e i 10 caratteri.
   helper_text:
+    dark_theme: "Sfondo scuro in tutto il launcher. Si applica al riavvio."
     nand_needs_user_folder: "Scegli prima la cartella utente di Dolphin."
     30_fps: Questa impostazione forzerà il gioco a girare a 30FPS (di default è 60)
     enable_animations: Questa impostazione abiliterà le animazioni nell'applicazione
@@ -413,6 +416,7 @@ it:
       all: "Tutte"
       average: "media %{rating} VR"
       full: "Piena"
+      open_host: "Open host attivo: chiunque lo aggiunga può entrare"
       hide_players: "Nascondi giocatori"
       join: "Entra"
       join_friend: "Entra da un amico"
@@ -513,6 +517,7 @@ it:
       unavailable: "Non riesco a trovare la mod su GitHub. Controlla la connessione a internet e riprova."
       damaged: "Il file scaricato è danneggiato. Riprova."
   option:
+    dark_theme: "Tema scuro"
     wii_nand: "NAND della Wii"
     nand_folder: "Cartella"
     nand_file: "File nand.bin"
@@ -558,6 +563,9 @@ it:
     updating_dolphin: "Aggiornando l'emulatore Dolphin"
     retrying: "Riprovo... Tentativo %{attempt}"
   question:
+    restart_theme:
+      title: "Riavviare ora?"
+      extra: "Il tema cambia quando Bozo Wizard si riavvia."
     use_nand:
       title: "Usare questa NAND?"
       copy: "La NAND di adesso viene sostituita. Quella vecchia resta da parte, accanto alla nuova, con 'old' nel nome."

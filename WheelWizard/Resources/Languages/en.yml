@@ -1,6 +1,8 @@
 ---
 en:
   action:
+    later: "Later"
+    restart_now: "Restart now"
     apply: Apply
     back: Back
     cancel: Cancel
@@ -148,6 +150,7 @@ en:
     creator_name_less11: Creator name must be less than 11 characters long.
     name_must_between: Names must be between 3 and 10 characters long.
   helper_text:
+    dark_theme: "A dark background across the launcher. Applies after a restart."
     nand_needs_user_folder: "Choose the Dolphin user folder first."
     30_fps: This setting will force the game to run in 30 FPS (default is 60)
     christmas_decorations: Santa hats, snow and lights during December
@@ -424,6 +427,7 @@ en:
       all: "All"
       average: "average %{rating} VR"
       full: "Full"
+      open_host: "Open host is on: anyone who adds this player can join"
       hide_players: "Hide players"
       join_friend: "Join a friend"
       join_friend_note: "Press A at the title screen and you go into their room. They need it open, with Open Host on (+ in the game) or with you as a friend."
@@ -605,6 +609,7 @@ en:
     leave: "Leave"
     run_again: "Run the first-time setup again"
   option:
+    dark_theme: "Dark theme"
     wii_nand: "Wii NAND"
     nand_folder: "Folder"
     nand_file: "nand.bin file"
@@ -650,6 +655,9 @@ en:
     updating_dolphin: Updating Dolphin Emulator
     retrying: "Retrying... Attempt %{attempt}"
   question:
+    restart_theme:
+      title: "Restart now?"
+      extra: "The theme changes when Bozo Wizard restarts."
     use_nand:
       title: "Use this NAND?"
       copy: "The current NAND is replaced. The old one is kept beside the new one, with 'old' in its name."

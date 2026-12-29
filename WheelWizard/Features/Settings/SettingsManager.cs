@@ -205,6 +205,7 @@ public class SettingsManager : ISettingsManager, IDisposable
         FOCUSED_USER = RegisterWhWz("FavoriteUser", 0, value => value >= 0 && value < 4);
 
         ENABLE_ANIMATIONS = RegisterWhWz("EnableAnimations", true);
+        DARK_THEME = RegisterWhWz("DarkTheme", false);
         LOADING_MIIS = RegisterWhWz("LoadingMiis", true);
         CHRISTMAS_DECORATIONS = RegisterWhWz("ChristmasDecorations", true);
         MII_EDITOR_HAT = RegisterWhWz("MiiEditorHat", true);
@@ -305,6 +306,7 @@ public class SettingsManager : ISettingsManager, IDisposable
     public Setting<bool> LAUNCH_WITH_DOLPHIN { get; }
     public Setting<int> FOCUSED_USER { get; }
     public Setting<bool> ENABLE_ANIMATIONS { get; }
+    public Setting<bool> DARK_THEME { get; }
     public Setting<bool> LOADING_MIIS { get; }
     public Setting<bool> CHRISTMAS_DECORATIONS { get; }
     public Setting<bool> MII_EDITOR_HAT { get; }

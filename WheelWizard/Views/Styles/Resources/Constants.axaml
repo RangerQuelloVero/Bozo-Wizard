@@ -236,6 +236,18 @@
         <Color x:Key="Brand950">#0B0C0E</Color>
     
         <Color x:Key="BlackIsh">#090A0C</Color>
+
+        <!-- On the colour of a mod, which is the same in both themes -->
+        <Color x:Key="StageInk">#17181C</Color>
+        <Color x:Key="StagePaper">#FFFFFF</Color>
+        <Color x:Key="StageProgress">#C9CCD3</Color>
+
+        <!-- Status badges -->
+        <Color x:Key="StatusSuccess">#1B7A45</Color>
+        <Color x:Key="StatusWarning">#8A5600</Color>
+        <Color x:Key="StatusDanger">#B80F2E</Color>
+        <Color x:Key="StatusInfo">#0B5E86</Color>
+        <Color x:Key="StatusSpecial">#6B3FA0</Color>
     
 
         <!-- IMPORTANT -->

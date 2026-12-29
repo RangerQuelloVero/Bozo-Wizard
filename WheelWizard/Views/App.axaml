@@ -1,10 +1,11 @@
 <Application xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:converters="clr-namespace:WheelWizard.Views.Converters"
+             xmlns:views="clr-namespace:WheelWizard.Views"
              x:Class="WheelWizard.Views.App"
              Name="Bozo Wizard"
              RequestedThemeVariant="Light">
-    <!-- The palette is light only, so the native controls must not follow a dark system. -->
+    <!-- The palette is chosen in the settings, so the native controls must not follow the system. -->
 
     <Application.Resources>
         <ResourceDictionary>
@@ -28,6 +29,8 @@
                 <ResourceInclude Source="Styles/Resources/MiiIcons/MiiFace.axaml" />
                 <ResourceInclude Source="Styles/Resources/MiiIcons/MiiMustache.axaml" />
                 <ResourceInclude Source="Styles/Resources/MiiIcons/MiiGoatee.axaml" />
+                <!-- Last, so that it wins when the dark theme is on -->
+                <views:DarkPalette />
             </ResourceDictionary.MergedDictionaries>
 
             <!-- CONVERTERS -->

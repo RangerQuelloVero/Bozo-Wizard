@@ -73,7 +73,7 @@
                             <Panel.Background>
                                 <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
                                     <GradientStop Color="{StaticResource Neutral800}" Offset="0" />
-                                    <GradientStop Color="#E3E5E9" Offset="1" />
+                                    <GradientStop Color="{StaticResource Neutral800}" Offset="1" />
                                 </LinearGradientBrush>
                             </Panel.Background>
 

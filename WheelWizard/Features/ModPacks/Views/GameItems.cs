@@ -8,7 +8,7 @@ using WheelWizard.WiiManagement.MiiManagement.Domain.Mii;
 
 namespace WheelWizard.ModPacks.Views;
 
-public sealed record GamePlayerItem(string Text, string FriendCode, bool IsFriend, Mii? Mii = null)
+public sealed record GamePlayerItem(string Text, string FriendCode, bool IsFriend, Mii? Mii = null, bool IsOpenHost = false)
 {
     public bool HasMii => Mii != null;
 
@@ -61,7 +61,8 @@ public sealed class GameItem : INotifyPropertyChanged
                 player.Rating is { } rating ? $"{player.Name}  {rating} VR" : player.Name,
                 player.FriendCode,
                 player.IsFriend,
-                GamePlayerItem.ReadMii(player.MiiData)
+                GamePlayerItem.ReadMii(player.MiiData),
+                player.IsOpenHost
             ))
             .ToArray();
         _isExpanded = isExpanded;

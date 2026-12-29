@@ -77,7 +77,7 @@
         <Style Selector="^[Tone=Brand][Variant=Button]">
             <Setter Property="Background" Value="{StaticResource Brand400}" />
             <Setter Property="BorderBrush" Value="{StaticResource Brand600}" />
-            <Setter Property="Foreground" Value="White" />
+            <Setter Property="Foreground" Value="{StaticResource Neutral950}" />
         </Style>
         <Style Selector="^[Tone=Brand][Variant=Button]:pointerover"><Setter Property="Background" Value="{StaticResource Neutral300}" /></Style>
         <Style Selector="^[Tone=Brand][Variant=Button]:pressed"><Setter Property="Background" Value="{StaticResource Neutral400}" /></Style>

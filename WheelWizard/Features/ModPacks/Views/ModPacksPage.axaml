@@ -35,18 +35,18 @@
                 </Border>
                 <Viewbox x:Name="ShortNameViewbox" Margin="26,-32,26,0" Height="250" ClipToBounds="False" HorizontalAlignment="Left" VerticalAlignment="Top" StretchDirection="DownOnly">
                     <TextBlock x:Name="ShortNameText" FontSize="262" FontWeight="ExtraBold" FontStyle="Italic" LetterSpacing="-6"
-                               LineHeight="250" Foreground="{StaticResource Neutral950}" />
+                               LineHeight="250" Foreground="{StaticResource StagePaper}" />
                 </Viewbox>
                 <Image x:Name="DrawingImage" Width="690" Margin="32,216,-80,0" HorizontalAlignment="Left" VerticalAlignment="Top" />
                 <StackPanel Width="264" Margin="32,0,0,36" Spacing="4" HorizontalAlignment="Left" VerticalAlignment="Bottom">
-                    <TextBlock x:Name="TitleText" FontSize="24" TextWrapping="Wrap" Foreground="{StaticResource Neutral950}" />
+                    <TextBlock x:Name="TitleText" FontSize="24" TextWrapping="Wrap" Foreground="{StaticResource StagePaper}" />
                     <!-- Who made it, with more about it behind the i -->
                     <Grid x:Name="AboutRow" ColumnDefinitions="*,Auto">
                         <TextBlock x:Name="CreditText" FontSize="16" TextWrapping="Wrap" VerticalAlignment="Center"
-                                   Foreground="{StaticResource Neutral950}" />
+                                   Foreground="{StaticResource StagePaper}" />
                         <components:ActionButton Grid.Column="1" x:Name="InfoButton" IconData="{StaticResource InfoTip}" Variant="Label"
                                                  Width="32" Height="32" MinHeight="0" Padding="0" Margin="8,0,0,0"
-                                                 Foreground="{StaticResource Neutral950}" ToolTip.Tip="{loc:T mod_packs.about.more}"
+                                                 Foreground="{StaticResource StagePaper}" ToolTip.Tip="{loc:T mod_packs.about.more}"
                                                  AutomationProperties.Name="{loc:T mod_packs.about.more}">
                             <components:ActionButton.Flyout>
                                 <Flyout Placement="TopEdgeAlignedLeft">
@@ -60,17 +60,17 @@
                     </Grid>
                     <CheckBox x:Name="QuickOnlineBox" Margin="0,8,0,0" MinHeight="0" IsVisible="False" Click="QuickOnline_Click"
                               ToolTip.Tip="{loc:T mod_packs.quick_online_tip}">
-                        <TextBlock Text="{loc:T mod_packs.quick_online}" FontSize="18" Foreground="{StaticResource Neutral950}" />
+                        <TextBlock Text="{loc:T mod_packs.quick_online}" FontSize="18" Foreground="{StaticResource StagePaper}" />
                     </CheckBox>
                     <!-- What goes with Dolphin or WiiCompiled: what has to happen first, or how far that is -->
-                    <TextBlock x:Name="PlayerText" FontSize="18" TextWrapping="Wrap" Foreground="{StaticResource Neutral950}" IsVisible="False" />
+                    <TextBlock x:Name="PlayerText" FontSize="18" TextWrapping="Wrap" Foreground="{StaticResource StagePaper}" IsVisible="False" />
                     <components:ActionButton x:Name="PickGameButton" Variant="Label" Text="{loc:T mod_packs.wiicompiled.already_made}" FontSize="18" Padding="0"
-                                             MinHeight="0" HorizontalAlignment="Left" Foreground="{StaticResource Neutral950}" IsVisible="False"
+                                             MinHeight="0" HorizontalAlignment="Left" Foreground="{StaticResource StagePaper}" IsVisible="False"
                                              Click="PickGame_Click" />
                     <!-- How large a mod is that is not installed yet, or the way to stop installing -->
-                    <TextBlock x:Name="SizeText" FontSize="18" Foreground="{StaticResource Neutral950}" IsVisible="False" />
+                    <TextBlock x:Name="SizeText" FontSize="18" Foreground="{StaticResource StagePaper}" IsVisible="False" />
                     <components:ActionButton x:Name="CancelButton" Variant="Label" Text="{loc:T action.cancel}" FontSize="18" Padding="0" MinHeight="0"
-                                             HorizontalAlignment="Left" Foreground="{StaticResource Neutral950}" IsVisible="False" Click="Cancel_Click" />
+                                             HorizontalAlignment="Left" Foreground="{StaticResource StagePaper}" IsVisible="False" Click="Cancel_Click" />
                 </StackPanel>
                 <StackPanel Width="344" Margin="0,0,-20,24" Spacing="12" HorizontalAlignment="Right" VerticalAlignment="Bottom">
                     <views:PlayButton x:Name="PlayButton" Click="Play_Click" />

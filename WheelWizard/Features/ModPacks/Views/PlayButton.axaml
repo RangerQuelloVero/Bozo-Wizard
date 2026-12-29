@@ -9,9 +9,9 @@
         </ResourceDictionary>
     </Styles.Resources>
     <Style Selector="views|PlayButton">
-        <Setter Property="Background" Value="{StaticResource Neutral950}" />
-        <Setter Property="BorderBrush" Value="{StaticResource Neutral700}" />
-        <Setter Property="Foreground" Value="{StaticResource Neutral50}" />
+        <Setter Property="Background" Value="{StaticResource StagePaper}" />
+        <Setter Property="BorderBrush" Value="{StaticResource StageProgress}" />
+        <Setter Property="Foreground" Value="{StaticResource StageInk}" />
         <Setter Property="FontFamily" Value="{StaticResource DefaultFont}" />
         <Setter Property="FontSize" Value="44" />
         <Setter Property="FontWeight" Value="ExtraBold" />
@@ -78,10 +78,10 @@
             <Setter Property="Cursor" Value="Arrow" />
         </Style>
         <Style Selector="^:running">
-            <Setter Property="Foreground" Value="{StaticResource Neutral950}" />
+            <Setter Property="Foreground" Value="{StaticResource StagePaper}" />
         </Style>
         <Style Selector="^:running /template/ Border#PART_Face">
-            <Setter Property="Background" Value="{StaticResource Neutral50}" />
+            <Setter Property="Background" Value="{StaticResource StageInk}" />
         </Style>
     </Style>
 </Styles>
