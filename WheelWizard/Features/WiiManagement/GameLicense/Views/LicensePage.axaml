@@ -20,12 +20,6 @@
             <Setter Property="CornerRadius" Value="0" />
             <Setter Property="ClipToBounds" Value="True" />
         </Style>
-        <Style Selector="TextBlock.StatValue">
-            <Setter Property="FontSize" Value="14" />
-            <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="Foreground" Value="{StaticResource Neutral200}" />
-            <Setter Property="VerticalAlignment" Value="Center" />
-        </Style>
         <Style Selector="TextBlock.StatLabel">
             <Setter Property="FontSize" Value="14" />
             <Setter Property="Foreground" Value="{StaticResource Neutral500}" />
@@ -33,31 +27,18 @@
         </Style>
     </UserControl.Styles>
 
-    <Grid HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="{StaticResource TopRowSize}" />
-            <!-- This is the total height as the (Title + infoSection) - (padding) -->
-            <RowDefinition />
-        </Grid.RowDefinitions>
-        <Border Grid.Row="0" Background="{StaticResource BackgroundLineColor}" Height="1"
-                HorizontalAlignment="Stretch" VerticalAlignment="Bottom" />
-        <Border Grid.Row="1" Background="{StaticResource BackgroundLineColor}" Height="1"
-                HorizontalAlignment="Stretch" VerticalAlignment="Bottom" />
-        <TextBlock Grid.Row="0" Text="{loc:T page_title.my_profiles}" HorizontalAlignment="Left"
-                   VerticalAlignment="Bottom"
-                   Classes="PageTitleText" />
-
-        <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="14" Margin="0,0,0,12"
-                    HorizontalAlignment="Right" VerticalAlignment="Bottom">
-            <TextBlock x:Name="RegionBadge" Classes="BodyText" Margin="0,0,0,2"
-                       Foreground="{StaticResource TitleIconColor}" VerticalAlignment="Center"
+    <!-- The four licenses every mod shares, above the Miis -->
+    <StackPanel Margin="0,0,0,10">
+        <Grid ColumnDefinitions="*,Auto" Margin="0,12,0,0">
+            <TextBlock Text="{loc:T mii_page.licenses.title}" Classes="PageTitleText" VerticalAlignment="Bottom" />
+            <TextBlock Grid.Column="1" x:Name="RegionBadge" Classes="BodyText" Margin="0,0,0,2" VerticalAlignment="Bottom"
+                       Foreground="{StaticResource TitleIconColor}"
                        ToolTip.Tip="{loc:T hover.region_from_game}" ToolTip.Placement="Top" ToolTip.ShowDelay="20" />
-        </StackPanel>
+        </Grid>
 
-        <ScrollViewer Grid.Row="1" x:Name="ProfileContent" Margin="0,0,0,1"
-                      HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+        <StackPanel x:Name="ProfileContent">
             <!-- Room at the top for the nametags on the peeking Miis. -->
-            <StackPanel x:Name="ProfileBody" Margin="4,23,4,20">
+            <StackPanel x:Name="ProfileBody" Margin="4,23,4,0">
 
                 <!-- LICENSES: their Miis peek over the top of the license and hide behind it -->
                 <ItemsControl ItemsSource="{Binding LicenseTabs}" Height="96">
@@ -143,37 +124,19 @@
                                                        Click="CopyFriendCode_OnClick"  Tone="Secondary" Variant="Link" Padding="0" MinHeight="0"/>
                             </StackPanel>
 
-                            <Grid Grid.Row="3" ColumnDefinitions="*,*">
-                                <StackPanel Orientation="Horizontal" Spacing="5" HorizontalAlignment="Left"
-                                            Background="Transparent" ToolTip.Tip="{loc:T attribute.vr_full}">
-                                    <SelectableTextBlock Text="{Binding Vr}" FontSize="30" FontWeight="SemiBold"
-                                                         Foreground="{StaticResource Neutral50}" VerticalAlignment="Bottom" />
-                                    <TextBlock Text="{loc:T attribute.vr_abbreviation}" FontSize="15" FontWeight="SemiBold"
-                                               Foreground="{StaticResource Neutral500}" VerticalAlignment="Bottom"
-                                               Margin="0,0,0,6" />
+                            <!-- What was played on this computer, whichever the license -->
+                            <StackPanel Grid.Row="3" Grid.RowSpan="2" Spacing="4" VerticalAlignment="Center">
+                                <TextBlock x:Name="NothingPlayedText" Classes="StatLabel" TextWrapping="Wrap"
+                                           Text="{loc:T mii_page.licenses.nothing_played}" />
+                                <StackPanel x:Name="FavoriteRow" Spacing="0">
+                                    <TextBlock Classes="StatLabel" Text="{loc:T mii_page.licenses.most_played}" />
+                                    <TextBlock x:Name="FavoriteText" FontSize="18" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
+                                               Foreground="{StaticResource Neutral50}" />
                                 </StackPanel>
-
-                                <StackPanel x:Name="BrStat" Grid.Column="1" Orientation="Horizontal" Spacing="5"
-                                            HorizontalAlignment="Left" IsVisible="False"
-                                            Background="Transparent" ToolTip.Tip="{loc:T attribute.br_full}">
-                                    <SelectableTextBlock Text="{Binding Br}" FontSize="30" FontWeight="SemiBold"
-                                                         Foreground="{StaticResource Neutral50}" VerticalAlignment="Bottom" />
-                                    <TextBlock Text="{loc:T attribute.br_abbreviation}" FontSize="15" FontWeight="SemiBold"
-                                               Foreground="{StaticResource Neutral500}" VerticalAlignment="Bottom"
-                                               Margin="0,0,0,6" />
-                                </StackPanel>
-                            </Grid>
-
-                            <StackPanel Grid.Row="4" Orientation="Horizontal" Spacing="14" Margin="0,-1,0,0">
-                                <StackPanel Orientation="Horizontal" Spacing="4" Background="Transparent"
-                                            ToolTip.Tip="{loc:T attribute.total_games_won}">
-                                    <TextBlock Classes="StatValue" Text="{Binding Wins}" />
-                                    <TextBlock Classes="StatLabel" Text="{loc:T attribute.wins}" />
-                                </StackPanel>
-                                <StackPanel Orientation="Horizontal" Spacing="4" Background="Transparent"
-                                            ToolTip.Tip="{loc:T attribute.total_games_played}">
-                                    <TextBlock Classes="StatValue" Text="{Binding RacesPlayed}" />
-                                    <TextBlock Classes="StatLabel" Text="{loc:T attribute.races_played}" />
+                                <StackPanel x:Name="LastRow" Spacing="0">
+                                    <TextBlock Classes="StatLabel" Text="{loc:T mii_page.licenses.last_played}" />
+                                    <TextBlock x:Name="LastText" FontSize="18" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
+                                               Foreground="{StaticResource Neutral50}" />
                                 </StackPanel>
                             </StackPanel>
 
@@ -196,18 +159,17 @@
                                         </components:ActionButton.Styles>
                                     </components:ActionButton>
                                 </Panel>
+                                <components:ActionButton Grid.Column="1" IconData="{StaticResource Trash}" ToolTip.Tip="{loc:T action.delete}"
+                                                         Click="Delete_OnClick" Tone="Secondary" Variant="Link" Padding="0" MinHeight="0" />
                             </Grid>
                         </Grid>
                     </Grid>
                     </Border>
                 </Border>
             </StackPanel>
-        </ScrollViewer>
+        </StackPanel>
 
-        <!-- repurposing the common state text -->
-        <components:EmptyPageInfo Grid.Row="1" x:Name="NoProfilesInfo"
-                                  HorizontalAlignment="Center" VerticalAlignment="Center"
-                                  Title="{loc:T state.no_profiles}"
-                                  BodyText="{loc:T empty_content.no_profiles}" />
-    </Grid>
+        <TextBlock x:Name="NoProfilesInfo" Classes="BodyText" TextWrapping="Wrap" Margin="0,10,0,0" Text="{loc:T empty_content.no_profiles}" />
+        <TextBlock x:Name="SyncNote" Classes="TinyText" TextWrapping="Wrap" Margin="0,8,0,0" />
+    </StackPanel>
 </UserControl>

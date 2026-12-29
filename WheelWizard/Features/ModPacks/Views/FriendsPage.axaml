@@ -3,6 +3,8 @@
              xmlns:loc="clr-namespace:WheelWizard.Localization"
              xmlns:components="clr-namespace:WheelWizard.Views.Components"
              xmlns:views="clr-namespace:WheelWizard.ModPacks.Views"
+             xmlns:miiImages="clr-namespace:WheelWizard.MiiImages.Views"
+             xmlns:miiVars="using:WheelWizard.MiiImages.Domain"
              x:Class="WheelWizard.ModPacks.Views.FriendsPage"
              x:DataType="views:FriendsPage">
     <Grid RowDefinitions="Auto,Auto,*">
@@ -26,17 +28,60 @@
                     <ItemsControl.ItemTemplate>
                         <DataTemplate DataType="views:FriendItem">
                             <Border BorderBrush="{StaticResource Neutral800}" BorderThickness="0,0,0,1" Padding="0,12">
-                                <Grid ColumnDefinitions="*,Auto,Auto">
-                                    <StackPanel Spacing="2">
-                                        <TextBlock Text="{Binding Name}" FontSize="21" Foreground="{StaticResource Neutral50}"
-                                                   TextTrimming="CharacterEllipsis" />
-                                        <TextBlock Text="{Binding Status}" Classes="BodyText" TextWrapping="Wrap" />
+                                <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto">
+                                    <!-- Their Mii, once a game or a room has shown it -->
+                                    <Border Width="56" Height="56" Margin="0,0,12,0" ClipToBounds="True" VerticalAlignment="Center"
+                                            Background="{StaticResource Neutral800}">
+                                        <Panel>
+                                            <TextBlock Text="?" FontSize="28" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                       Foreground="{StaticResource Neutral500}" IsVisible="{Binding !HasMii}" />
+                                            <miiImages:MiiImageLoader Mii="{Binding Mii}" IsVisible="{Binding HasMii}"
+                                                                      ImageVariant="{x:Static miiVars:MiiImageVariants.OnlinePlayerSmall}"
+                                                                      LoadingColor="{StaticResource Neutral700}"
+                                                                      FallBackColor="{StaticResource Neutral500}" />
+                                        </Panel>
+                                    </Border>
+                                    <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                            <TextBlock Text="{Binding Name}" FontSize="21" Foreground="{StaticResource Neutral50}"
+                                                       MaxWidth="180" TextTrimming="CharacterEllipsis" />
+                                            <!-- The mods whose friend list they are in -->
+                                            <ItemsControl ItemsSource="{Binding Mods}" VerticalAlignment="Center">
+                                                <ItemsControl.ItemsPanel>
+                                                    <ItemsPanelTemplate>
+                                                        <StackPanel Orientation="Horizontal" Spacing="3" />
+                                                    </ItemsPanelTemplate>
+                                                </ItemsControl.ItemsPanel>
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate DataType="views:ModBadge">
+                                                        <Border Width="22" Height="22" CornerRadius="4" Background="{Binding Brush}"
+                                                                ToolTip.Tip="{Binding Title}">
+                                                            <Panel>
+                                                                <TextBlock Text="{Binding Letter}" FontSize="15" FontWeight="ExtraBold" Foreground="White"
+                                                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                                <Path IsVisible="{Binding IsBush}" Fill="White" Width="16" Height="12" Stretch="Uniform"
+                                                                      HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                                      Data="F0 M3,12 C1,12 0,10.5 0,9 C0,7.5 1,6.5 2.5,6.5 C2.5,4.5 4,3 6,3.5 C6.5,1.5 8,0 9.5,0 C11.5,0 13,1.5 13,3.5 C15,3 16.5,4.5 16,6.5 C17,7 18,8 18,9 C18,10.5 17,12 15,12 Z M6.5,6 A1.3,1.6 0 1 0 6.6,6 Z M11.5,6 A1.3,1.6 0 1 0 11.6,6 Z" />
+                                                            </Panel>
+                                                        </Border>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </StackPanel>
                                         <SelectableTextBlock Text="{Binding Codes}" Classes="TinyText" TextWrapping="Wrap" />
                                     </StackPanel>
-                                    <components:ActionButton Grid.Column="1" Text="{Binding StartText}" Tone="Primary" Margin="12,0,0,0"
+                                    <!-- Whether they are playing, and what -->
+                                    <StackPanel Grid.Column="2" Spacing="2" MaxWidth="230" Margin="12,0,0,0" VerticalAlignment="Center">
+                                        <components:StatusBadge Text="{Binding Status}" Variant="{Binding StatusVariant}" HorizontalAlignment="Right" />
+                                        <TextBlock Text="{Binding Mode}" Classes="TinyText" TextWrapping="Wrap" TextAlignment="Right"
+                                                   IsVisible="{Binding HasMode}" />
+                                        <TextBlock Text="{Binding Race}" Classes="TinyText" TextWrapping="Wrap" TextAlignment="Right"
+                                                   IsVisible="{Binding HasRace}" />
+                                    </StackPanel>
+                                    <components:ActionButton Grid.Column="3" Text="{Binding StartText}" Tone="Primary" Margin="12,0,0,0"
                                                              VerticalAlignment="Center" IsVisible="{Binding CanShowStart}"
                                                              IsEnabled="{Binding CanStart}" Click="Start_Click" />
-                                    <components:ActionButton Grid.Column="2" IconData="{StaticResource XMark}" Variant="Ghost" Tone="Secondary"
+                                    <components:ActionButton Grid.Column="4" IconData="{StaticResource XMark}" Variant="Ghost" Tone="Secondary"
                                                              Margin="8,0,0,0" VerticalAlignment="Center" IsVisible="{Binding IsOwn}"
                                                              ToolTip.Tip="{loc:T friends.remove}" Click="Remove_Click" />
                                 </Grid>

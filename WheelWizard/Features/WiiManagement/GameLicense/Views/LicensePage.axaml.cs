@@ -1,4 +1,4 @@
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using Avalonia.Controls;
@@ -7,6 +7,7 @@ using Avalonia.Interactivity;
 using WheelWizard.CustomCharacters;
 using WheelWizard.MiiImages.Domain;
 using WheelWizard.Models.Enums;
+using WheelWizard.ModPacks;
 using WheelWizard.Settings;
 using WheelWizard.Settings.Types;
 using WheelWizard.Shared.MessageTranslations;
@@ -22,6 +23,11 @@ namespace WheelWizard.WiiManagement.GameLicense.Views;
 
 public partial class LicensePage : UserControl, INotifyPropertyChanged
 {
+    private readonly ILicenseSync _sync;
+
+    /// <summary>A license changed, which may have renamed a Mii.</summary>
+    public event Action? Changed;
+
     private ICustomCharactersService CustomCharacters { get; }
 
     private LicenseProfile? currentPlayer;
@@ -80,43 +86,12 @@ public partial class LicensePage : UserControl, INotifyPropertyChanged
     public bool HasFriendCode => !string.IsNullOrEmpty(CurrentFriendCode);
 
     private string _playerName = string.Empty;
-    private string _vr = string.Empty;
-    private string _br = string.Empty;
-    private string _wins = string.Empty;
-    private string _racesPlayed = string.Empty;
 
     /// <summary>The selected license's Mii name.</summary>
     public string PlayerName
     {
         get => _playerName;
         private set => Set(ref _playerName, value);
-    }
-
-    /// <summary>The selected license's VR, formatted (e.g. "58,850").</summary>
-    public string Vr
-    {
-        get => _vr;
-        private set => Set(ref _vr, value);
-    }
-
-    /// <summary>The selected license's BR, formatted.</summary>
-    public string Br
-    {
-        get => _br;
-        private set => Set(ref _br, value);
-    }
-
-    /// <summary>Games won (first places), formatted.</summary>
-    public string Wins
-    {
-        get => _wins;
-        private set => Set(ref _wins, value);
-    }
-
-    public string RacesPlayed
-    {
-        get => _racesPlayed;
-        private set => Set(ref _racesPlayed, value);
     }
 
     private int _currentUserIndex;
@@ -158,33 +133,31 @@ public partial class LicensePage : UserControl, INotifyPropertyChanged
 
     #endregion
 
-    /// <summary>
-    /// The card face is only this wide with the sidebar collapsed; the BR fills the room that leaves on its right.
-    /// </summary>
-    private const double BrStatMinWidth = 280;
-
     public LicensePage(
         ICustomCharactersService customCharacters,
         IGameLicenseSingletonService gameLicenseService,
         IMiiDbService miiDbService,
         ISettingsManager settingsService,
         IGameSaves saves,
+        ILicenseSync sync,
+        IPlayTime playTime,
         int licenseIndex = -1
     )
     {
+        _sync = sync;
         CustomCharacters = customCharacters;
         GameLicenseService = gameLicenseService;
         MiiDbService = miiDbService;
         SettingsService = settingsService;
         Saves = saves;
         InitializeComponent();
-        // The game may have been played since the save was last read.
-        GameLicenseService.LoadLicense();
+        // The game may have been played since the save was last read, in any mod.
+        ShareLicenses();
         _currentUserIndex = licenseIndex >= 0 ? licenseIndex : ActiveUserIndex;
         GreetWithMii();
         UpdatePage();
         DataContext = this;
-        CardFace.SizeChanged += (_, e) => BrStat.IsVisible = e.NewSize.Width >= BrStatMinWidth;
+        ShowPlayTime(playTime.GetSummary());
     }
 
     internal void RefreshSelectedProfile()
@@ -192,6 +165,56 @@ public partial class LicensePage : UserControl, INotifyPropertyChanged
         _currentUserIndex = ActiveUserIndex;
         UpdatePage();
     }
+
+    // Carries what changed to the other mods, then shows it.
+    private void ShareLicenses()
+    {
+        var synced = _sync.Sync();
+        GameLicenseService.LoadLicense();
+        SyncNote.Text = synced.IsFailure ? synced.Error.Message : t("mii_page.licenses.note");
+    }
+
+    private void Done()
+    {
+        ShareLicenses();
+        UpdatePage();
+        ViewUtils.GetLayout().UpdateCurrentProfile();
+        Changed?.Invoke();
+    }
+
+    private async void Delete_OnClick(object? sender, RoutedEventArgs e)
+    {
+        var sure = await new YesNoWindow()
+            .SetMainText(t("mii_page.licenses.delete_question", new { name = PlayerName }))
+            .SetExtraText(t("mii_page.licenses.delete_extra"))
+            .AwaitAnswer();
+        if (!sure)
+            return;
+        var deleted = _sync.Delete(_currentUserIndex);
+        if (deleted.IsFailure)
+            new MessageBoxWindow()
+                .SetMessageType(MessageBoxWindow.MessageType.Error)
+                .SetTitleText(t("mii_page.licenses.title"))
+                .SetInfoText(deleted.Error.Message)
+                .Show();
+        else
+            _currentUserIndex = ActiveUserIndex;
+        Done();
+    }
+
+    private void ShowPlayTime(PlayTimeSummary played)
+    {
+        NothingPlayedText.IsVisible = played.Last == null;
+        FavoriteRow.IsVisible = played.Favorite != null;
+        LastRow.IsVisible = played.Last != null;
+        FavoriteText.Text = played.Favorite is { } favorite ? $"{favorite.Title}  ·  {Describe(favorite.Time)}" : null;
+        LastText.Text = played.Last is { } last ? $"{last.Title}  ·  {Describe(last.Time)}" : null;
+    }
+
+    private static string Describe(TimeSpan time) =>
+        time.TotalHours >= 1 ? $"{(int)time.TotalHours} h {time.Minutes} min"
+        : time.TotalMinutes >= 1 ? $"{time.Minutes} min"
+        : "< 1 min";
 
     #region Update page
 
@@ -232,10 +255,6 @@ public partial class LicensePage : UserControl, INotifyPropertyChanged
         IsPrimary = FocusedUser == _currentUserIndex;
         CurrentFriendCode = currentPlayer.FriendCode;
         PlayerName = currentPlayer.NameOfMii;
-        Vr = currentPlayer.Vr.ToString("N0");
-        Br = currentPlayer.Br.ToString("N0");
-        Wins = currentPlayer.Statistics.Performance.FirstPlaces.ToString("N0");
-        RacesPlayed = currentPlayer.Statistics.RaceTotals.AllRacesCount.ToString("N0");
         CurrentMii = currentPlayer.Mii;
 
         // The region follows the game file, so it is shown rather than picked.
@@ -260,6 +279,7 @@ public partial class LicensePage : UserControl, INotifyPropertyChanged
 
         ViewUtils.GetLayout().UpdateCurrentProfile();
         ViewUtils.ShowSnackbar(t("snackbar_success.profile_set_primary"));
+        Changed?.Invoke();
     }
 
     private void LicensePeeker_OnClick(object? sender, RoutedEventArgs e)
@@ -312,9 +332,7 @@ public partial class LicensePage : UserControl, INotifyPropertyChanged
 
         SwapMii(0);
         CurrentMii = selectedMii;
-        GameLicenseService.LoadLicense();
-        UpdatePage();
-        UpdateCurrentProfileIfShown();
+        Done();
         ViewUtils.ShowSnackbar(t("message_success.mii_changed"));
     }
 
@@ -365,19 +383,9 @@ public partial class LicensePage : UserControl, INotifyPropertyChanged
             ViewUtils.ShowSnackbar(t("snackbar_success.name_change", new { name = newName }) ?? "Name changed successfully");
 
         //reload game data, since multiple licenses can use the same mii
-        GameLicenseService.LoadLicense();
-        UpdatePage();
-        UpdateCurrentProfileIfShown();
+        Done();
         if (changeNameResult.IsSuccess)
             LicenseMii.Play("profile/rename");
-    }
-
-    private void UpdateCurrentProfileIfShown()
-    {
-        if (FocusedUser != _currentUserIndex)
-            return;
-
-        ViewUtils.GetLayout().UpdateCurrentProfile();
     }
 
     #region PropertyChanged

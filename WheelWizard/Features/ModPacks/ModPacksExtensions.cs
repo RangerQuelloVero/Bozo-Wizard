@@ -21,6 +21,7 @@ public static class ModPacksExtensions
         services.AddSingleton<INativeModService, NativeModService>();
         services.AddSingleton<ILicenseSync, LicenseSync>();
         services.AddSingleton<IQuickOnline, QuickOnline>();
+        services.AddSingleton<IPlayTime, PlayTime>();
         services.AddWhWzRefitApi<IWiiLinkApi>("https://api.wfc.wiilink24.com", new(JsonSerializerDefaults.Web));
         services.AddWhWzRefitApi<IBozoWfcApi>(IBozoWfcApi.Address, new(JsonSerializerDefaults.Web));
         services.AddWhWzRefitApi<IRetroWfcApi>(IRetroWfcApi.Address, new(JsonSerializerDefaults.Web));

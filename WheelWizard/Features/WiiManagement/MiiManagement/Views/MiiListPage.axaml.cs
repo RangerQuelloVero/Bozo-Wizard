@@ -1,4 +1,4 @@
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.IO.Abstractions;
 using Avalonia;
@@ -14,6 +14,7 @@ using WheelWizard.Views.Dialogs;
 using WheelWizard.Views.Shell;
 using WheelWizard.Views.Shell.Navigation;
 using WheelWizard.WiiManagement;
+using WheelWizard.WiiManagement.GameLicense.Views;
 using WheelWizard.WiiManagement.MiiManagement;
 using WheelWizard.WiiManagement.MiiManagement.Domain.Mii;
 using WheelWizard.WiiManagement.MiiManagement.Views;
@@ -24,6 +25,9 @@ namespace WheelWizard.WiiManagement.MiiManagement.Views;
 
 public partial class MiiListPage : UserControl
 {
+    /// <summary>The licenses above the Miis.</summary>
+    public LicensePage Licenses { get; }
+
     public ObservableCollection<MiiListRow> MiiRows { get; } = [];
     private readonly List<MiiListEntry> _miiEntries = [];
 
@@ -62,9 +66,9 @@ public partial class MiiListPage : UserControl
         InitializeComponent();
         DataContext = this;
 
-        var licenses = pages.Create<LicenseBar>();
-        licenses.Changed += ReloadMiiList;
-        LicenseHost.Content = licenses;
+        Licenses = pages.Create<LicensePage>();
+        Licenses.Changed += ReloadMiiList;
+        LicenseHost.Content = Licenses;
 
         var miiDbExists = MiiDbService.Exists();
         if (!miiDbExists)

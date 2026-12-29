@@ -34,6 +34,34 @@ public sealed class FriendListTests
     }
 
     [Fact]
+    public void AFriendInTheSavesOfMoreMods_IsListedOnce_WithEveryMod()
+    {
+        _saves
+            .ReadFriends()
+            .Returns(
+                [
+                    new SaveFriend(7, "Luca", WfcServer.WiiLink, ["fkw"]),
+                    new SaveFriend(7, SaveFriend.UnknownName, WfcServer.Bozo, ["hns-plus"]),
+                    new SaveFriend(7, "Luca", WfcServer.RetroWfc, ["retrorewind6"]),
+                ]
+            );
+
+        var friend = Assert.Single(_list.GetFriends());
+
+        Assert.Equal("Luca", friend.Name);
+        Assert.Equal(["fkw", "hns-plus", "retrorewind6"], friend.Mods);
+        Assert.True(friend.Is(7, WfcServer.Bozo));
+    }
+
+    [Fact]
+    public void TheSameCodeUnderTwoNames_StaysTwoFriends()
+    {
+        _saves.ReadFriends().Returns([new SaveFriend(7, "Luca"), new SaveFriend(7, "Sara", WfcServer.Bozo)]);
+
+        Assert.Equal(["Luca", "Sara"], _list.GetFriends().Select(friend => friend.Name));
+    }
+
+    [Fact]
     public void Add_KeepsTheFriend_AndASecondCodeUnderTheSameName()
     {
         Assert.True(_list.Add(" Luca ", Code(7)).IsSuccess);

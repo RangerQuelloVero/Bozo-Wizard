@@ -7,11 +7,11 @@
         xmlns:loc="clr-namespace:WheelWizard.Localization"
         xmlns:components="clr-namespace:WheelWizard.Views.Components"
         xmlns:settingViews="clr-namespace:WheelWizard.Settings.Views"
-        Height="876" Width="656" WindowStartupLocation="CenterScreen"
+        Height="876" Width="820" WindowStartupLocation="CenterScreen"
         WindowDecorations="Full"
         ExtendClientAreaToDecorationsHint="True"
         ExtendClientAreaTitleBarHeightHint="30"
-        CanResize="False" CanMaximize="False" Background="Transparent"
+        CanResize="True" CanMaximize="False" Background="Transparent"
         xmlns:modPacks="clr-namespace:WheelWizard.ModPacks.Views"
         xmlns:miis="clr-namespace:WheelWizard.WiiManagement.MiiManagement.Views"
         xmlns:shellControls="clr-namespace:WheelWizard.Views.Shell.Controls">
@@ -20,11 +20,6 @@
         <Border Grid.Row="0" Background="Transparent"
                 WindowDecorationProperties.ElementRole="TitleBar"
                 PointerPressed="TopBar_PointerPressed">
-            <Grid ColumnDefinitions="*,Auto">
-                <!-- In December; clear of the window buttons -->
-                <shellControls:FairyLights x:Name="FairyLights" IsVisible="False" Height="20" VerticalAlignment="Top"
-                                           Margin="{OnPlatform Default='40,0,150,0', macOS='84,0,14,0'}" />
-            </Grid>
         </Border>
     <Grid Grid.Row="1" RowDefinitions="52,*" x:Name="CompleteGrid" Background="{StaticResource BackgroundColor}">
 

@@ -1,7 +1,7 @@
-using Avalonia.Controls;
+﻿using Avalonia.Controls;
 using WheelWizard.Models.Enums;
 using WheelWizard.WiiManagement.GameLicense;
-using WheelWizard.WiiManagement.GameLicense.Views;
+using WheelWizard.WiiManagement.MiiManagement.Views;
 
 namespace WheelWizard.Views.Shell;
 
@@ -38,8 +38,8 @@ public partial class Layout
         SettingsService.Set(SettingsService.FOCUSED_USER, profile.Slot);
         UpdateCurrentProfile();
         Activate();
-        Navigation.NavigateTo<LicensePage>();
-        if (Navigation.CurrentPage is LicensePage page)
+        Navigation.NavigateTo<MiiListPage>();
+        if (Navigation.CurrentPage is MiiListPage { Licenses: var page })
             page.RefreshSelectedProfile();
     }
 }

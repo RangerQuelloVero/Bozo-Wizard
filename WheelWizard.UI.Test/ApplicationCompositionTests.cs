@@ -112,13 +112,14 @@ public class ApplicationCompositionTests
             Assert.True(home.IsLoaded);
             Assert.False(network.Task.IsCompleted);
             network.SetResult();
-            // The shell is fixed-size on every platform, including Linux tiling desktops.
-            Assert.False(original.CanResize);
+            // The shell can be dragged larger and smaller, within limits its pages fit in.
+            Assert.True(original.CanResize);
+            Assert.True(original.MinWidth > 0 && original.MaxWidth > original.MinWidth);
             Assert.False(original.CanMaximize);
             original.UpdateLayout();
             await Dispatcher.UIThread.InvokeAsync(() => { }, DispatcherPriority.Background);
             Assert.Same(home, navigation.CurrentPage);
-            Type[] pages = [typeof(ModPacksPage), typeof(MiiListPage), typeof(LicensePage), typeof(SettingsPage)];
+            Type[] pages = [typeof(ModPacksPage), typeof(MiiListPage), typeof(SettingsPage)];
             foreach (var page in pages)
             {
                 navigation.NavigateTo(page);

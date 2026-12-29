@@ -21,6 +21,7 @@ public partial class FriendsPage : UserControl, IPollingListener
     private readonly IModPackLaunchService _launch;
     private readonly OnlineStatusService _status;
     private readonly IReadOnlyList<ModPack> _packs;
+    private readonly IReadOnlyDictionary<string, string> _titles;
     private readonly DispatcherTimer _runningTimer;
     private bool _isStarting;
 
@@ -38,6 +39,9 @@ public partial class FriendsPage : UserControl, IPollingListener
         _saves = saves;
         _launch = launch;
         _status = status;
+        _titles = library
+            .GetPacks()
+            .ToDictionary(installed => installed.Id, installed => installed.Title, StringComparer.OrdinalIgnoreCase);
         _packs = library.GetPacks().Where(installed => ModPackOnlineInfo.For(installed) != null).ToArray();
         // Dolphin does not tell when it closes.
         _runningTimer = new(TimeSpan.FromSeconds(1), DispatcherPriority.Background, (_, _) => UpdateCanStart());
@@ -92,7 +96,18 @@ public partial class FriendsPage : UserControl, IPollingListener
                     !_status.IsLoaded ? t("mod_packs.online.loading")
                     : status == null ? t("mod_packs.online.unavailable")
                     : null;
-                return new FriendItem(friend, game, unknown, CanStart);
+                var mods = (friend.Mods ?? []).Select(id => ModBadge.For(id, _titles.GetValueOrDefault(id, id))).ToArray();
+                // As they are in their room now, or else as a game saw them last.
+                var player = room?.Players.FirstOrDefault(player => friend.Is(player.ProfileId, room.Server));
+                var mii = GamePlayerItem.ReadMii(player?.MiiData) ?? GamePlayerItem.ReadMii(friend.MiiData);
+                var server = room?.Server switch
+                {
+                    WfcServer.Bozo => "HNS Plus",
+                    WfcServer.RetroWfc => "Retro Rewind",
+                    WfcServer.WiiLink => "WiiLink",
+                    _ => null,
+                };
+                return new FriendItem(friend, game, unknown, CanStart, mods, mii, server);
             })
             // Whoever is playing comes first.
             .OrderByDescending(item => item.IsPlaying)

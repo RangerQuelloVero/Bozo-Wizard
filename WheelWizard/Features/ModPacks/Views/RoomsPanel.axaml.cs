@@ -74,6 +74,12 @@ public partial class RoomsPanel : UserControl, IPollingListener
         IsVisible = false;
     }
 
+    /// <summary>How tall the list of rooms may be, before it scrolls.</summary>
+    public double ListHeight
+    {
+        set => RoomsView.MaxHeight = value;
+    }
+
     /// <summary>Whether there are rooms to make space for.</summary>
     public event Action<bool>? RoomsShown;
 
@@ -154,7 +160,7 @@ public partial class RoomsPanel : UserControl, IPollingListener
             foreach (var friend in _friends.GetFriends())
             {
                 // One added in the game of another server has no room here.
-                if (friend.Server is { } server && server != WfcServer.Bozo)
+                if (friend.Servers is { } servers && !servers.Contains(WfcServer.Bozo))
                     continue;
                 // With more codes, the last added.
                 if (friend.ProfileIds.Count > 0 && !friend.ProfileIds.Any(id => listed.Contains(id)))

@@ -82,6 +82,8 @@ public partial class ModPacksPage : UserControl, IFullBleedPage
         _runningTimer = new(TimeSpan.FromSeconds(1), DispatcherPriority.Background, (_, _) => Tick());
         _runningTimer.Stop();
         InitializeComponent();
+        Stage.SizeChanged += (_, _) => PlaceBanner();
+        SizeChanged += (_, _) => SizeRooms();
         DataContext = this;
         _rooms = pages.Create<RoomsPanel>();
         RoomsHost.Content = _rooms;
@@ -115,9 +117,19 @@ public partial class ModPacksPage : UserControl, IFullBleedPage
     {
         foreach (var item in Packs)
             item.IsSelected = item == selected;
-        Stage.Background = selected.Look.Brush;
+        Stage.Background = selected.Look.Banner == null ? selected.Look.Brush : selected.Look.BannerBrush;
         ShortNameText.Text = selected.Look.ShortName;
-        DrawingImage.Source = selected.Look.Drawing;
+        var banner = selected.Look.Banner;
+        BannerImage.Source = banner;
+        BannerImage.IsVisible = BannerShade.IsVisible = banner != null;
+        if (banner == null)
+            TitleText.ClearValue(TextBlock.FontWeightProperty);
+        else
+            TitleText.FontWeight = FontWeight.Bold;
+        PlaceBanner();
+        ShortNameViewbox.IsVisible = banner == null;
+        SizeRooms();
+        DrawingImage.Source = banner == null ? selected.Look.Drawing : null;
         TitleText.Text = selected.Title;
         ShowAbout(selected);
         _latest = null;
@@ -281,10 +293,35 @@ public partial class ModPacksPage : UserControl, IFullBleedPage
     private void UpdateRooms() =>
         _rooms.Show(Selected, IsWiiCompiled && Selected is { } mod && !WiiCompiledGame.For(mod.Id).IsMadeByOthers);
 
+    /// <summary>The page is this tall in the smallest window; what a taller one adds goes to the rooms.</summary>
+    private const double LeastHeight = 784;
+
+    // A picture needs more of the page than a drawing, to stay above the play button.
+    private void SizeRooms() => _rooms.ListHeight = (BannerImage.Source == null ? 270 : 165) + Math.Max(0, Bounds.Height - LeastHeight);
+
+    /// <summary>
+    /// The picture is as wide as the page. Its words end 86% down its 16:9 top part, so on a wide page it moves up,
+    /// out of the way of the play button; what was added below the picture fills the rest.
+    /// </summary>
+    private void PlaceBanner()
+    {
+        var (width, height) = Stage.Bounds.Size;
+        if (BannerImage.Source is not { } picture || width <= 0)
+            return;
+        var top = width * 9 / 16;
+        var lift = Math.Clamp(top * 0.861 - (height - PlayAreaHeight), 0, top * 0.2);
+        BannerImage.Width = width;
+        BannerImage.Height = width * picture.Size.Height / picture.Size.Width;
+        BannerImage.Margin = new(0, -lift, 0, 0);
+    }
+
+    /// <summary>The play button and the choice of player, from the bottom of the page.</summary>
+    private const double PlayAreaHeight = 156;
+
     /// <summary>The picture of the mod gets smaller while its rooms are under it.</summary>
     private void MakeRoom(bool hasRooms)
     {
-        PacksRow.Height = hasRooms ? 72 : 108;
+        PacksRow.Height = hasRooms ? 64 : 108;
         ShortNameViewbox.Height = hasRooms ? 170 : 250;
         DrawingImage.Width = hasRooms ? 520 : 690;
         DrawingImage.Margin = hasRooms ? new(120, 120, 0, 0) : new(32, 216, -80, 0);
@@ -309,6 +346,7 @@ public partial class ModPacksPage : UserControl, IFullBleedPage
             : item.Id == _startingId ? PlayState.Starting
             : item.Id == _launch.GetRunningPackId() || _wiiCompiled.IsRunning(item.Id) ? PlayState.Running
             : IsWiiCompiled && _wiiCompiled.FindGame(item.Id) == null ? PlayState.Compilable
+            : IsOutdated(item, install) ? PlayState.Updatable
             : PlayState.Ready;
         PlayButton.Percentage = build?.Percentage ?? dolphin?.Percent ?? install?.Percentage;
         PlayButton.State = state;
@@ -316,6 +354,9 @@ public partial class ModPacksPage : UserControl, IFullBleedPage
             build != null ? DescribeBuild(build.Phase)
             : dolphin != null ? dolphin.Message
             : state == PlayState.Compilable ? DescribeCompilable(item)
+            : state == PlayState.Updatable
+                ? IsWiiCompiled ? t("mod_packs.wiicompiled.update_note")
+                    : t("mod_packs.native.new_version", new { version = _latest!.Version })
             : IsWiiCompiled
                 ? t(
                     WiiCompiledGame.For(item.Id) switch
@@ -332,24 +373,24 @@ public partial class ModPacksPage : UserControl, IFullBleedPage
         QuickOnlineBox.IsVisible = item.Pack != null && _quickOnline.IsSupported(item.Id);
         QuickOnlineBox.IsChecked = item.Pack != null && _quickOnline.IsOn(item.Id);
         PickGameButton.IsVisible = state == PlayState.Compilable && _wiiCompiled.IsMadeElsewhere(item.Id);
-        RebuildButton.IsVisible = state == PlayState.Ready && IsWiiCompiled && _isBuildOutdated && _builder.Running == null;
 
         CancelButton.IsVisible = state == PlayState.Installing && PlayButton.Percentage != null;
         SizeText.IsVisible = state == PlayState.Installable && _latest != null;
-        // Only one mod is installed at a time, and not the one in use.
-        UpdateButton.IsVisible =
-            state == PlayState.Ready
-            && install == null
-            && !IsWiiCompiled
-            && _latest != null
-            && item.Pack != null
-            && _native.IsOutdated(item.Pack, _latest);
         if (_latest != null)
         {
             SizeText.Text = t("mod_packs.native.size", new { size = Math.Max(1, _latest.Size / 1_000_000) });
-            UpdateButton.Text = t("mod_packs.native.update", new { version = _latest.Version }) + "\u00A0";
         }
     }
+
+    /// <summary>Whether something newer has to be got before playing: the play button does that.</summary>
+    private bool IsOutdated(ModPackItem item, NativeModInstall? install) =>
+        item.Pack != null
+        && (
+            IsWiiCompiled
+                ? _isBuildOutdated && _builder.Running == null
+                // Only one mod is installed at a time.
+                : install == null && _latest != null && _native.IsOutdated(item.Pack, _latest)
+        );
 
     private static string DescribeBuild(WiiCompiledPhase phase) =>
         phase switch
@@ -398,10 +439,15 @@ public partial class ModPacksPage : UserControl, IFullBleedPage
             await InstallAsync();
             return;
         }
+        if (PlayButton.State == PlayState.Updatable && !IsWiiCompiled)
+        {
+            await InstallAsync();
+            return;
+        }
         if (IsWiiCompiled)
         {
             // Not while it is being made: that takes long, and the page can be used meanwhile.
-            if (PlayButton.State == PlayState.Compilable)
+            if (PlayButton.State is PlayState.Compilable or PlayState.Updatable)
                 await BuildAsync(pack);
             else
             {
@@ -431,14 +477,6 @@ public partial class ModPacksPage : UserControl, IFullBleedPage
                 UpdatePlayState();
             }
         });
-
-    private async void Update_Click(object? sender, RoutedEventArgs e) => await InstallAsync();
-
-    private async void Rebuild_Click(object? sender, RoutedEventArgs e)
-    {
-        if (Selected is { } pack)
-            await BuildAsync(pack);
-    }
 
     private void Cancel_Click(object? sender, RoutedEventArgs e)
     {
