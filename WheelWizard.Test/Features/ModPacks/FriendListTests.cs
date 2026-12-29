@@ -26,11 +26,11 @@ public sealed class FriendListTests
     [Fact]
     public void AFriendFromTheGame_IsOnlyFoundOnTheServerOfThatSave()
     {
-        _saves.ReadFriends().Returns([new SaveFriend(7, "Luca", true)]);
+        _saves.ReadFriends().Returns([new SaveFriend(7, "Luca", WfcServer.Bozo)]);
         var friend = Assert.Single(_list.GetFriends());
 
-        Assert.True(friend.Is(7, ownServer: true));
-        Assert.False(friend.Is(7, ownServer: false));
+        Assert.True(friend.Is(7, WfcServer.Bozo));
+        Assert.False(friend.Is(7, WfcServer.WiiLink));
     }
 
     [Fact]

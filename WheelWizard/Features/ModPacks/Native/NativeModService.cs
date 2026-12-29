@@ -40,10 +40,12 @@ public sealed class NativeModService(
 {
     // Not every release has the mod itself in it.
     private const int ReleasesToSearch = 15;
-    private const string ReleaseFileName = "release.txt";
+    internal const string ReleaseFileName = "release.txt";
 
     private readonly Dictionary<string, NativeModRelease> _latest = [];
     private CancellationTokenSource? _cancellation;
+
+    private RetroRewindUpdates RetroRewind => new(downloads, paths, fileSystem, logger);
 
     public NativeModInstall? Running { get; private set; }
 
@@ -51,6 +53,15 @@ public sealed class NativeModService(
     {
         if (!refresh && _latest.TryGetValue(mod.Id, out var known))
             return known;
+
+        if (mod.UpdateServer != null)
+        {
+            var updates = await RetroRewind.ReadUpdatesAsync(mod, CancellationToken.None);
+            if (updates.IsFailure)
+                return updates.Error;
+            // Its version is read from the mod itself, so there is no file or checksum to name.
+            return _latest[mod.Id] = new($"rr-{updates.Value[^1].Version}", "", RetroRewindUpdates.InstallSize, "");
+        }
 
         var releases = await gitHub.GetReleasesAsync(mod.Owner, mod.Repository, ReleasesToSearch);
         if (releases.IsFailure)
@@ -71,6 +82,8 @@ public sealed class NativeModService(
     {
         try
         {
+            if (RetroRewind.ReadVersion(pack.RootFolderPath) is { } version)
+                return $"rr-{version}" != latest.Tag;
             return ReadInstalledTag(pack) != latest.Tag;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
@@ -83,6 +96,8 @@ public sealed class NativeModService(
     {
         try
         {
+            if (RetroRewind.ReadVersion(pack.RootFolderPath) is { } version)
+                return version.ToString();
             return ReadInstalledTag(pack) is { } tag ? NativeModRelease.VersionOf(tag) : null;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
@@ -107,6 +122,9 @@ public sealed class NativeModService(
         var folder = fileSystem.Path.Combine(paths.StagingFolderPath, "download");
         try
         {
+            if (mod.UpdateServer != null)
+                return await InstallRetroRewindAsync(mod, cancellation.Token);
+
             var latest = await GetLatestAsync(mod);
             if (latest.IsFailure)
                 return latest.Error;
@@ -143,6 +161,16 @@ public sealed class NativeModService(
             if (cleanup.IsFailure)
                 logger.LogWarning(cleanup.Error.Exception, "Could not clean up {Folder}", folder);
         }
+    }
+
+    private async Task<OperationResult<ModPack>> InstallRetroRewindAsync(NativeMod mod, CancellationToken token)
+    {
+        var installed = await RetroRewind.InstallAsync(mod, percentage => Running = new(mod.Id, percentage), token);
+        if (installed.IsFailure)
+            return installed.Error;
+        // What is newest may have changed while it was busy.
+        _latest.Remove(mod.Id);
+        return library.GetPacks().FirstOrDefault(pack => pack.Id == mod.Id) is { } pack ? pack : Fail(t("mod_packs.native.damaged"));
     }
 
     public void Cancel() => _cancellation?.Cancel();

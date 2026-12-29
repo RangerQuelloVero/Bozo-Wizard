@@ -3,13 +3,15 @@ using Microsoft.Extensions.Logging;
 using WheelWizard.ModPacks.Friends;
 using WheelWizard.Shared.Polling;
 using WheelWizard.Shared.Services;
+using WheelWizard.WiiManagement.GameLicense;
 
 namespace WheelWizard.ModPacks.Online;
 
-/// <summary>Who is playing on WiiLink and on the server of HNS Plus. It is only started once a mod that plays there is shown.</summary>
+/// <summary>Who is playing on WiiLink, on the server of HNS Plus and on that of Retro Rewind. It is only started once a mod that plays there is shown.</summary>
 public sealed class OnlineStatusService(
     IApiCaller<IWiiLinkApi> api,
     IApiCaller<IBozoWfcApi> ownApi,
+    IApiCaller<IRetroWfcApi> retroApi,
     IFriendList friends,
     IPollingScheduler scheduler,
     TimeProvider timeProvider,
@@ -28,8 +30,9 @@ public sealed class OnlineStatusService(
         var statsTask = api.CallApiAsync(wiiLink => wiiLink.GetStatsAsync(IWiiLinkApi.MarioKartWii));
         var ownGroupsTask = ownApi.CallApiAsync(server => server.GetGroupsAsync(IWiiLinkApi.MarioKartWii));
         var ownStatsTask = ownApi.CallApiAsync(server => server.GetStatsAsync(IWiiLinkApi.MarioKartWii));
+        var retroTask = retroApi.CallApiAsync(server => server.GetStatusAsync());
         var friendsTask = Task.Run(friends.GetFriends, cancellationToken);
-        await Task.WhenAll(groupsTask, statsTask, ownGroupsTask, ownStatsTask, friendsTask).WaitAsync(cancellationToken);
+        await Task.WhenAll(groupsTask, statsTask, ownGroupsTask, ownStatsTask, retroTask, friendsTask).WaitAsync(cancellationToken);
         // Stop may run after the request completes but before this continuation.
         cancellationToken.ThrowIfCancellationRequested();
 
@@ -37,19 +40,25 @@ public sealed class OnlineStatusService(
         var stats = await statsTask;
         var ownGroups = await ownGroupsTask;
         var ownStats = await ownStatsTask;
+        var retro = await retroTask;
         var list = await friendsTask;
-        HashSet<uint> Ids(bool ownServer) => list.SelectMany(friend => friend.ProfileIds.Where(id => friend.Is(id, ownServer))).ToHashSet();
-        var friendIds = Ids(ownServer: false);
-        var ownFriendIds = Ids(ownServer: true);
+        HashSet<uint> Ids(WfcServer server) => list.SelectMany(friend => friend.ProfileIds.Where(id => friend.Is(id, server))).ToHashSet();
+        var friendIds = Ids(WfcServer.WiiLink);
+        var ownFriendIds = Ids(WfcServer.Bozo);
+        var retroFriendIds = Ids(WfcServer.RetroWfc);
         // The server leaves a game out of the statistics when nobody plays it.
         int? online = stats.IsSuccess ? stats.Value.GetValueOrDefault(IWiiLinkApi.MarioKartWii)?.Online ?? 0 : null;
         int? ownOnline = ownStats.IsSuccess ? ownStats.Value.GetValueOrDefault(IWiiLinkApi.MarioKartWii)?.Online ?? 0 : null;
         OnlineRoom[] rooms =
         [
             .. groups.IsSuccess ? groups.Value.Select(group => MapRoom(group, friendIds)) : [],
-            .. ownGroups.IsSuccess ? ownGroups.Value.Select(group => MapRoom(group, ownFriendIds) with { OwnServer = true }) : [],
+            .. ownGroups.IsSuccess ? ownGroups.Value.Select(group => MapRoom(group, ownFriendIds) with { Server = WfcServer.Bozo }) : [],
+            .. retro.IsSuccess ? (retro.Value.Rooms ?? []).Select(room => MapRoom(room, retroFriendIds)) : [],
         ];
-        Status = groups.IsSuccess || ownGroups.IsSuccess ? new(online, rooms, ownOnline, groups.IsSuccess, ownGroups.IsSuccess) : null;
+        Status =
+            groups.IsSuccess || ownGroups.IsSuccess || retro.IsSuccess
+                ? new(online, rooms, ownOnline, groups.IsSuccess, ownGroups.IsSuccess, retro.IsSuccess)
+                : null;
         IsLoaded = true;
     }
 
@@ -80,6 +89,34 @@ public sealed class OnlineStatusService(
             Math.Max(1, ParseInt(player.Count) ?? 1),
             id,
             player.Mii?.FirstOrDefault()?.Data
+        );
+    }
+
+    private static OnlineRoom MapRoom(RetroWfcRoom room, IReadOnlySet<uint> friendIds)
+    {
+        var players = room.Players ?? [];
+        return new(
+            room.Id,
+            room.IsPublic,
+            room.IsJoinable && !room.IsSuspended,
+            room.Rk,
+            players
+                .Select(player =>
+                {
+                    var id = ParseId(player.ProfileId) ?? 0;
+                    return new OnlinePlayer(
+                        player.Name ?? player.Mii?.Name ?? "",
+                        player.FriendCode ?? "",
+                        player.Vr,
+                        friendIds.Contains(id),
+                        1,
+                        id,
+                        player.Mii?.Data
+                    );
+                })
+                .ToArray(),
+            HostId: ParseId(players.FirstOrDefault(player => player.SlotId == room.Host)?.ProfileId),
+            Server: WfcServer.RetroWfc
         );
     }
 

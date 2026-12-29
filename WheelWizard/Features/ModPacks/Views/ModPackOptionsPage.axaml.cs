@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using WheelWizard.ModPacks.Domain;
+using WheelWizard.ModPacks.Native;
 using WheelWizard.Shared.Desktop.Storage;
 using WheelWizard.Views.Components;
 using WheelWizard.Views.Dialogs;
@@ -38,7 +39,9 @@ public partial class ModPackOptionsPage : UserControl, IFullBleedPage
     {
         Sections.Clear();
         var choices = _library.GetChoices(_pack);
-        var sections = _pack.Document.Options.GroupBy(option => option.Section).ToArray();
+        // The switch that loads the pack itself is always on when playing, so there is nothing to choose.
+        var alwaysOn = NativeMod.Find(_pack.Id)?.AlwaysOnOption;
+        var sections = _pack.Document.Options.Where(option => option.Name != alwaysOn).GroupBy(option => option.Section).ToArray();
         var names = ModPackSection.ShortenNames(sections.Select(section => section.Key).ToArray());
         foreach (var (section, name) in sections.Zip(names))
             Sections.Add(new(name, section.Select(option => new ModPackOptionItem(option, choices[option], SaveChoice)).ToArray()));

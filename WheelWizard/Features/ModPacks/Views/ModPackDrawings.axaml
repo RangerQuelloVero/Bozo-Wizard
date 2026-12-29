@@ -1,5 +1,22 @@
 <ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <!-- One flat drawing per known mod, seen from the side and made to sit on its colour. -->
+    <DrawingImage x:Key="ModPackDrawing_original">
+        <DrawingGroup>
+            <GeometryDrawing Brush="Transparent" Geometry="M0 0H540V150H0Z" />
+            <GeometryDrawing Brush="#0c4526"><EllipseGeometry Center="190,142" RadiusX="70" RadiusY="7" /></GeometryDrawing>
+            <GeometryDrawing Brush="#d5d8de" Geometry="F1 M184 4H198V142H184Z" />
+            <GeometryDrawing Brush="#ffffff" Geometry="F1 M212 12H452V116H212Z" />
+            <GeometryDrawing Brush="#17181c" Geometry="F1 M252 12h40v26h-40Z M332 12h40v26h-40Z M412 12h40v26h-40Z M212 38h40v26h-40Z M292 38h40v26h-40Z M372 38h40v26h-40Z M252 64h40v26h-40Z M332 64h40v26h-40Z M412 64h40v26h-40Z M212 90h40v26h-40Z M292 90h40v26h-40Z M372 90h40v26h-40Z" />
+        </DrawingGroup>
+    </DrawingImage>
+    <DrawingImage x:Key="ModPackDrawing_retrorewind6">
+        <DrawingGroup>
+            <GeometryDrawing Brush="Transparent" Geometry="M0 0H540V150H0Z" />
+            <GeometryDrawing Brush="#7a3d00"><EllipseGeometry Center="330,142" RadiusX="190" RadiusY="7" /></GeometryDrawing>
+            <GeometryDrawing Brush="#ffffff" Geometry="F1 M150 70L290 8V132Z M300 70L440 8V132Z" />
+            <GeometryDrawing Brush="#17181c" Geometry="F1 M448 8H470V132H448Z" />
+        </DrawingGroup>
+    </DrawingImage>
     <DrawingImage x:Key="ModPackDrawing_fkw">
         <DrawingGroup>
             <GeometryDrawing Brush="Transparent" Geometry="M0 0H540V150H0Z" />

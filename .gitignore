@@ -490,3 +490,10 @@ $RECYCLE.BIN/
 *.swp
 AGENTS.md
 /.dotnet
+
+# Dati del Wii (chiavi della console, patenti, Mii): mai in git
+*nand*.bin
+keys.bin
+rksys.dat*
+RFL_DB.dat*
+NandBackup/

@@ -48,7 +48,8 @@ public partial class MiiListPage : UserControl
         IMiiRepositoryService miiRepositoryService,
         IFileSystem fileSystem,
         ISettingsManager settingsService,
-        INavigationService navigation
+        INavigationService navigation,
+        IPageFactory pages
     )
     {
         Navigation = navigation;
@@ -60,6 +61,10 @@ public partial class MiiListPage : UserControl
         SettingsService = settingsService;
         InitializeComponent();
         DataContext = this;
+
+        var licenses = pages.Create<LicenseBar>();
+        licenses.Changed += ReloadMiiList;
+        LicenseHost.Content = licenses;
 
         var miiDbExists = MiiDbService.Exists();
         if (!miiDbExists)

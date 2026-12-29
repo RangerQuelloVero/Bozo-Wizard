@@ -9,14 +9,14 @@ namespace WheelWizard.ModPacks.Friends;
 
 /// <summary>Someone to play with. Every server gives its players another friend code, so they can have more than one.</summary>
 /// <param name="IsOwn">Added in the launcher. The others come from the friend lists inside the game.</param>
-/// <param name="OwnServer">
-/// For one from the game: whether their number is one of the server of HNS Plus. Unknown for the launcher's own friends, as a
-/// friend code does not tell.
+/// <param name="Server">
+/// For one from the game: the server their number is one of. Unknown for the launcher's own friends, as a friend code does not
+/// tell.
 /// </param>
-public sealed record Friend(string Name, IReadOnlyList<uint> ProfileIds, bool IsOwn, bool? OwnServer = null)
+public sealed record Friend(string Name, IReadOnlyList<uint> ProfileIds, bool IsOwn, WfcServer? Server = null)
 {
     /// <summary>Whether this is the player with that number on that server.</summary>
-    public bool Is(uint profileId, bool ownServer) => OwnServer != !ownServer && ProfileIds.Contains(profileId);
+    public bool Is(uint profileId, WfcServer server) => (Server ?? server) == server && ProfileIds.Contains(profileId);
 }
 
 /// <summary>One list of friends for every mod. The saves are changed by <see cref="ISaveFriendWriter"/>.</summary>
@@ -60,7 +60,7 @@ public sealed class FriendList(
             saveFriends
                 .ReadFriends()
                 .Where(friend => !known.Contains(friend.ProfileId))
-                .Select(friend => new Friend(friend.Name, [friend.ProfileId], false, friend.OwnServer))
+                .Select(friend => new Friend(friend.Name, [friend.ProfileId], false, friend.Server))
         );
         return own;
     }

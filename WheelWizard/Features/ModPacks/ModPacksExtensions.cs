@@ -19,9 +19,13 @@ public static class ModPacksExtensions
         services.AddSingleton<IWiiCompiledSaveSync, WiiCompiledSaveSync>();
         services.AddSingleton<IWiiCompiledService, WiiCompiledService>();
         services.AddSingleton<INativeModService, NativeModService>();
+        services.AddSingleton<ILicenseSync, LicenseSync>();
+        services.AddSingleton<IQuickOnline, QuickOnline>();
         services.AddWhWzRefitApi<IWiiLinkApi>("https://api.wfc.wiilink24.com", new(JsonSerializerDefaults.Web));
         services.AddWhWzRefitApi<IBozoWfcApi>(IBozoWfcApi.Address, new(JsonSerializerDefaults.Web));
+        services.AddWhWzRefitApi<IRetroWfcApi>(IRetroWfcApi.Address, new(JsonSerializerDefaults.Web));
         services.AddSingleton<ISaveFriendWriter, SaveFriendWriter>();
+        services.AddSingleton<IFriendJoin, FriendJoin>();
         services.AddSingleton<ISaveFriendReader, SaveFriendReader>();
         services.AddSingleton<IFriendList, FriendList>();
         services.AddSingleton<OnlineStatusService>();

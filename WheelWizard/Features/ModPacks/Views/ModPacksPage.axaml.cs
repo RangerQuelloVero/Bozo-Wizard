@@ -1,8 +1,10 @@
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
+using System.IO.Abstractions;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Media;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 using WheelWizard.DolphinInstaller;
@@ -10,6 +12,7 @@ using WheelWizard.ModPacks.Domain;
 using WheelWizard.ModPacks.Native;
 using WheelWizard.Settings;
 using WheelWizard.Shared.Desktop.Storage;
+using WheelWizard.Views.Components;
 using WheelWizard.Views.Dialogs;
 using WheelWizard.Views.Shell;
 using WheelWizard.Views.Shell.Navigation;
@@ -29,6 +32,7 @@ public partial class ModPacksPage : UserControl, IFullBleedPage
     private readonly IWiiCompiledService _wiiCompiled;
     private readonly IWiiCompiledBuilder _builder;
     private readonly IDolphinOnDemand _dolphin;
+    private readonly IFileSystem _files;
     private readonly DispatcherTimer _runningTimer;
     private bool _isBusy;
     private bool _isShowingPlayer;
@@ -39,6 +43,8 @@ public partial class ModPacksPage : UserControl, IFullBleedPage
     // Looking at every file of the mod is too much to do every second.
     private bool _isBuildOutdated;
     private bool _wasBuilding;
+    private readonly ILicenseSync _licenses;
+    private readonly IQuickOnline _quickOnline;
 
     public ObservableCollection<ModPackItem> Packs { get; } = [];
     private ModPackItem? SelectedItem => Packs.FirstOrDefault(pack => pack.IsSelected);
@@ -54,9 +60,15 @@ public partial class ModPacksPage : UserControl, IFullBleedPage
         INativeModService native,
         IWiiCompiledService wiiCompiled,
         IWiiCompiledBuilder builder,
-        IDolphinOnDemand dolphin
+        IDolphinOnDemand dolphin,
+        IFileSystem files,
+        ILicenseSync licenses,
+        IQuickOnline quickOnline
     )
     {
+        _quickOnline = quickOnline;
+        _licenses = licenses;
+        _files = files;
         _library = library;
         _launch = launch;
         _filePicker = filePicker;
@@ -94,7 +106,7 @@ public partial class ModPacksPage : UserControl, IFullBleedPage
     private void Reload(string? selectedId)
     {
         Packs.Clear();
-        foreach (var item in ModPackItem.List(_library.GetPacks()))
+        foreach (var item in ModPackItem.List(_library.GetPacks()).Append(ModPackItem.Original()))
             Packs.Add(item);
         Select(Packs.FirstOrDefault(item => item.Id == selectedId) ?? Packs[0]);
     }
@@ -107,10 +119,37 @@ public partial class ModPacksPage : UserControl, IFullBleedPage
         ShortNameText.Text = selected.Look.ShortName;
         DrawingImage.Source = selected.Look.Drawing;
         TitleText.Text = selected.Title;
+        ShowAbout(selected);
         _latest = null;
         UpdatePlayer();
         if (selected.Native is { } native)
             _ = ShowLatestAsync(selected, native);
+    }
+
+    private void ShowAbout(ModPackItem item)
+    {
+        var about = ModPackAbout.For(_files, item);
+        AboutRow.IsVisible = about != null;
+        CreditText.Text =
+            about?.Authors is not { } authors ? null
+            : about.IsFullCredit ? authors
+            : t("mod_packs.about.by", new { authors });
+        DescriptionText.Text = about?.Description;
+        DescriptionText.IsVisible = about?.Description != null;
+        LinksPanel.Children.Clear();
+        foreach (var link in about?.Links ?? [])
+        {
+            var button = new ActionButton
+            {
+                Text = link.Title,
+                IconData = (Geometry?)Application.Current!.FindResource("ExternalLink"),
+                Variant = ActionButtonVariant.Label,
+                Margin = new(0, 0, 16, 4),
+            };
+            ToolTip.SetTip(button, link.Url);
+            button.Click += (_, _) => ViewUtils.OpenLink(link.Url);
+            LinksPanel.Children.Add(button);
+        }
     }
 
     private bool IsWiiCompiled => SelectedItem?.Pack != null && _wiiCompiled.IsChosen;
@@ -127,7 +166,8 @@ public partial class ModPacksPage : UserControl, IFullBleedPage
         _isShowingPlayer = false;
 
         // What MKW100 makes by itself has its options in the game. The button keeps its place, so the page does not move.
-        var hasOptions = item.Pack != null && !(IsWiiCompiled && _wiiCompiled.IsMadeElsewhere(item.Id));
+        var hasOptions =
+            item.Pack != null && !(IsWiiCompiled && (_wiiCompiled.IsMadeElsewhere(item.Id) || WiiCompiledGame.For(item.Id).IsMadeByOthers));
         OptionsButton.IsEnabled = hasOptions;
         OptionsButton.Opacity = hasOptions ? 1 : 0;
         _isBuildOutdated = false;
@@ -238,7 +278,8 @@ public partial class ModPacksPage : UserControl, IFullBleedPage
     }
 
     // Without Dolphin the rooms can be looked at, not entered.
-    private void UpdateRooms() => _rooms.Show(Selected, IsWiiCompiled);
+    private void UpdateRooms() =>
+        _rooms.Show(Selected, IsWiiCompiled && Selected is { } mod && !WiiCompiledGame.For(mod.Id).IsMadeByOthers);
 
     /// <summary>The picture of the mod gets smaller while its rooms are under it.</summary>
     private void MakeRoom(bool hasRooms)
@@ -249,16 +290,22 @@ public partial class ModPacksPage : UserControl, IFullBleedPage
         DrawingImage.Margin = hasRooms ? new(120, 120, 0, 0) : new(32, 216, -80, 0);
     }
 
+    private void QuickOnline_Click(object? sender, RoutedEventArgs e)
+    {
+        if (Selected is { } pack)
+            _quickOnline.SetOn(pack.Id, QuickOnlineBox.IsChecked == true);
+    }
+
     private void UpdatePlayState()
     {
         if (SelectedItem is not { } item)
             return;
         var install = _native.Running;
         var build = _builder.Running is { } running && running.ModId == item.Id && IsWiiCompiled ? running : null;
-        var dolphin = item.Pack != null && !IsWiiCompiled ? _dolphin.Running : null;
+        var dolphin = (item.Pack != null || item.IsOriginal) && !IsWiiCompiled ? _dolphin.Running : null;
         var state =
             item.Id == install?.ModId || build != null || dolphin != null ? PlayState.Installing
-            : item.Pack == null ? PlayState.Installable
+            : item.Pack == null && !item.IsOriginal ? PlayState.Installable
             : item.Id == _startingId ? PlayState.Starting
             : item.Id == _launch.GetRunningPackId() || _wiiCompiled.IsRunning(item.Id) ? PlayState.Running
             : IsWiiCompiled && _wiiCompiled.FindGame(item.Id) == null ? PlayState.Compilable
@@ -269,10 +316,21 @@ public partial class ModPacksPage : UserControl, IFullBleedPage
             build != null ? DescribeBuild(build.Phase)
             : dolphin != null ? dolphin.Message
             : state == PlayState.Compilable ? DescribeCompilable(item)
-            : IsWiiCompiled ? t(item.Native?.NeedsRoom == true ? "mod_packs.wiicompiled.note_needs_room" : "mod_packs.wiicompiled.note")
-            : item.Pack != null && _dolphin.IsMissing ? t("mod_packs.dolphin_first")
+            : IsWiiCompiled
+                ? t(
+                    WiiCompiledGame.For(item.Id) switch
+                    {
+                        { IsOfficial: true } => "mod_packs.wiicompiled.note_online_official",
+                        { Author: not null } => "mod_packs.wiicompiled.note_online",
+                        _ => "mod_packs.wiicompiled.note",
+                    }
+                )
+            : (item.Pack != null || item.IsOriginal) && _dolphin.IsMissing ? t("mod_packs.dolphin_first")
+            : item.IsOriginal ? t("mod_packs.original.note")
             : null;
         PlayerText.IsVisible = PlayerText.Text != null;
+        QuickOnlineBox.IsVisible = item.Pack != null && _quickOnline.IsSupported(item.Id);
+        QuickOnlineBox.IsChecked = item.Pack != null && _quickOnline.IsOn(item.Id);
         PickGameButton.IsVisible = state == PlayState.Compilable && _wiiCompiled.IsMadeElsewhere(item.Id);
         RebuildButton.IsVisible = state == PlayState.Ready && IsWiiCompiled && _isBuildOutdated && _builder.Running == null;
 
@@ -303,9 +361,7 @@ public partial class ModPacksPage : UserControl, IFullBleedPage
 
     private string DescribeCompilable(ModPackItem item)
     {
-        var download = _builder.GetDownloadSize();
-        if (item.Native?.NeedsRoom == true)
-            return t("mod_packs.wiicompiled.note_needs_room");
+        var download = _builder.GetDownloadSize(item.Id);
         return download == 0
             ? t("mod_packs.wiicompiled.build_again_note")
             : t(
@@ -332,6 +388,11 @@ public partial class ModPacksPage : UserControl, IFullBleedPage
 
     private async void Play_Click(object? sender, RoutedEventArgs e)
     {
+        if (SelectedItem is { IsOriginal: true })
+        {
+            await LaunchInDolphinAsync(ModPackItem.OriginalId, _launch.LaunchOriginalAsync);
+            return;
+        }
         if (Selected is not { } pack)
         {
             await InstallAsync();
@@ -343,17 +404,26 @@ public partial class ModPacksPage : UserControl, IFullBleedPage
             if (PlayButton.State == PlayState.Compilable)
                 await BuildAsync(pack);
             else
+            {
+                // The licenses as the other mods have them. A game still running only puts this off.
+                _licenses.Sync();
+                _quickOnline.Prepare(pack, true);
                 ModPackMessages.ShowIfFailed(_wiiCompiled.Launch(pack.Id));
+            }
             UpdatePlayState();
             return;
         }
-        await RunAsync(async () =>
+        await LaunchInDolphinAsync(pack.Id, () => _launch.LaunchAsync(pack));
+    }
+
+    private Task LaunchInDolphinAsync(string id, Func<Task<OperationResult>> launch) =>
+        RunAsync(async () =>
         {
-            _startingId = pack.Id;
+            _startingId = id;
             UpdatePlayState();
             try
             {
-                ModPackMessages.ShowIfFailed(await _launch.LaunchAsync(pack));
+                ModPackMessages.ShowIfFailed(await launch());
             }
             finally
             {
@@ -361,7 +431,6 @@ public partial class ModPacksPage : UserControl, IFullBleedPage
                 UpdatePlayState();
             }
         });
-    }
 
     private async void Update_Click(object? sender, RoutedEventArgs e) => await InstallAsync();
 

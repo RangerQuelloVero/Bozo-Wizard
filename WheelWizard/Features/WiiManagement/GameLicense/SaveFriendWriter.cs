@@ -12,7 +12,7 @@ namespace WheelWizard.WiiManagement.GameLicense;
 public interface ISaveFriendWriter
 {
     /// <summary>Adds the friend to every license that has been online, in the mods of that server. Gives how many have them now.</summary>
-    OperationResult<int> Add(string friendCode, bool ownServer);
+    OperationResult<int> Add(string friendCode, WfcServer server);
 
     /// <summary>Takes the friend code out of every save.</summary>
     OperationResult Remove(IReadOnlyList<uint> profileIds);
@@ -42,7 +42,7 @@ public sealed class SaveFriendWriter(
 
     private const uint StartRating = 50;
 
-    public OperationResult<int> Add(string friendCode, bool ownServer)
+    public OperationResult<int> Add(string friendCode, WfcServer server)
     {
         var digits = new string(friendCode.Where(char.IsAsciiDigit).ToArray());
         var profileId = FriendCode.FriendCodeToProfileId(digits);
@@ -53,7 +53,7 @@ public sealed class SaveFriendWriter(
 
         var having = 0;
         var full = false;
-        var paths = ownServer ? saves.GetOwnServerSaveFilePaths() : saves.GetWiiLinkSaveFilePaths();
+        var paths = saves.GetSaveFilePaths(server);
         var result = Edit(
             paths,
             (save, license) =>
@@ -102,7 +102,7 @@ public sealed class SaveFriendWriter(
             return Fail(t("friends.game_open"));
 
         return Edit(
-            [.. saves.GetWiiLinkSaveFilePaths(), .. saves.GetOwnServerSaveFilePaths()],
+            Enum.GetValues<WfcServer>().SelectMany(saves.GetSaveFilePaths).ToArray(),
             (save, license) =>
             {
                 var changed = false;

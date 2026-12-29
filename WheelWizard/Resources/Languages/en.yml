@@ -379,6 +379,7 @@ en:
       title: "No Miis Found"
       extra: "There are no other Miis available to select."
   friends:
+    added_launcher_only: "Added to the launcher. In Retro Rewind, also add them inside the game."
     title: "Friends"
     name: "Name"
     code: "Friend code"
@@ -399,6 +400,19 @@ en:
     game_full: "the friend list of the game is full."
     no_license: "a license that has been online is needed: go online once with a mod of this server."
   mod_packs:
+    quick_online: "Go straight online"
+    quick_online_tip: "The game starts with your default license and goes online by itself. The room is still chosen in the game."
+    about:
+      by: "by %{authors}"
+      more: "About this mod"
+      original: "Mario Kart Wii as it came out in 2008, without mods."
+      fkw: "50-lap races on the same track, with random items and many other changes for livelier, chaotic racing. Inspired by Formula 1."
+      hns_plus_credit: "Fork of CLF78's mod, reimagined by NitroFox"
+      hns_plus: "Hide and seek in Mario Kart Wii. An unofficial fork of HideNSeek, maintained independently, with online play on the BOZO WFC server."
+      retro_rewind: "Every retro track from Super Mario Kart to Mario Kart 7, more from later games and many original ones, with its own online server."
+    original:
+      title: "Original game"
+      note: "The game as it is, without mods, with its own save. Offline only."
     add: 'Add mod'
     disabled: 'Off'
     failed: 'That did not work'
@@ -409,6 +423,8 @@ en:
       average: "average %{rating} VR"
       full: "Full"
       hide_players: "Hide players"
+      join_friend: "Join a friend"
+      join_friend_note: "Press A at the title screen and you go into their room. They need it open, with Open Host on (+ in the game) or with you as a friend."
       join: "Join"
       private: "Private room"
       wiicompiled_note: "WiiCompiled cannot enter these rooms: pick Dolphin to play in them."
@@ -493,7 +509,8 @@ en:
       close_extra: "It stops, and goes on from what is done when you press Compile again."
       missing: "%{file} is not there. Compile it first."
       note: "Offline, with your Miis and the save of this mod. Press F10 for options."
-      note_needs_room: "Only the menus work: the races of this mod start in online rooms only, so with Dolphin."
+      note_online_official: "Online on this mod's server, also with people on Dolphin."
+      note_online: "Online on this mod's server, also with people on Dolphin. Races only start in rooms."
       pick: "Choose %{file}"
       unavailable: "WiiCompiled only works on Windows"
       wrong_file: "The WiiCompiled version of this mod is called %{file}."
@@ -515,7 +532,7 @@ en:
     dolphin_own: "I already have Dolphin"
     dolphin_own_description: "Select the Dolphin you already use."
     wiicompiled: "I use WiiCompiled"
-    wiicompiled_description: "No Dolphin: each mod becomes a program for this PC, offline. You compile it on the page of the mod."
+    wiicompiled_description: "No Dolphin: each mod becomes a program for this PC. You compile it on the page of the mod."
     wiicompiled_not_europe: "Needs the European (PAL) version of the game."
     mods_body_wiicompiled: "Pick what to start with. After installing a mod you compile it on its page."
     ready_body_wiicompiled: "Press Compile on the page of the mod, then play. F10 in the game opens the options, also for the controller."
@@ -863,3 +880,15 @@ en:
     saves_go: "Saves and Miis are deleted too, and cannot be recovered."
     busy: "First close the game and wait for downloads and builds to finish."
     declined: "Windows was not allowed to uninstall. Nothing was deleted."
+  mii_page:
+    licenses:
+      title: "Licenses"
+      note: "Click a license to change it. Every mod has the same four: Mii and name follow, while progress stays with each mod. A new license is made in the game."
+      empty: "Empty"
+      default: "Default"
+      set_default: "Use as default"
+      change_mii: "Change Mii"
+      delete_question: "Delete the license %{name}?"
+      delete_extra: "It is deleted from every mod, with its progress. A copy of the saves is kept in ModPackSaves/license-backups."
+      no_mii: "Mii missing"
+      sync_failed: "The licenses could not be copied to the other mods."

@@ -6,6 +6,7 @@ using System.Text.RegularExpressions;
 using Microsoft.Extensions.Logging;
 using WheelWizard.ApplicationData;
 using WheelWizard.DiscImages;
+using WheelWizard.GitHub;
 using WheelWizard.Models.Enums;
 using WheelWizard.ModPacks.Domain;
 using WheelWizard.Settings;
@@ -37,8 +38,8 @@ public interface IWiiCompiledBuilder
     /// <summary>One at a time. It goes on when its page is left.</summary>
     WiiCompiledBuild? Running { get; }
 
-    /// <summary>How much still has to be downloaded, in bytes.</summary>
-    long GetDownloadSize();
+    /// <summary>How much still has to be downloaded for this mod, in bytes.</summary>
+    long GetDownloadSize(string modId);
 
     /// <summary>The program that was made here, or null.</summary>
     string? FindGame(string modId);
@@ -69,6 +70,7 @@ public sealed partial class WiiCompiledBuilder(
     IModPackLibrary library,
     IDiscImageService discImages,
     IDownloadService downloads,
+    IGitHubSingletonService gitHub,
     IProcessRunner runner,
     ILogger<WiiCompiledBuilder> logger
 ) : IWiiCompiledBuilder, IDisposable
@@ -95,12 +97,14 @@ public sealed partial class WiiCompiledBuilder(
     private string LogFile => files.Path.Combine(RootFolder, "build.log");
 
     // One folder per mod, as it holds what was compiled before.
-    private string SourceFolder(string modId) => files.Path.Combine(RootFolder, SourcePrefix + WiiCompiledGame.For(modId).Key);
+    private string SourceFolder(string modId) =>
+        WiiCompiledGame.For(modId) is { Author: not null } author
+            ? AuthorFolder(author.Key)
+            : files.Path.Combine(RootFolder, SourcePrefix + WiiCompiledGame.For(modId).Key);
 
     private const string SourcePrefix = "mkw100-";
 
-    private string UserDataFolder(string modId) =>
-        files.Path.Combine(SourceFolder(modId), files.Path.GetDirectoryName(WiiCompiledGame.For(modId).Program)!, "UserData");
+    private string UserDataFolder(string modId) => files.Path.Combine(SourceFolder(modId), WiiCompiledGame.For(modId).UserData);
 
     private string KeptUserDataFolder(string modId) => files.Path.Combine(RootFolder, $"userdata-{WiiCompiledGame.For(modId).Key}");
 
@@ -110,7 +114,15 @@ public sealed partial class WiiCompiledBuilder(
 
     private bool IsKitReady => files.File.Exists(KitReadyFile);
 
-    public long GetDownloadSize() =>
+    public long GetDownloadSize(string modId) =>
+        WiiCompiledGame.For(modId) switch
+        {
+            { Author: not null } => AuthorDownloadSize(modId),
+            { IsOfficial: true } => FindGame(modId) == null ? WiiCompiledTool.Setup.Size : 0,
+            _ => KitDownloadSize(),
+        };
+
+    private long KitDownloadSize() =>
         WiiCompiledTool.Archives.Where(tool => !Tools.IsReady(tool)).Sum(tool => tool.Size) + (IsKitReady ? 0 : WiiCompiledTool.Setup.Size);
 
     public string? FindGame(string modId)
@@ -122,17 +134,25 @@ public sealed partial class WiiCompiledBuilder(
     }
 
     public IReadOnlyList<string> GetBuiltMods() =>
-        !files.Directory.Exists(RootFolder)
-            ? []
-            : files
-                .Directory.GetDirectories(RootFolder, SourcePrefix + "*")
-                .Select(folder => files.Path.GetFileName(folder)[SourcePrefix.Length..])
-                .ToArray();
+        (
+            !files.Directory.Exists(RootFolder)
+                ? []
+                : files
+                    .Directory.GetDirectories(RootFolder, SourcePrefix + "*")
+                    .Select(folder => files.Path.GetFileName(folder)[SourcePrefix.Length..])
+        )
+            .Concat(GetAuthorBuilds())
+            .Distinct()
+            .ToArray();
 
     public bool IsOutdated(ModPack pack)
     {
         try
         {
+            if (WiiCompiledGame.For(pack.Id).Author != null)
+                return IsAuthorBuildOutdated(pack);
+            if (WiiCompiledGame.For(pack.Id).IsOfficial)
+                return IsOfficialBuildOutdated(pack);
             return FindGame(pack.Id) != null
                 && files.File.ReadAllText(BuiltFile(pack.Id)).Trim() != Fingerprint(pack.RootFolderPath, DescribeChoices(pack));
         }
@@ -187,6 +207,11 @@ public sealed partial class WiiCompiledBuilder(
             if (!IsKitReady && files.LacksSpace(RootFolder, NeededSpace))
                 return Fail(t("mod_packs.wiicompiled.no_space", new { size = NeededSpace / 1_000_000_000 }));
 
+            if (WiiCompiledGame.For(pack.Id).Author is { } author)
+                return await BuildByAuthorAsync(pack, author, game, token);
+            if (WiiCompiledGame.For(pack.Id).IsOfficial)
+                return await BuildOfficialAsync(pack, game, token);
+
             var setup = await GetToolsAsync(pack, token);
             if (setup.IsFailure)
                 return setup.Error;
@@ -204,7 +229,13 @@ public sealed partial class WiiCompiledBuilder(
             return await CompileAsync(pack, source.Value, token);
         }
         catch (Exception ex)
-            when (ex is IOException or UnauthorizedAccessException or InvalidDataException or System.ComponentModel.Win32Exception)
+            when (ex
+                    is IOException
+                        or UnauthorizedAccessException
+                        or InvalidDataException
+                        or JsonException
+                        or System.ComponentModel.Win32Exception
+            )
         {
             logger.LogError(ex, "Compiling {Mod} failed", pack.Id);
             return Failed(ex.Message);
@@ -219,7 +250,7 @@ public sealed partial class WiiCompiledBuilder(
     /// <summary>Downloads what is missing. Gives the setup of WiiCompiled when that still has to run.</summary>
     private async Task<OperationResult<string?>> GetToolsAsync(ModPack pack, CancellationToken token)
     {
-        var total = Math.Max(1, GetDownloadSize());
+        var total = Math.Max(1, KitDownloadSize());
         long done = 0;
         foreach (var tool in WiiCompiledTool.Archives.Where(tool => !Tools.IsReady(tool)).ToArray())
         {
@@ -401,16 +432,20 @@ public sealed partial class WiiCompiledBuilder(
         {
             if (!keepSaves)
             {
+                foreach (var modId in GetAuthorBuilds())
+                    files.DeleteFolder(SourceFolder(modId));
                 files.DeleteFolder(RootFolder);
                 return;
             }
-            if (!files.Directory.Exists(RootFolder))
+            if (!files.Directory.Exists(RootFolder) && GetAuthorBuilds().Count == 0)
                 return;
             foreach (var modId in GetBuiltMods())
             {
                 ResetSource(modId);
                 files.DeleteFolder(SourceFolder(modId));
             }
+            if (!files.Directory.Exists(RootFolder))
+                return;
             foreach (var folder in files.Directory.GetDirectories(RootFolder))
             {
                 if (!files.Path.GetFileName(folder).StartsWith("userdata-", StringComparison.Ordinal))
@@ -436,7 +471,9 @@ public sealed partial class WiiCompiledBuilder(
         if (!files.File.Exists(config))
             return;
         var text = files.File.ReadAllText(config);
-        text = SetPath(text, "dvd_root", files.Path.Combine(KitFolder, "GameAssets", "DATA"));
+        // A program made by others keeps the game where its own folder says.
+        if (!WiiCompiledGame.For(modId).IsMadeByOthers)
+            text = SetPath(text, "dvd_root", files.Path.Combine(KitFolder, "GameAssets", "DATA"));
         text = SetPath(text, "nand_root", files.Path.Combine(played, "NAND"));
         files.File.WriteAllText(config, text);
     }

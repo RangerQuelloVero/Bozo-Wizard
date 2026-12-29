@@ -2,6 +2,7 @@ using System.ComponentModel;
 using WheelWizard.ModPacks.Domain;
 using WheelWizard.ModPacks.Online;
 using WheelWizard.Views.Components;
+using WheelWizard.WiiManagement.GameLicense;
 using WheelWizard.WiiManagement.MiiManagement;
 using WheelWizard.WiiManagement.MiiManagement.Domain.Mii;
 
@@ -37,7 +38,11 @@ public sealed class GameItem : INotifyPropertyChanged
         Pack = game.Pack;
         Look = game.Pack == null ? null : ModPackLook.For(game.Pack);
         // A closed room is worth waiting for: it opens again when its race starts.
-        if (canChooseRoom && room.PlayerCount < OnlineRoom.MaxPlayers)
+        // HNS Plus goes into the room of a friend only, and not once its race has started.
+        var canEnter =
+            room.Server != WfcServer.Bozo
+            || (room.IsOpen && room.Players.Any(player => player.ProfileId == room.HostId && player.IsFriend));
+        if (canChooseRoom && canEnter && room.PlayerCount < OnlineRoom.MaxPlayers)
             HostId = room.HostId;
         PlayerCount = t("mod_packs.games.seats", new { players = room.PlayerCount, max = OnlineRoom.MaxPlayers });
         IsPrivate = !room.IsPublic;

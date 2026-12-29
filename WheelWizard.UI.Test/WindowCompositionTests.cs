@@ -131,7 +131,11 @@ public class WindowCompositionTests
     {
         var pages = Substitute.For<WheelWizard.Views.Shell.Navigation.IPageFactory>();
         pages.Create(Arg.Any<Type>(), Arg.Any<object[]>()).Returns(_ => new UserControl());
-        var page = new WheelWizard.Settings.Views.SettingsPage(Substitute.For<IModalFactory>(), pages);
+        var page = new WheelWizard.Settings.Views.SettingsPage(
+            Substitute.For<IModalFactory>(),
+            pages,
+            Substitute.For<WheelWizard.Views.Shell.Navigation.INavigationService>()
+        );
         page.UpdateLayoutWidth(572);
         var host = new Border
         {

@@ -15,6 +15,9 @@ namespace WheelWizard.ModPacks;
 public interface IWiiCompiledSaveSync
 {
     void Sync(string modId, string gameFile);
+
+    /// <summary>The NAND the program of the mod plays with, or null while it has none.</summary>
+    string? FindNandOf(string modId, string gameFile);
 }
 
 public sealed class WiiCompiledSaveSync(IFileSystem fileSystem, IDolphinPaths dolphinPaths, IModPackSaves saves, IModPackLibrary library)
@@ -25,8 +28,10 @@ public sealed class WiiCompiledSaveSync(IFileSystem fileSystem, IDolphinPaths do
 
     public void Sync(string modId, string gameFile)
     {
-        var userData = fileSystem.Path.Combine(fileSystem.Path.GetDirectoryName(gameFile)!, "UserData");
-        if (FindNand(userData) is not { } nand)
+        var official = WiiCompiledGame.For(modId).IsOfficial;
+        var userData = UserDataOf(official, gameFile);
+        var nand = FindNandOf(modId, gameFile);
+        if (nand == null)
             return;
 
         var miis = fileSystem.Path.GetMiiDbFilePath(dolphinPaths.WiiFolderPath);
@@ -34,11 +39,41 @@ public sealed class WiiCompiledSaveSync(IFileSystem fileSystem, IDolphinPaths do
             Copy(miis, fileSystem.Path.GetMiiDbFilePath(nand));
 
         if (library.GetPacks().FirstOrDefault(pack => pack.Id == modId) is { } pack)
+        {
+            var programSave = fileSystem.Path.GetSaveFilePath(nand, Region);
+            // Retro Rewind only takes the NAND's save the first time, and then keeps one in the folder of the mod.
+            var own = fileSystem.Path.Combine(pack.RootFolderPath, "riivolution", "save", "RetroWFC", GameRegion.GetGameId(Region));
+            if (official && fileSystem.Directory.Exists(own))
+                programSave = fileSystem.Path.Combine(own, "rksys.dat");
             SyncSave(
                 fileSystem.Path.Combine(saves.Prepare(pack).RootFolderPath, GameRegion.GetGameId(Region), "rksys.dat"),
-                fileSystem.Path.GetSaveFilePath(nand, Region),
-                fileSystem.Path.Combine(userData, "bozo-save.sha256")
+                programSave,
+                fileSystem.Path.Combine(userData, "bozo-save.sha256"),
+                // Nothing ships a save with it, so one that is only there has been played.
+                official
             );
+        }
+    }
+
+    public string? FindNandOf(string modId, string gameFile)
+    {
+        var official = WiiCompiledGame.For(modId).IsOfficial;
+        var userData = UserDataOf(official, gameFile);
+        var nand = FindNand(userData);
+        // Its portable install only makes the NAND when first started, which is too late for the licenses to show up.
+        var portable = fileSystem.Path.Combine(fileSystem.Path.GetDirectoryName(userData)!, "portable.txt");
+        if (nand == null && official && fileSystem.File.Exists(portable))
+            nand = fileSystem.Path.Combine(userData, "NAND");
+        return nand;
+    }
+
+    private string UserDataOf(bool official, string gameFile)
+    {
+        var folder = fileSystem.Path.GetDirectoryName(gameFile)!;
+        // The official setup keeps the data one level above the program it installs.
+        if (official)
+            folder = fileSystem.Path.GetDirectoryName(folder)!;
+        return fileSystem.Path.Combine(folder, "UserData");
     }
 
     private string? FindNand(string userData)
@@ -54,7 +89,7 @@ public sealed class WiiCompiledSaveSync(IFileSystem fileSystem, IDolphinPaths do
     /// The marker remembers what both sides had last time, which tells the one that was played since. The mod's save wins
     /// when that cannot be told, the first time above all: the other one is then the empty save MKW100 starts with.
     /// </summary>
-    private void SyncSave(string modSave, string programSave, string marker)
+    private void SyncSave(string modSave, string programSave, string marker, bool startsEmpty)
     {
         var mod = Hash(modSave);
         var program = Hash(programSave);
@@ -62,12 +97,13 @@ public sealed class WiiCompiledSaveSync(IFileSystem fileSystem, IDolphinPaths do
 
         var programWasPlayed = program != null && last != null && program != last;
         if (
-            programWasPlayed
-            && (
-                mod == null
-                || mod == last
-                || fileSystem.File.GetLastWriteTimeUtc(programSave) > fileSystem.File.GetLastWriteTimeUtc(modSave)
-            )
+            (startsEmpty && mod == null && program != null)
+            || programWasPlayed
+                && (
+                    mod == null
+                    || mod == last
+                    || fileSystem.File.GetLastWriteTimeUtc(programSave) > fileSystem.File.GetLastWriteTimeUtc(modSave)
+                )
         )
         {
             Copy(programSave, modSave);
@@ -77,7 +113,11 @@ public sealed class WiiCompiledSaveSync(IFileSystem fileSystem, IDolphinPaths do
             Copy(modSave, programSave);
 
         if ((mod ?? program) is { } shared)
+        {
+            // Nothing needed copying, so nothing may have made the folder yet.
+            fileSystem.Directory.CreateDirectory(fileSystem.Path.GetDirectoryName(marker)!);
             fileSystem.File.WriteAllText(marker, shared);
+        }
     }
 
     private string? Hash(string path)

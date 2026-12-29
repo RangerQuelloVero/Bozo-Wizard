@@ -14,7 +14,6 @@
         CanResize="False" CanMaximize="False" Background="Transparent"
         xmlns:modPacks="clr-namespace:WheelWizard.ModPacks.Views"
         xmlns:miis="clr-namespace:WheelWizard.WiiManagement.MiiManagement.Views"
-        xmlns:licenses="clr-namespace:WheelWizard.WiiManagement.GameLicense.Views"
         xmlns:shellControls="clr-namespace:WheelWizard.Views.Shell.Controls">
     <Grid RowDefinitions="30,*"
           Background="{StaticResource FrameColor}">
@@ -41,16 +40,6 @@
                 <shellControls:NavigationTab Text="{loc:T friends.title}" PageType="{x:Type modPacks:FriendsPage}" />
                 <shellControls:NavigationTab Text="{loc:T page_title.my_miis}" PageType="{x:Type miis:MiiListPage}" />
                 <shellControls:NavigationTab Text="{loc:T page_title.settings}" PageType="{x:Type settingViews:SettingsPage}" />
-                <components:ActionButton x:Name="MoreButton" Text="{loc:T category.other}" Variant="Label" Classes="NavigationMenu"
-                                         VerticalAlignment="Center">
-                    <components:ActionButton.Flyout>
-                        <MenuFlyout FlyoutPresenterTheme="{StaticResource SplitButtonMenu}" Placement="BottomEdgeAlignedRight">
-                            <components:SplitButtonItem Header="{loc:T page_title.my_profiles}" IconData="{StaticResource UserCircle}"
-                                                        Tag="{x:Type licenses:LicensePage}" Click="MenuPage_Click" />
-                            <components:SplitButtonItem Header="{loc:T category.about}" IconData="{StaticResource InfoTip}" Click="About_Click" />
-                        </MenuFlyout>
-                    </components:ActionButton.Flyout>
-                </components:ActionButton>
             </StackPanel>
         </Grid>
 

@@ -51,6 +51,7 @@ public sealed class OnlineStatusTests : IDisposable
         return new(
             new HttpApiCaller<IWiiLinkApi>(groups, stats),
             new HttpApiCaller<IBozoWfcApi>(ownGroups, ownGroups == null ? null : "{}"),
+            new HttpApiCaller<IRetroWfcApi>(null, null),
             friends,
             Substitute.For<IPollingScheduler>(),
             TimeProvider.System,
@@ -77,10 +78,10 @@ public sealed class OnlineStatusTests : IDisposable
         using var service = await StartAsync(Create(Groups, "{}", own, [60]));
         var status = service.Status!;
 
-        var room = Assert.Single(status.RoomsOf(new((string?)null, OwnServer: true)));
+        var room = Assert.Single(status.RoomsOf(new((string?)null, Server: WfcServer.Bozo)));
         Assert.Equal("HHHHHH", room.Id);
         Assert.True(room.HasFriend);
-        Assert.DoesNotContain(status.RoomsOf(new("20045")), other => other.OwnServer);
+        Assert.DoesNotContain(status.RoomsOf(new("20045")), other => other.Server != WfcServer.WiiLink);
     }
 
     [Fact]
@@ -157,6 +158,17 @@ public sealed class OnlineStatusTests : IDisposable
         Assert.Equal(expected, new GameItem(new(new("fkw", "", "", null!), room), false, true, canChooseRoom).HostId);
     }
 
+    [Theory]
+    [InlineData(true, true, 7u)]
+    [InlineData(false, true, null)] // Not the host's friend.
+    [InlineData(true, false, null)] // Its race has started.
+    public void HnsPlusRoom_CanOnlyBeEnteredWhenAFriendHostsAndWaits(bool isFriend, bool isOpen, uint? expected)
+    {
+        var host = new OnlinePlayer("p", "", null, isFriend, 1, ProfileId: 7);
+        var room = new OnlineRoom("a", false, isOpen, "", [host], HostId: 7, Server: WheelWizard.WiiManagement.GameLicense.WfcServer.Bozo);
+        Assert.Equal(expected, new GameItem(new(new("hns-plus", "", "", null!), room), false, true, true).HostId);
+    }
+
     [Fact]
     public async Task EmptyServer_IsNotAFailure()
     {
@@ -196,7 +208,9 @@ public sealed class OnlineStatusTests : IDisposable
         var path = Path.Combine(folder, "rksys.dat");
         File.WriteAllBytes(path, save);
         var saves = Substitute.For<IGameSaves>();
-        saves.GetWiiLinkSaveFilePaths().Returns([path, Path.Combine(_root, "missing.dat")]);
+        saves.GetSaveFilePaths(WfcServer.Bozo).Returns([]);
+        saves.GetSaveFilePaths(WfcServer.RetroWfc).Returns([]);
+        saves.GetSaveFilePaths(WfcServer.WiiLink).Returns([path, Path.Combine(_root, "missing.dat")]);
         using var game = new FileStream(path, FileMode.Open, FileAccess.ReadWrite, FileShare.ReadWrite);
 
         var friends = new SaveFriendReader(new RealFileSystem(), saves, NullLogger<SaveFriendReader>.Instance).ReadProfileIds();

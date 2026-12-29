@@ -72,6 +72,24 @@
         <!-- Who is playing this mod now, then its rooms -->
         <TextBlock x:Name="SummaryText" FontSize="18" Foreground="{StaticResource Neutral50}" TextWrapping="Wrap" />
         <TextBlock x:Name="InstallText" Classes="BodyText" TextWrapping="Wrap" IsVisible="False" />
+        <!-- A friend waiting alone is in no list, so friends can be tried by name -->
+        <StackPanel x:Name="JoinView" IsVisible="False" Spacing="4">
+            <TextBlock Text="{loc:T mod_packs.games.join_friend}" Classes="BodyText" />
+            <ItemsControl ItemsSource="{Binding JoinableFriends}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <WrapPanel />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="views:JoinFriendItem">
+                        <components:ActionButton Text="{Binding Name}" Tone="Secondary" Margin="0,0,8,4" Click="Join_Click"
+                                                 IsEnabled="{Binding $parent[views:RoomsPanel].CanJoinNow}" />
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Text="{loc:T mod_packs.games.join_friend_note}" Classes="TinyText" TextWrapping="Wrap" />
+        </StackPanel>
         <ScrollViewer x:Name="RoomsView" MaxHeight="185">
             <StackPanel Margin="0,0,12,0">
                 <TextBlock x:Name="NoteText" Classes="TinyText" TextWrapping="Wrap" />

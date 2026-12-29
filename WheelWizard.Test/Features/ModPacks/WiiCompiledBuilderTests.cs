@@ -6,6 +6,7 @@ using Testably.Abstractions.Testing;
 using WheelWizard.ApplicationData;
 using WheelWizard.DiscImages;
 using WheelWizard.DiscImages.Domain;
+using WheelWizard.GitHub;
 using WheelWizard.ModPacks;
 using WheelWizard.ModPacks.Domain;
 using WheelWizard.Settings;
@@ -52,6 +53,7 @@ public sealed class WiiCompiledBuilderTests
             _library,
             _discs,
             _downloads,
+            Substitute.For<IGitHubSingletonService>(),
             _runner,
             NullLogger<WiiCompiledBuilder>.Instance
         );
@@ -67,7 +69,7 @@ public sealed class WiiCompiledBuilderTests
     public async Task Build_MakesTheGame_AndNoticesWhenTheModChanges()
     {
         Assert.Null(_builder.FindGame("fkw"));
-        Assert.Equal(0, _builder.GetDownloadSize());
+        Assert.Equal(0, _builder.GetDownloadSize("fkw"));
 
         Assert.True((await _builder.BuildAsync(_pack)).IsSuccess);
 
@@ -91,33 +93,33 @@ public sealed class WiiCompiledBuilderTests
     [Fact]
     public async Task Build_MakesAnyMod_WithTheOptionsThatWereChosen()
     {
-        var option = new RiivolutionOption("HNS", "My Stuff", ["On"], 0);
+        var option = new RiivolutionOption("Other", "My Stuff", ["On"], 0);
         var document = new RiivolutionDocument
         {
-            Title = "HNS Plus",
+            Title = "Other",
             Options = [option],
             TopLevelPaths = null,
         };
-        var pack = new ModPack("hns-plus", "/mods/hns", "/mods/hns/riivolution/HNS.xml", document);
-        Write("/mods/hns/hns/code.bin", "code");
+        var pack = new ModPack("other", "/mods/other", "/mods/other/riivolution/Other.xml", document);
+        Write("/mods/other/hns/code.bin", "code");
         Write(pack.XmlFilePath, "xml");
         var choices = new Dictionary<RiivolutionOption, int> { [option] = 0 };
         _library.GetChoices(pack).Returns(choices);
-        _runner.Built = $"{Root}/mkw100-hns-plus/play-mod/WiiCompiled-hns-plus.exe";
+        _runner.Built = $"{Root}/mkw100-other/play-mod/WiiCompiled-other.exe";
 
         Assert.True((await _builder.BuildAsync(pack)).IsSuccess);
 
-        Assert.NotNull(_builder.FindGame("hns-plus"));
+        Assert.NotNull(_builder.FindGame("other"));
         Assert.Null(_builder.FindGame("fkw"));
-        Assert.Equal(["hns-plus"], _builder.GetBuiltMods());
-        Assert.Equal("code", _files.File.ReadAllText($"{Root}/pack-hns-plus/mod/hns/code.bin"));
+        Assert.Equal(["other"], _builder.GetBuiltMods());
+        Assert.Equal("code", _files.File.ReadAllText($"{Root}/pack-other/mod/hns/code.bin"));
         Assert.Equal(
-            """{"xml":"riivolution/HNS.xml","options":[{"section":"HNS","option":"My Stuff","choice":0}]}""",
-            _files.File.ReadAllText($"{Root}/pack-hns-plus/choices.json")
+            """{"xml":"riivolution/Other.xml","options":[{"section":"Other","option":"My Stuff","choice":0}]}""",
+            _files.File.ReadAllText($"{Root}/pack-other/choices.json")
         );
         Assert.Contains(
             _runner.Programs,
-            line => line.Contains("prepare_mod.py") && line.EndsWith("--name=HNS Plus --program WiiCompiled-hns-plus.exe")
+            line => line.Contains("prepare_mod.py") && line.EndsWith("--name=Other --program WiiCompiled-other.exe")
         );
         Assert.False(_builder.IsOutdated(pack));
         choices[option] = 1;
@@ -162,6 +164,19 @@ public sealed class WiiCompiledBuilderTests
     }
 
     [Fact]
+    public void RemoveAll_KeepsTheSaveOfTheOfficialBuild()
+    {
+        // Its data is one level above the program.
+        Write($"{Root}/mkw100-retrorewind6/Install/WiiCompiled-Setup.exe", "setup");
+        Write($"{Root}/mkw100-retrorewind6/UserData/save", "mine");
+
+        Assert.True(_builder.RemoveAll(keepSaves: true).IsSuccess);
+
+        var save = Assert.Single(_files.Directory.GetFiles(Root, "*", SearchOption.AllDirectories));
+        Assert.Equal("mine", _files.File.ReadAllText(save));
+    }
+
+    [Fact]
     public async Task Build_ThatFails_TellsWhy_AndLeavesNoGame()
     {
         _runner.CompileOutput = "[mkw100] BUILD/PREFLIGHT FAILED: 07_compile failed with exit 1";
@@ -171,6 +186,70 @@ public sealed class WiiCompiledBuilderTests
         Assert.Contains("07_compile failed with exit 1", result.Error.Message);
         Assert.Null(_builder.FindGame("fkw"));
         Assert.Contains("07_compile failed", _files.File.ReadAllText($"{Root}/build.log"));
+    }
+
+    [Fact]
+    public async Task AuthorsBuild_CompilesTheirPackage_AndSharesItsNand()
+    {
+        var zip = new MemoryStream();
+        using (var archive = new System.IO.Compression.ZipArchive(zip, System.IO.Compression.ZipArchiveMode.Create, true))
+        {
+            using var writer = new StreamWriter(archive.CreateEntry("HNS-Plus/Install.ps1").Open());
+            writer.Write("script");
+        }
+        var sha = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(zip.ToArray()));
+        const string Url = "https://github.com/NITROBOZO/HNS-Plus/releases/download/hns-210.0/HNS-Plus-Windows.zip";
+        _downloads
+            .DownloadAsync(default!, default!, default, default, default)
+            .ReturnsForAnyArgs(call =>
+            {
+                var path = call.ArgAt<string>(1);
+                if (call.ArgAt<string>(0) == Url)
+                {
+                    _files.Directory.CreateDirectory(_files.Path.GetDirectoryName(path)!);
+                    _files.File.WriteAllBytes(path, zip.ToArray());
+                }
+                else
+                    Write(path, $$$"""{"ModVersion":"210.0","Setup":{"Url":"{{{Url}}}","Sha256":"{{{sha}}}"}}""");
+                return Task.FromResult(Ok(path));
+            });
+        var built = _files.Path.GetFullPath("/BozoWizard-hns-plus/HNS-Plus/build-win");
+        _runner.Built = _files.Path.Combine(built, "HNS-Plus.exe");
+        Write(_files.Path.Combine(built, "UserData", "Config.toml"), "[paths]\ndvd_root = \"../../Assets/DATA\"\n");
+        var pack = new ModPack("hns-plus", "/mods/hns", "/mods/hns/riivolution/HNS.xml", null!);
+
+        var result = await _builder.BuildAsync(pack);
+
+        Assert.True(result.IsSuccess, result.Error?.Message);
+        Assert.NotNull(_builder.FindGame("hns-plus"));
+        Assert.Contains(_runner.Programs, line => line.Contains("Install.ps1 -Disc"));
+        var config = _files.File.ReadAllText(_files.Path.Combine(built, "UserData", "Config.toml"));
+        Assert.Contains("nand_root = \"", config);
+        Assert.Contains("../../Assets/DATA", config);
+        Assert.Equal(["hns-plus"], _builder.GetBuiltMods());
+        Assert.True(_builder.RemoveAll(keepSaves: false).IsSuccess);
+        Assert.Null(_builder.FindGame("hns-plus"));
+    }
+
+    [Theory]
+    [InlineData("https://example.com/HNS-Plus-Windows.zip")]
+    [InlineData("https://github.com/NITROBOZO/HNS-Plus/releases/download/../../../someone/else.zip")]
+    public async Task AuthorsBuild_RunsNothingFromElsewhere(string url)
+    {
+        _downloads
+            .DownloadAsync(default!, default!, default, default, default)
+            .ReturnsForAnyArgs(call =>
+            {
+                var path = call.ArgAt<string>(1);
+                Write(path, $$$"""{"ModVersion":"210.0","Setup":{"Url":"{{{url}}}","Sha256":"{{{new string('A', 64)}}}"}}""");
+                return Task.FromResult<OperationResult<string>>(path);
+            });
+        var pack = new ModPack("hns-plus", "/mods/hns", "/mods/hns/riivolution/HNS.xml", null!);
+
+        Assert.True((await _builder.BuildAsync(pack)).IsFailure);
+
+        Assert.Empty(_runner.Programs);
+        await _downloads.ReceivedWithAnyArgs(1).DownloadAsync(default!, default!, default, default, default);
     }
 
     [Theory]

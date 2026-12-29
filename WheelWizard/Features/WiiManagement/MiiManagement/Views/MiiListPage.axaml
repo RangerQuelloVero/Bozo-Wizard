@@ -7,6 +7,8 @@
              mc:Ignorable="d" d:DesignWidth="456" d:DesignHeight="776"
              x:Class="WheelWizard.WiiManagement.MiiManagement.Views.MiiListPage"
         xmlns:miis="clr-namespace:WheelWizard.WiiManagement.MiiManagement.Views">
+    <DockPanel>
+    <ContentControl x:Name="LicenseHost" DockPanel.Dock="Top" />
     <Grid x:Name="CompleteGrid" x:CompileBindings="False">
         <Grid.RowDefinitions>
             <RowDefinition Height="{StaticResource TopRowSize}" />
@@ -136,4 +138,5 @@
             </ListBox>
         </Grid>
     </Grid>
+    </DockPanel>
 </UserControl>

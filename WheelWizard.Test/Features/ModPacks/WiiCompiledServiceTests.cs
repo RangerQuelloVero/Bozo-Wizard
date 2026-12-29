@@ -46,7 +46,7 @@ public sealed class WiiCompiledServiceTests
     public void EveryMod_HasAProgramOfItsOwn()
     {
         Assert.Equal("FormulaKartWii.exe", _service.GetFileName("fkw"));
-        Assert.Equal("WiiCompiled-hns-plus.exe", _service.GetFileName("hns-plus"));
+        Assert.Equal("HNS-Plus.exe", _service.GetFileName("hns-plus"));
         string[] ids = ["my mod", "my.mod", "my-mod", "マリオ"];
         Assert.Equal(ids.Length, ids.Select(_service.GetFileName).Distinct().Count());
         foreach (var id in ids)

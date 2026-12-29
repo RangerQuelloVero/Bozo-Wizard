@@ -1,14 +1,19 @@
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
 using WheelWizard.DolphinInstaller;
 using WheelWizard.ModPacks.Domain;
+using WheelWizard.ModPacks.Friends;
 using WheelWizard.ModPacks.Online;
 using WheelWizard.Shared.Polling;
+using WheelWizard.WiiManagement.GameLicense;
 
 namespace WheelWizard.ModPacks.Views;
+
+/// <summary>A friend whose room can be entered by name.</summary>
+public sealed record JoinFriendItem(string Name, uint ProfileId);
 
 /// <summary>The rooms of the mod in front, with who is in them. It sits on the first page.</summary>
 public partial class RoomsPanel : UserControl, IPollingListener
@@ -28,8 +33,35 @@ public partial class RoomsPanel : UserControl, IPollingListener
     public ObservableCollection<GameItem> Games { get; } = [];
     public ObservableCollection<GameItem> FriendGames { get; } = [];
 
-    public RoomsPanel(IModPackLibrary library, IModPackLaunchService launch, OnlineStatusService status, IDolphinOnDemand dolphin)
+    private readonly IFriendList _friends;
+    private readonly IFriendJoin _friendJoin;
+
+    public static readonly DirectProperty<RoomsPanel, bool> CanJoinNowProperty = AvaloniaProperty.RegisterDirect<RoomsPanel, bool>(
+        nameof(CanJoinNow),
+        panel => panel.CanJoinNow
+    );
+
+    private bool _canJoinNow;
+
+    public bool CanJoinNow
     {
+        get => _canJoinNow;
+        private set => SetAndRaise(CanJoinNowProperty, ref _canJoinNow, value);
+    }
+
+    public ObservableCollection<JoinFriendItem> JoinableFriends { get; } = [];
+
+    public RoomsPanel(
+        IModPackLibrary library,
+        IModPackLaunchService launch,
+        OnlineStatusService status,
+        IDolphinOnDemand dolphin,
+        IFriendList friends,
+        IFriendJoin friendJoin
+    )
+    {
+        _friends = friends;
+        _friendJoin = friendJoin;
         _library = library;
         _dolphin = dolphin;
         _launch = launch;
@@ -87,8 +119,12 @@ public partial class RoomsPanel : UserControl, IPollingListener
 
         SummaryText.Text =
             _selected != null && ModPackOnlineInfo.For(_selected) is { } info ? ModPackOnlineText.Summarize(status, info) : "";
+        ShowJoinableFriends();
+        var joinsFriends = _selected != null && _friendJoin.IsSupported(_selected);
         NoteText.Text =
             _isOffline && (Games.Count > 0 || FriendGames.Count > 0) ? t("mod_packs.games.wiicompiled_note")
+            // Said once: under the friends' names, or here when they all have a button on their room.
+            : joinsFriends ? (!JoinView.IsVisible && Games.Any(game => game.HostId != null) ? t("mod_packs.games.join_friend_note") : null)
             : Games.Any(game => game.HostId != null) ? t("mod_packs.games.join_note")
             : Games.Any(game => game.IsPrivate) ? t("mod_packs.games.private_note")
             : null;
@@ -96,7 +132,7 @@ public partial class RoomsPanel : UserControl, IPollingListener
         FriendsView.IsVisible = FriendGames.Count > 0;
         RoomsView.IsVisible = Games.Count > 0 || FriendGames.Count > 0;
         UpdateCanStart();
-        RoomsShown?.Invoke(IsVisible && RoomsView.IsVisible);
+        RoomsShown?.Invoke(IsVisible && (RoomsView.IsVisible || JoinView.IsVisible));
     }
 
     private void Fill(ObservableCollection<GameItem> items, IReadOnlyList<FoundGame> games)
@@ -108,9 +144,36 @@ public partial class RoomsPanel : UserControl, IPollingListener
             );
     }
 
+    private void ShowJoinableFriends()
+    {
+        JoinableFriends.Clear();
+        if (_selected != null && !_isOffline && _friendJoin.IsSupported(_selected))
+        {
+            // Those with a button on their room already are left out.
+            var listed = Games.Select(game => game.HostId).ToHashSet();
+            foreach (var friend in _friends.GetFriends())
+            {
+                // One added in the game of another server has no room here.
+                if (friend.Server is { } server && server != WfcServer.Bozo)
+                    continue;
+                // With more codes, the last added.
+                if (friend.ProfileIds.Count > 0 && !friend.ProfileIds.Any(id => listed.Contains(id)))
+                    JoinableFriends.Add(new(friend.Name, friend.ProfileIds[^1]));
+            }
+        }
+        JoinView.IsVisible = JoinableFriends.Count > 0;
+    }
+
+    private async void Join_Click(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Control { DataContext: JoinFriendItem friend } && _selected is { } pack)
+            await StartAsync(pack, friend.ProfileId);
+    }
+
     private void UpdateCanStart()
     {
         var canStart = CanStart;
+        CanJoinNow = canStart;
         foreach (var game in Games.Concat(FriendGames))
             game.CanStart = canStart;
         // Starting a game may have to get Dolphin first.

@@ -23,8 +23,9 @@ public sealed class SaveFriendWriterTests
     public SaveFriendWriterTests()
     {
         var saves = Substitute.For<IGameSaves>();
-        saves.GetWiiLinkSaveFilePaths().Returns(["/wii/rksys.dat"]);
-        saves.GetOwnServerSaveFilePaths().Returns(["/own/rksys.dat"]);
+        saves.GetSaveFilePaths(WfcServer.RetroWfc).Returns([]);
+        saves.GetSaveFilePaths(WfcServer.WiiLink).Returns(["/wii/rksys.dat"]);
+        saves.GetSaveFilePaths(WfcServer.Bozo).Returns(["/own/rksys.dat"]);
         var miis = Substitute.For<IMiiDbService>();
         miis.GetByAvatarId(Arg.Any<uint>()).Returns(CreateValidMii());
         var paths = Substitute.For<IDolphinPaths>();
@@ -50,8 +51,8 @@ public sealed class SaveFriendWriterTests
     [Fact]
     public void Add_WritesTheFriendOnce_OnlyOnTheChosenServer()
     {
-        Assert.Equal(1, _writer.Add(Code(7), ownServer: false).Value);
-        Assert.Equal(1, _writer.Add(Code(7), ownServer: false).Value);
+        Assert.Equal(1, _writer.Add(Code(7), server: WfcServer.WiiLink).Value);
+        Assert.Equal(1, _writer.Add(Code(7), server: WfcServer.WiiLink).Value);
 
         Assert.Equal(7u, Read("/wii/rksys.dat", Friend + 4));
         Assert.Equal(0u, Read("/wii/rksys.dat", Friend + 0x1C0 + 4));
@@ -63,7 +64,7 @@ public sealed class SaveFriendWriterTests
     [Fact]
     public void Remove_TakesTheFriendOut()
     {
-        Assert.True(_writer.Add(Code(7), ownServer: true).IsSuccess);
+        Assert.True(_writer.Add(Code(7), server: WfcServer.Bozo).IsSuccess);
         Assert.True(_writer.Remove([7]).IsSuccess);
 
         Assert.Equal(0u, Read("/own/rksys.dat", Friend + 4));
@@ -73,9 +74,9 @@ public sealed class SaveFriendWriterTests
     [Fact]
     public void Add_LeavesTheSaveAlone_WhileDolphinRuns_AndForOnesOwnCode()
     {
-        Assert.True(_writer.Add(Code(100), ownServer: false).IsFailure);
+        Assert.True(_writer.Add(Code(100), server: WfcServer.WiiLink).IsFailure);
         _processes.GetProcessIds("Dolphin").Returns([1]);
-        Assert.True(_writer.Add(Code(7), ownServer: false).IsFailure);
+        Assert.True(_writer.Add(Code(7), server: WfcServer.WiiLink).IsFailure);
         Assert.Equal(0u, Read("/wii/rksys.dat", Friend + 4));
     }
 

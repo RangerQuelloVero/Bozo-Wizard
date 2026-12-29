@@ -45,6 +45,7 @@ public partial class FriendsPage : UserControl, IPollingListener
         InitializeComponent();
         ServerDropdown.Items.Add("WiiLink");
         ServerDropdown.Items.Add("HNS+");
+        ServerDropdown.Items.Add("Retro Rewind");
         ServerDropdown.SelectedIndex = 0;
         DataContext = this;
     }
@@ -77,7 +78,7 @@ public partial class FriendsPage : UserControl, IPollingListener
             .GetFriends()
             .Select(friend =>
             {
-                var room = status?.Rooms.FirstOrDefault(room => room.Players.Any(player => friend.Is(player.ProfileId, room.OwnServer)));
+                var room = status?.Rooms.FirstOrDefault(room => room.Players.Any(player => friend.Is(player.ProfileId, room.Server)));
                 var game =
                     room == null
                         ? null
@@ -120,7 +121,19 @@ public partial class FriendsPage : UserControl, IPollingListener
             return;
 
         // In the game too, so the code need not be typed there. The launcher keeps the friend if that does not work.
-        var added = _saves.Add(CodeField.Text ?? "", ownServer: ServerDropdown.SelectedIndex == 1);
+        // The list is in the order of the servers.
+        var server = (WfcServer)ServerDropdown.SelectedIndex;
+        // Retro Rewind keeps its friends in a file of its own, which the launcher does not write.
+        if (server == WfcServer.RetroWfc)
+        {
+            DoneText.Text = t("friends.added_launcher_only");
+            DoneText.IsVisible = true;
+            NameField.Text = "";
+            CodeField.Text = "";
+            ShowFriends();
+            return;
+        }
+        var added = _saves.Add(CodeField.Text ?? "", server);
         if (added.IsFailure)
         {
             ShowError(t("friends.game_failed", new { error = added.Error.Message }));
