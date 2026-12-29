@@ -111,7 +111,8 @@ public sealed class OnlineStatusService(
                         friendIds.Contains(id),
                         1,
                         id,
-                        player.Mii?.Data
+                        player.Mii?.Data,
+                        player.IsOpenHost
                     );
                 })
                 .ToArray(),

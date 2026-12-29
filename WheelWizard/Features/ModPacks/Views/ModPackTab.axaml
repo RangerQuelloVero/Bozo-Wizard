@@ -29,6 +29,6 @@
     </Style>
     <Style Selector="Button.PackTab.Selected">
         <Setter Property="Background" Value="{Binding $self.((views:IModPackTab)DataContext).Look.Brush}" />
-        <Setter Property="Foreground" Value="{StaticResource Neutral950}" />
+        <Setter Property="Foreground" Value="{StaticResource StagePaper}" />
     </Style>
 </Styles>

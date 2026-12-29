@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Input;
 using Avalonia.Markup.Xaml;
+using Avalonia.Styling;
 using Avalonia.Threading;
 using Serilog;
 using WheelWizard.Views.Behaviors;
@@ -32,6 +33,8 @@ public class App : Application
     internal void LoadVisualResources()
     {
         AvaloniaXamlLoader.Load(this);
+        if (DarkPalette.IsOn)
+            RequestedThemeVariant = ThemeVariant.Dark;
         ToolTipBubbleBehavior.Initialize();
     }
 

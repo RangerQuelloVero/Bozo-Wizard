@@ -1,9 +1,13 @@
+using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
+using WheelWizard.ApplicationLifecycle;
 using WheelWizard.Settings;
 using WheelWizard.Settings.Types;
 using WheelWizard.Shared.Calendar;
+using WheelWizard.Views;
 using WheelWizard.Views.Dialogs;
 using WheelWizard.Views.Shell;
 
@@ -34,6 +38,7 @@ public partial class AppearanceSettings : UserControl
         InitializeComponent();
         EnableAnimations.IsChecked = SettingsService.ENABLE_ANIMATIONS.Get();
         LoadingMiis.IsChecked = SettingsService.LOADING_MIIS.Get();
+        DarkTheme.IsChecked = SettingsService.DARK_THEME.Get();
         ChristmasRow.IsVisible = calendar.IsChristmasSeason;
         ChristmasDecorations.IsChecked = SettingsService.CHRISTMAS_DECORATIONS.Get();
         LoadSettings();
@@ -43,6 +48,26 @@ public partial class AppearanceSettings : UserControl
 
     private void EnableAnimations_OnClick(object sender, RoutedEventArgs e) =>
         SettingsEditing.Set(SettingsService, SettingsService.ENABLE_ANIMATIONS, EnableAnimations.IsChecked == true);
+
+    private async void DarkTheme_OnClick(object sender, RoutedEventArgs e)
+    {
+        var isOn = DarkTheme.IsChecked == true;
+        if (!SettingsEditing.Set(SettingsService, SettingsService.DARK_THEME, isOn) || isOn == DarkPalette.IsOn)
+            return;
+
+        var restart = await new YesNoWindow()
+            .SetMainText(t("question.restart_theme.title"))
+            .SetExtraText(t("question.restart_theme.extra"))
+            .SetButtonText(t("action.restart_now"), t("action.later"))
+            .AwaitAnswer();
+        if (!restart || Application.Current?.ApplicationLifetime is not IClassicDesktopStyleApplicationLifetime desktop)
+            return;
+
+        ApplicationRestart.IsRequested = true;
+        // A window may refuse to close, for instance while it installs something.
+        if (!desktop.TryShutdown())
+            ApplicationRestart.IsRequested = false;
+    }
 
     private void LoadingMiis_OnClick(object sender, RoutedEventArgs e) =>
         SettingsEditing.Set(SettingsService, SettingsService.LOADING_MIIS, LoadingMiis.IsChecked == true);

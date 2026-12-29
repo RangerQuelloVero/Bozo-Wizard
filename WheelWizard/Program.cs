@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
@@ -53,6 +54,7 @@ public class Program : IDesignerEntryPoint
                 );
                 Logger.Sink = serviceProvider.GetRequiredService<AvaloniaLoggerAdapter>();
                 var app = (App)Application.Current!;
+                DarkPalette.IsOn = serviceProvider.GetRequiredService<ISettingsManager>().DARK_THEME.Get();
                 app.LoadVisualResources();
                 serviceProvider.GetRequiredService<MiiControlThemes>().Install(app.Resources);
                 serviceProvider.GetRequiredService<WindowAppearance>().Install(app.Resources);
@@ -73,6 +75,13 @@ public class Program : IDesignerEntryPoint
             if (composition.IsCompletedSuccessfully)
                 composition.Result.Dispose();
             Log.CloseAndFlush();
+        }
+
+        if (ApplicationRestart.IsRequested && Environment.ProcessPath is { } path)
+        {
+            // Let go of the lock first, or the new copy would hand over to this one and close.
+            instance.Dispose();
+            Process.Start(new ProcessStartInfo(path) { UseShellExecute = false });
         }
     }
 

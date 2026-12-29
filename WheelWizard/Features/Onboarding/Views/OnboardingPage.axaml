@@ -213,7 +213,7 @@
                                 <Border BorderBrush="{StaticResource Neutral800}" BorderThickness="0,0,0,1" Padding="0,10" Background="{StaticResource Neutral950}">
                                     <Grid ColumnDefinitions="120,*,Auto">
                                         <Border Width="104" Height="56" HorizontalAlignment="Left" Background="{Binding Look.Brush}">
-                                            <TextBlock Text="{Binding Look.ShortName}" Classes="TitleText" Foreground="{StaticResource Neutral950}"
+                                            <TextBlock Text="{Binding Look.ShortName}" Classes="TitleText" Foreground="{StaticResource StagePaper}"
                                                        HorizontalAlignment="Center" VerticalAlignment="Center" />
                                         </Border>
                                         <StackPanel Grid.Column="1" VerticalAlignment="Center">

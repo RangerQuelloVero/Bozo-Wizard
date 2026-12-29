@@ -31,7 +31,8 @@ public sealed record RetroWfcPlayer(
     string? FriendCode,
     int? Vr,
     string? SlotId,
-    RetroWfcMii? Mii
+    RetroWfcMii? Mii,
+    bool IsOpenHost = false
 );
 
 public sealed record RetroWfcMii(string? Data, string? Name);

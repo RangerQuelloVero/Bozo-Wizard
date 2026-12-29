@@ -33,6 +33,7 @@ public interface ISettingsProperties
     Setting<bool> LAUNCH_WITH_DOLPHIN { get; }
     Setting<int> FOCUSED_USER { get; }
     Setting<bool> ENABLE_ANIMATIONS { get; }
+    Setting<bool> DARK_THEME { get; }
     Setting<bool> LOADING_MIIS { get; }
 
     /// <summary>Santa hats, snow and lights in December.</summary>

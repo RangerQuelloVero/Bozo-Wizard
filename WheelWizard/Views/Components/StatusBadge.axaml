@@ -45,24 +45,24 @@
             <Setter Property="Foreground" Value="{StaticResource Brand300}" />
         </Style>
         <Style Selector="^[Variant=Success]">
-            <Setter Property="Background"><SolidColorBrush Color="#1B7A45" Opacity="0.12" /></Setter>
-            <Setter Property="Foreground" Value="#1B7A45" />
+            <Setter Property="Background"><SolidColorBrush Color="{StaticResource StatusSuccess}" Opacity="0.12" /></Setter>
+            <Setter Property="Foreground" Value="{StaticResource StatusSuccess}" />
         </Style>
         <Style Selector="^[Variant=Warning]">
-            <Setter Property="Background"><SolidColorBrush Color="#8A5600" Opacity="0.12" /></Setter>
-            <Setter Property="Foreground" Value="#8A5600" />
+            <Setter Property="Background"><SolidColorBrush Color="{StaticResource StatusWarning}" Opacity="0.12" /></Setter>
+            <Setter Property="Foreground" Value="{StaticResource StatusWarning}" />
         </Style>
         <Style Selector="^[Variant=Error]">
-            <Setter Property="Background"><SolidColorBrush Color="#B80F2E" Opacity="0.12" /></Setter>
-            <Setter Property="Foreground" Value="#B80F2E" />
+            <Setter Property="Background"><SolidColorBrush Color="{StaticResource StatusDanger}" Opacity="0.12" /></Setter>
+            <Setter Property="Foreground" Value="{StaticResource StatusDanger}" />
         </Style>
         <Style Selector="^[Variant=Info]">
-            <Setter Property="Background"><SolidColorBrush Color="#0B5E86" Opacity="0.12" /></Setter>
-            <Setter Property="Foreground" Value="#0B5E86" />
+            <Setter Property="Background"><SolidColorBrush Color="{StaticResource StatusInfo}" Opacity="0.12" /></Setter>
+            <Setter Property="Foreground" Value="{StaticResource StatusInfo}" />
         </Style>
         <Style Selector="^[Variant=Important]">
-            <Setter Property="Background"><SolidColorBrush Color="#6B3FA0" Opacity="0.12" /></Setter>
-            <Setter Property="Foreground" Value="#6B3FA0" />
+            <Setter Property="Background"><SolidColorBrush Color="{StaticResource StatusSpecial}" Opacity="0.12" /></Setter>
+            <Setter Property="Foreground" Value="{StaticResource StatusSpecial}" />
         </Style>
         <Style Selector="^:icon-only /template/ Border#PART_IconArea"><Setter Property="Margin" Value="0" /></Style>
         <Style Selector="^:icon-only /template/ TextBlock#PART_StateBox_Text"><Setter Property="IsVisible" Value="False" /></Style>

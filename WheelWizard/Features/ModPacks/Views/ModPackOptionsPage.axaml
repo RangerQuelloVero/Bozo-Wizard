@@ -16,13 +16,13 @@
     </UserControl.Styles>
     <Grid RowDefinitions="Auto,*,Auto">
         <Grid x:Name="Stage" Height="132" ColumnDefinitions="Auto,*,Auto" ClipToBounds="True">
-            <components:ActionButton x:Name="BackButton" IconData="{StaticResource ArrowLeft}" Variant="Label" Foreground="{StaticResource Neutral950}"
+            <components:ActionButton x:Name="BackButton" IconData="{StaticResource ArrowLeft}" Variant="Label" Foreground="{StaticResource StagePaper}"
                                      Width="48" Height="48" Margin="18,0,8,0" VerticalAlignment="Center"
                                      AutomationProperties.Name="{loc:T action.back}" Click="Back_Click" />
             <TextBlock Grid.Column="1" Text="{loc:T mod_packs.options}" Classes="TitleText" FontSize="72" VerticalAlignment="Center"
-                       Foreground="{StaticResource Neutral950}" />
+                       Foreground="{StaticResource StagePaper}" />
             <TextBlock Grid.Column="2" x:Name="ShortNameText" Classes="TitleText" FontSize="72" Margin="0,0,32,0" VerticalAlignment="Center"
-                       Foreground="{StaticResource Neutral950}" />
+                       Foreground="{StaticResource StagePaper}" />
         </Grid>
 
         <ScrollViewer Grid.Row="1" ClipToBounds="True">

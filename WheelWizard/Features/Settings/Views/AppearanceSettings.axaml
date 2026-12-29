@@ -54,6 +54,28 @@
                     </Grid>
                 </Border>
             </StackPanel>
+            <Border Classes="SettingsBlockStyle SettingsRowSingle" Margin="0,0,0,7">
+                <Grid ColumnDefinitions="*,Auto" MinHeight="40">
+                    <StackPanel Grid.Column="0"
+                                Margin="0,0,16,0"
+                                Spacing="3"
+                                HorizontalAlignment="Left"
+                                VerticalAlignment="Center">
+                        <components1:FormFieldLabel Text="{loc:T option.dark_theme}" />
+                        <SelectableTextBlock Classes="TinyText"
+                                             Text="{loc:T helper_text.dark_theme}"
+                                             TextAlignment="Left"
+                                             TextWrapping="Wrap" />
+                    </StackPanel>
+                    <components1:ToggleCheckBox Grid.Column="1"
+                              x:Name="DarkTheme"
+                              Variant="Switch"
+                              HorizontalAlignment="Right"
+                              VerticalAlignment="Center"
+                              Click="DarkTheme_OnClick" />
+                </Grid>
+            </Border>
+
             <StackPanel Spacing="4" Margin="0,0,0,7">
                 <Border Classes="SettingsBlockStyle SettingsRowStyle SettingsRowTop">
                     <Grid ColumnDefinitions="*,Auto" MinHeight="40">
