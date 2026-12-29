@@ -20,6 +20,9 @@ public enum PlayState
 
     /// <summary>Installing the mod or Dolphin, or making the WiiCompiled version.</summary>
     Installing,
+
+    /// <summary>A newer version has to be got or made: pressing it does that.</summary>
+    Updatable,
 }
 
 /// <summary>
@@ -76,6 +79,7 @@ public class PlayButton : Button
             PlayState.Starting => t("mod_packs.starting"),
             PlayState.Running => t("mod_packs.running"),
             PlayState.Compilable => t("mod_packs.wiicompiled.build"),
+            PlayState.Updatable => t("action.update"),
             PlayState.Installable => t("mod_packs.native.install"),
             PlayState.Installing => Percentage is { } percentage ? $"{percentage}%" : t("mod_packs.installing"),
             _ => t("action.play"),
@@ -84,7 +88,7 @@ public class PlayButton : Button
 
     protected override void OnClick()
     {
-        if (State is PlayState.Ready or PlayState.Compilable or PlayState.Installable)
+        if (State is PlayState.Ready or PlayState.Compilable or PlayState.Installable or PlayState.Updatable)
             base.OnClick();
     }
 }

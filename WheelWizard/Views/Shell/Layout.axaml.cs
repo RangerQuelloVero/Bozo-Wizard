@@ -1,4 +1,4 @@
-using Avalonia;
+﻿using Avalonia;
 using Avalonia.Animation;
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -15,13 +15,11 @@ using WheelWizard.Onboarding.Views;
 using WheelWizard.Settings;
 using WheelWizard.Settings.Types;
 using WheelWizard.Settings.Views;
-using WheelWizard.Shared.Calendar;
 using WheelWizard.Views.Components;
 using WheelWizard.Views.Dialogs;
 using WheelWizard.Views.Shell.Controls;
 using WheelWizard.Views.Shell.Navigation;
 using WheelWizard.WiiManagement.GameLicense;
-using WheelWizard.WiiManagement.GameLicense.Views;
 using WheelWizard.WiiManagement.MiiManagement.Domain.Mii;
 using WheelWizard.WiiManagement.MiiManagement.Views;
 using WheelWizard.WiiManagement.MiiManagement.Views.Editor;
@@ -36,7 +34,13 @@ public partial class Layout : BaseWindow
     protected override Control InteractionContent => CompleteGrid;
 
     public const double WindowHeight = 876;
-    public const double WindowWidth = 656;
+    public const double WindowWidth = 820;
+
+    /// <summary>The window can be dragged between these: the pages are made to fit the smallest one.</summary>
+    private const double MinWindowWidth = 656;
+    private const double MaxWindowWidth = 900;
+    private const double MaxWindowHeight = 1100;
+    private double _scale = 1;
     private static readonly Thickness PageMargin = new(32, 0, 32, 10);
     private static readonly TimeSpan PageSwapDuration = TimeSpan.FromMilliseconds(250);
     private static readonly IPageTransition EditorPageTransition = new CompositePageTransition
@@ -48,6 +52,8 @@ public partial class Layout : BaseWindow
         ],
     };
 
+    private static readonly TimeSpan PlayTimeStep = TimeSpan.FromSeconds(5);
+    private readonly DispatcherTimer _playTimeTimer;
     private Mii? _currentMii;
     private IDisposable? _settingsSignalSubscription;
     private readonly TaskCompletionSource _loaded = new();
@@ -62,7 +68,6 @@ public partial class Layout : BaseWindow
 
     private IOnboardingService Onboarding { get; }
 
-    private ISeasonalCalendar Calendar { get; }
     private IWiiCompiledBuilder Builder { get; }
 
     public Layout(
@@ -73,13 +78,13 @@ public partial class Layout : BaseWindow
         ISettingsSignalBus settingsSignalBus,
         IAutoUpdaterSingletonService autoUpdater,
         IOnboardingService onboarding,
-        ISeasonalCalendar calendar,
-        IWiiCompiledBuilder builder
+        IWiiCompiledBuilder builder,
+        IPlayTime playTime
     )
     {
+        _playTimeTimer = new(PlayTimeStep, DispatcherPriority.Background, (_, _) => playTime.Tick());
         Builder = builder;
         Onboarding = onboarding;
-        Calendar = calendar;
         Navigation = navigation;
         BrandingService = brandingService;
         GameLicenseService = gameLicenseService;
@@ -100,12 +105,12 @@ public partial class Layout : BaseWindow
             tab.NavigationRequested += (_, pageType) => NavigateFromHeader(pageType);
         UpdateCurrentProfile();
 
+        SizeChanged += (_, e) => FitContent(e.NewSize);
         ClampSavedWindowScaleToCurrentScreen();
         OnSettingChanged(SettingsService.SAVED_WINDOW_SCALE);
         _settingsSignalSubscription = SettingsSignalBus.Subscribe(OnSettingSignal);
 
-        FairyLights.IsVisible = Calendar.IsChristmas;
-        FairyLights.Twinkle = SettingsService.ENABLE_ANIMATIONS.Get();
+        _playTimeTimer.Start();
     }
 
     protected override void OnLoaded(RoutedEventArgs e)
@@ -138,6 +143,7 @@ public partial class Layout : BaseWindow
 
     protected override void OnClosed(EventArgs e)
     {
+        _playTimeTimer.Stop();
         _autoUpdater.UpdateAvailable -= OnUpdateAvailable;
         Navigation.PageChanged -= Navigation_OnPageChanged;
         _settingsSignalSubscription?.Dispose();
@@ -163,23 +169,28 @@ public partial class Layout : BaseWindow
         {
             var scaleFactor = GetUsableWindowScale(SettingsService.WINDOW_SCALE.Value);
             CompleteGrid.Resources["SettingsRowGap"] = 2d / scaleFactor;
-            Height = WindowHeight * scaleFactor;
-            // Reserve native chrome inside the existing window height, outside content scaling.
-            var contentHeight = WindowHeight - 30 / scaleFactor;
+            _scale = scaleFactor;
+            // Widest limits first, so that no step asks for a size outside them.
+            (MinWidth, MinHeight, MaxWidth, MaxHeight) = (0, 0, double.PositiveInfinity, double.PositiveInfinity);
             Width = WindowWidth * scaleFactor;
+            Height = WindowHeight * scaleFactor;
+            MinWidth = MinWindowWidth * scaleFactor;
+            MinHeight = WindowHeight * scaleFactor;
+            MaxWidth = MaxWindowWidth * scaleFactor;
+            MaxHeight = MaxWindowHeight * scaleFactor;
             CompleteGrid.RenderTransform = new ScaleTransform(scaleFactor, scaleFactor);
-            var marginXCorrection = ((scaleFactor * WindowWidth) - WindowWidth) / 2f;
-            var marginYCorrection = ((scaleFactor * contentHeight) - contentHeight) / 2f;
-            CompleteGrid.Margin = new(marginXCorrection, marginYCorrection);
+            FitContent(new Size(Width, Height));
             //ExtendClientAreaToDecorationsHint = scaleFactor <= 1.2f;
             return;
         }
+    }
 
-        if (setting == SettingsService.ENABLE_ANIMATIONS)
-            FairyLights.Twinkle = SettingsService.ENABLE_ANIMATIONS.Get();
-
-        if (setting == SettingsService.CHRISTMAS_DECORATIONS)
-            FairyLights.IsVisible = Calendar.IsChristmas;
+    /// <summary>The content is laid out at its unscaled size and then scaled around its middle.</summary>
+    private void FitContent(Size window)
+    {
+        // Native chrome is reserved inside the window height, outside content scaling.
+        var height = window.Height - 30;
+        CompleteGrid.Margin = new((window.Width - window.Width / _scale) / 2, (height - height / _scale) / 2);
     }
 
     private void ClampSavedWindowScaleToCurrentScreen()
@@ -289,7 +300,6 @@ public partial class Layout : BaseWindow
         {
             ModPackOptionsPage => typeof(ModPacksPage),
             MiiEditorPage => typeof(MiiListPage),
-            LicensePage => typeof(SettingsPage),
             _ => page.GetType(),
         };
         foreach (var tab in NavigationTabs.Children.OfType<NavigationTab>())

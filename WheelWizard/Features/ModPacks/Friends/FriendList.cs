@@ -1,4 +1,4 @@
-using System.IO.Abstractions;
+﻿using System.IO.Abstractions;
 using System.Text.Json;
 using Microsoft.Extensions.Logging;
 using WheelWizard.ApplicationData;
@@ -9,14 +9,23 @@ namespace WheelWizard.ModPacks.Friends;
 
 /// <summary>Someone to play with. Every server gives its players another friend code, so they can have more than one.</summary>
 /// <param name="IsOwn">Added in the launcher. The others come from the friend lists inside the game.</param>
-/// <param name="Server">
-/// For one from the game: the server their number is one of. Unknown for the launcher's own friends, as a friend code does not
-/// tell.
+/// <param name="Servers">
+/// For one from the game: the servers of the saves that have them. Unknown for the launcher's own friends, as a friend code does
+/// not tell.
 /// </param>
-public sealed record Friend(string Name, IReadOnlyList<uint> ProfileIds, bool IsOwn, WfcServer? Server = null)
+/// <param name="Mods">The mods whose save has them, by id.</param>
+/// <param name="MiiData">Their Mii as a game has seen it.</param>
+public sealed record Friend(
+    string Name,
+    IReadOnlyList<uint> ProfileIds,
+    bool IsOwn,
+    IReadOnlyList<WfcServer>? Servers = null,
+    IReadOnlyList<string>? Mods = null,
+    string? MiiData = null
+)
 {
     /// <summary>Whether this is the player with that number on that server.</summary>
-    public bool Is(uint profileId, WfcServer server) => (Server ?? server) == server && ProfileIds.Contains(profileId);
+    public bool Is(uint profileId, WfcServer server) => (Servers?.Contains(server) ?? true) && ProfileIds.Contains(profileId);
 }
 
 /// <summary>One list of friends for every mod. The saves are changed by <see cref="ISaveFriendWriter"/>.</summary>
@@ -48,22 +57,51 @@ public sealed class FriendList(
 
     public IReadOnlyList<Friend> GetFriends()
     {
+        var inGame = saveFriends.ReadFriends();
         var own = Read()
-            .Select(entry => new Friend(
-                entry.Name,
-                entry.FriendCodes.Select(FriendCode.FriendCodeToProfileId).Where(id => id != 0).ToArray(),
-                true
-            ))
+            .Select(entry =>
+            {
+                var ids = entry.FriendCodes.Select(FriendCode.FriendCodeToProfileId).Where(id => id != 0).ToArray();
+                var saved = inGame.Where(friend => ids.Contains(friend.ProfileId)).ToArray();
+                return new Friend(
+                    entry.Name,
+                    ids,
+                    true,
+                    null,
+                    ModsOf(saved),
+                    saved.Select(friend => friend.MiiData).FirstOrDefault(mii => mii != null)
+                );
+            })
             .ToList();
         var known = own.SelectMany(friend => friend.ProfileIds).ToHashSet();
-        own.AddRange(
-            saveFriends
-                .ReadFriends()
-                .Where(friend => !known.Contains(friend.ProfileId))
-                .Select(friend => new Friend(friend.Name, [friend.ProfileId], false, friend.Server))
-        );
+        // A save copied to another mod takes its friends along: the same code and name are one friend.
+        foreach (var sameCode in inGame.Where(friend => !known.Contains(friend.ProfileId)).GroupBy(friend => friend.ProfileId))
+        {
+            var names = sameCode.Select(friend => friend.Name).Where(name => name != SaveFriend.UnknownName).Distinct().ToList();
+            if (names.Count == 0)
+                names.Add(SaveFriend.UnknownName);
+            foreach (var name in names)
+            {
+                // Where the game has not seen them yet, the name is not known: that goes with the first.
+                var saved = sameCode
+                    .Where(friend => friend.Name == name || (name == names[0] && friend.Name == SaveFriend.UnknownName))
+                    .ToArray();
+                own.Add(
+                    new(
+                        name,
+                        [sameCode.Key],
+                        false,
+                        saved.Select(friend => friend.Server).Distinct().ToArray(),
+                        ModsOf(saved),
+                        saved.Select(friend => friend.MiiData).FirstOrDefault(mii => mii != null)
+                    )
+                );
+            }
+        }
         return own;
     }
+
+    private static string[] ModsOf(IEnumerable<SaveFriend> saved) => saved.SelectMany(friend => friend.Mods ?? []).Distinct().ToArray();
 
     public OperationResult Add(string name, string friendCode)
     {

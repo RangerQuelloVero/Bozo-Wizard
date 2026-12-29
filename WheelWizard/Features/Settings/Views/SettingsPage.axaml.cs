@@ -1,4 +1,4 @@
-using Avalonia.Controls;
+﻿using Avalonia.Controls;
 using Avalonia.Interactivity;
 using WheelWizard.Settings;
 using WheelWizard.Settings.Views;
@@ -7,7 +7,6 @@ using WheelWizard.Views.Components;
 using WheelWizard.Views.DesignTime;
 using WheelWizard.Views.Dialogs;
 using WheelWizard.Views.Shell.Navigation;
-using WheelWizard.WiiManagement.GameLicense.Views;
 
 namespace WheelWizard.Settings.Views;
 
@@ -42,13 +41,6 @@ public partial class SettingsPage : UserControl
     {
         if (!_navigationReady || SettingsContent is null || SettingPages.SelectedItem is not SegmentOption radioButton)
             return;
-
-        // The profiles take a page of their own, as they need its whole width.
-        if (radioButton.Tag as string == nameof(LicensePage))
-        {
-            Navigation.NavigateTo<LicensePage>();
-            return;
-        }
 
         // Settings sub-pages stay in the nested Settings namespace.
         var settingsSubPagesNamespace = typeof(WhWzSettings).Namespace;

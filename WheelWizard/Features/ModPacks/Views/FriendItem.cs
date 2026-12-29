@@ -1,10 +1,33 @@
-using System.ComponentModel;
+﻿using System.ComponentModel;
+using Avalonia.Media;
 using WheelWizard.ModPacks.Friends;
+using WheelWizard.Views.Components;
 using WheelWizard.WiiManagement.FriendCodes;
+using WheelWizard.WiiManagement.MiiManagement.Domain.Mii;
 
 namespace WheelWizard.ModPacks.Views;
 
-public sealed class FriendItem(Friend friend, GameItem? game, string? unknown, bool canStart) : INotifyPropertyChanged
+/// <summary>The little sign of a mod a friend comes from: a bush for hide and seek, a letter for the others.</summary>
+public sealed record ModBadge(string Title, IBrush Brush, string Letter, bool IsBush)
+{
+    public static ModBadge For(string modId, string title)
+    {
+        var look = ModPackLook.For(modId, title);
+        var isBush = modId is "hns" or "hns-plus";
+        var letter = modId == "retrorewind6" ? "R" : look.ShortName[..1];
+        return new(title, look.Brush, isBush ? "" : letter, isBush);
+    }
+}
+
+public sealed class FriendItem(
+    Friend friend,
+    GameItem? game,
+    string? unknown,
+    bool canStart,
+    IReadOnlyList<ModBadge>? mods = null,
+    Mii? mii = null,
+    string? server = null
+) : INotifyPropertyChanged
 {
     private bool _canStart = canStart;
 
@@ -18,24 +41,34 @@ public sealed class FriendItem(Friend friend, GameItem? game, string? unknown, b
     public bool CanShowStart => game is { HasPack: true };
     public string StartText => game?.StartText ?? "";
 
-    public string Status =>
-        game != null
-            ? string.Join("  ·  ", new[] { game.Look?.ShortName, game.PlayerCount, game.State }.Where(part => !string.IsNullOrEmpty(part)))
-            : unknown ?? t("friends.not_in_room");
+    public IReadOnlyList<ModBadge> Mods { get; } = mods ?? [];
+    public Mii? Mii => mii;
+    public bool HasMii => mii != null;
 
-    public string Codes
-    {
-        get
-        {
-            var codes = string.Join(
+    public string Status => game != null ? t("friends.playing") : unknown ?? t("friends.not_in_room");
+
+    public StatusVariant StatusVariant => game != null ? StatusVariant.Success : StatusVariant.Gray;
+
+    /// <summary>Which mod they are in and what kind of room, while they are in one.</summary>
+    public string Mode =>
+        game == null
+            ? ""
+            : string.Join(
                 "  ·  ",
-                friend
-                    .ProfileIds.Select(id => FriendCode.ProfileIdToFriendCode(id).ToString("D12"))
-                    .Select(c => $"{c[..4]}-{c[4..8]}-{c[8..]}")
+                new[] { game.Pack?.Title ?? server, game.IsPrivate ? game.State : t("friends.public_room"), game.PlayerCount }.Where(part =>
+                    !string.IsNullOrEmpty(part)
+                )
             );
-            return friend.IsOwn ? codes : $"{codes}  ·  {t("friends.from_game")}";
-        }
-    }
+
+    public bool HasMode => game != null;
+    public string Race => game?.Details ?? "";
+    public bool HasRace => Race.Length > 0;
+
+    public string Codes =>
+        string.Join(
+            "  ·  ",
+            friend.ProfileIds.Select(id => FriendCode.ProfileIdToFriendCode(id).ToString("D12")).Select(c => $"{c[..4]}-{c[4..8]}-{c[8..]}")
+        );
 
     public bool CanStart
     {

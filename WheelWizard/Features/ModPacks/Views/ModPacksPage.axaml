@@ -1,4 +1,4 @@
-<UserControl xmlns="https://github.com/avaloniaui"
+﻿<UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -18,9 +18,21 @@
     </UserControl.Styles>
 
     <Panel>
-        <Grid RowDefinitions="*,Auto,Auto,Auto">
+        <Grid RowDefinitions="*,Auto,Auto">
             <!-- The mod in front of you: its colour, short name and drawing, and the way to play it -->
             <Panel x:Name="Stage" ClipToBounds="True">
+                <!-- Sized and placed by the page, so that what it says stays above the buttons -->
+                <Image x:Name="BannerImage" Stretch="UniformToFill" HorizontalAlignment="Left" VerticalAlignment="Top" IsVisible="False" />
+                <!-- Keeps the words over the picture readable -->
+                <Border x:Name="BannerShade" IsVisible="False">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                            <GradientStop Offset="0.55" Color="#00000000" />
+                            <GradientStop Offset="0.75" Color="#55000000" />
+                            <GradientStop Offset="1" Color="#88000000" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                </Border>
                 <Viewbox x:Name="ShortNameViewbox" Margin="26,-32,26,0" Height="250" ClipToBounds="False" HorizontalAlignment="Left" VerticalAlignment="Top" StretchDirection="DownOnly">
                     <TextBlock x:Name="ShortNameText" FontSize="262" FontWeight="ExtraBold" FontStyle="Italic" LetterSpacing="-6"
                                LineHeight="250" Foreground="{StaticResource Neutral950}" />
@@ -46,18 +58,17 @@
                             </components:ActionButton.Flyout>
                         </components:ActionButton>
                     </Grid>
+                    <CheckBox x:Name="QuickOnlineBox" Margin="0,8,0,0" MinHeight="0" IsVisible="False" Click="QuickOnline_Click"
+                              ToolTip.Tip="{loc:T mod_packs.quick_online_tip}">
+                        <TextBlock Text="{loc:T mod_packs.quick_online}" FontSize="18" Foreground="{StaticResource Neutral950}" />
+                    </CheckBox>
                     <!-- What goes with Dolphin or WiiCompiled: what has to happen first, or how far that is -->
                     <TextBlock x:Name="PlayerText" FontSize="18" TextWrapping="Wrap" Foreground="{StaticResource Neutral950}" IsVisible="False" />
                     <components:ActionButton x:Name="PickGameButton" Variant="Label" Text="{loc:T mod_packs.wiicompiled.already_made}" FontSize="18" Padding="0"
                                              MinHeight="0" HorizontalAlignment="Left" Foreground="{StaticResource Neutral950}" IsVisible="False"
                                              Click="PickGame_Click" />
-                    <components:ActionButton x:Name="RebuildButton" Variant="Label" Text="{loc:T mod_packs.wiicompiled.rebuild}" FontSize="18" Padding="0"
-                                             MinHeight="0" HorizontalAlignment="Left" Foreground="{StaticResource Neutral950}" IsVisible="False"
-                                             Click="Rebuild_Click" />
-                    <!-- How large a mod is that is not installed yet, a newer version of it, or the way to stop installing -->
+                    <!-- How large a mod is that is not installed yet, or the way to stop installing -->
                     <TextBlock x:Name="SizeText" FontSize="18" Foreground="{StaticResource Neutral950}" IsVisible="False" />
-                    <components:ActionButton x:Name="UpdateButton" Variant="Label" FontSize="18" Padding="0" MinHeight="0" HorizontalAlignment="Left"
-                                             Foreground="{StaticResource Neutral950}" IsVisible="False" Click="Update_Click" />
                     <components:ActionButton x:Name="CancelButton" Variant="Label" Text="{loc:T action.cancel}" FontSize="18" Padding="0" MinHeight="0"
                                              HorizontalAlignment="Left" Foreground="{StaticResource Neutral950}" IsVisible="False" Click="Cancel_Click" />
                 </StackPanel>
@@ -74,14 +85,10 @@
                             </Panel>
                         </Grid>
                     </Panel>
-                    <CheckBox x:Name="QuickOnlineBox" Margin="36,0,0,0" MinHeight="0" IsVisible="False" Click="QuickOnline_Click"
-                              ToolTip.Tip="{loc:T mod_packs.quick_online_tip}">
-                        <TextBlock Text="{loc:T mod_packs.quick_online}" FontSize="18" Foreground="{StaticResource Neutral950}" />
-                    </CheckBox>
                 </StackPanel>
             </Panel>
 
-            <Grid x:Name="PacksRow" Grid.Row="1" ColumnDefinitions="*,Auto,Auto" Height="108" Margin="16,0,32,0">
+            <Grid x:Name="PacksRow" Grid.Row="1" ColumnDefinitions="*,Auto,Auto,Auto" Height="108" Margin="16,0,32,0">
                 <ScrollViewer HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled" ClipToBounds="True"
                               VerticalAlignment="Center">
                     <ItemsControl ItemsSource="{Binding Packs}" Margin="6,0" ClipToBounds="False">
@@ -100,7 +107,9 @@
                 </ScrollViewer>
                 <TextBlock Grid.Column="1" x:Name="InstallingText" Classes="BodyText" Text="{loc:T mod_packs.installing}" IsVisible="False"
                            Margin="16,0" VerticalAlignment="Center" />
-                <components:ActionButton Grid.Column="2" x:Name="AddButton" IconData="{StaticResource PlusMark}" Variant="Ghost" Tone="Secondary"
+                <components:ActionButton Grid.Column="2" x:Name="OptionsButton" Variant="Label" Tone="Secondary" Text="{loc:T mod_packs.options}" FontSize="22"
+                                         Padding="0" MinHeight="0" Margin="16,0,0,0" VerticalAlignment="Center" Click="Options_Click" />
+                <components:ActionButton Grid.Column="3" x:Name="AddButton" IconData="{StaticResource PlusMark}" Variant="Ghost" Tone="Secondary"
                                          Width="48" Height="48" Margin="12,0,-12,0" VerticalAlignment="Center"
                                          ToolTip.Tip="{loc:T mod_packs.add}" AutomationProperties.Name="{loc:T mod_packs.add}">
                     <components:ActionButton.Flyout>
@@ -112,11 +121,8 @@
                 </components:ActionButton>
             </Grid>
 
-            <ContentControl Grid.Row="2" x:Name="RoomsHost" Margin="32,0,20,12" />
+            <ContentControl Grid.Row="2" x:Name="RoomsHost" Margin="32,0,20,8" />
 
-            <components:ActionButton Grid.Row="3" x:Name="OptionsButton" Variant="Label" Tone="Secondary" Text="{loc:T mod_packs.options}" FontSize="24"
-                                     Padding="0" Margin="32,0,32,28" HorizontalAlignment="Left"
-                                     Click="Options_Click" />
         </Grid>
     </Panel>
 </UserControl>

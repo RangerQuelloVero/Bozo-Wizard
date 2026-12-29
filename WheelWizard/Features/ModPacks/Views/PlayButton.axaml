@@ -13,10 +13,10 @@
         <Setter Property="BorderBrush" Value="{StaticResource Neutral700}" />
         <Setter Property="Foreground" Value="{StaticResource Neutral50}" />
         <Setter Property="FontFamily" Value="{StaticResource DefaultFont}" />
-        <Setter Property="FontSize" Value="48" />
+        <Setter Property="FontSize" Value="44" />
         <Setter Property="FontWeight" Value="ExtraBold" />
         <Setter Property="FontStyle" Value="Italic" />
-        <Setter Property="Height" Value="96" />
+        <Setter Property="Height" Value="80" />
         <Setter Property="ClipToBounds" Value="False" />
         <Setter Property="Padding" Value="44,0,20,0" />
         <Setter Property="Cursor" Value="Hand" />
