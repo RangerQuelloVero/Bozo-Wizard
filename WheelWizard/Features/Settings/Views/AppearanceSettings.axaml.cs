@@ -127,7 +127,7 @@ public partial class AppearanceSettings : UserControl
         _editingScale = true;
         var selectedScale = WindowScaleDropdown.SelectedItem?.ToString() ?? "1";
         var scale = double.Parse(selectedScale.Split(" ").Last().Replace("%", "")) / 100;
-        scale = ViewUtils.GetUsableWindowScale(scale, new Avalonia.Size(Layout.WindowWidth, Layout.WindowHeight), ViewUtils.GetLayout());
+        scale = ViewUtils.GetLayout().GetUsableWindowScale(scale);
         var selectedItemText = ScaleToString(scale);
         if (!WindowScaleDropdown.Items.Contains(selectedItemText))
             WindowScaleDropdown.Items.Add(selectedItemText);
