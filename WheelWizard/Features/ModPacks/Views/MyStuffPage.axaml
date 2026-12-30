@@ -1,0 +1,65 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:WheelWizard.Localization"
+             xmlns:components="clr-namespace:WheelWizard.Views.Components"
+             xmlns:views="clr-namespace:WheelWizard.ModPacks.Views"
+             x:Class="WheelWizard.ModPacks.Views.MyStuffPage"
+             x:DataType="views:MyStuffPage">
+    <Grid RowDefinitions="Auto,*,Auto">
+        <Grid x:Name="Stage" Height="132" ColumnDefinitions="Auto,*,Auto" ClipToBounds="True">
+            <components:ActionButton IconData="{StaticResource ArrowLeft}" Variant="Label" Foreground="{StaticResource Neutral950}"
+                                     Width="48" Height="48" Margin="18,0,8,0" VerticalAlignment="Center"
+                                     AutomationProperties.Name="{loc:T action.back}" Click="Back_Click" />
+            <TextBlock Grid.Column="1" Text="My Stuff" Classes="TitleText" FontSize="72" VerticalAlignment="Center"
+                       Foreground="{StaticResource Neutral950}" />
+            <TextBlock Grid.Column="2" x:Name="ShortNameText" Classes="TitleText" FontSize="72" Margin="0,0,32,0" VerticalAlignment="Center"
+                       Foreground="{StaticResource Neutral950}" />
+        </Grid>
+
+        <ScrollViewer Grid.Row="1" ClipToBounds="True">
+            <StackPanel Margin="32,16,32,8">
+                <TextBlock x:Name="EmptyText" Text="{loc:T mod_packs.my_stuff.nothing_downloaded}" Classes="BodyText" TextWrapping="Wrap" />
+                <ItemsControl ItemsSource="{Binding Items}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="views:MyStuffSwitch">
+                            <Border BorderBrush="{StaticResource Neutral800}" BorderThickness="0,0,0,1" Padding="0,10">
+                                <Grid ColumnDefinitions="Auto,*,Auto">
+                                    <Border Width="112" Height="63" Background="{StaticResource Neutral800}">
+                                        <Image Source="{Binding Picture}" Stretch="UniformToFill" />
+                                    </Border>
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="14,0">
+                                        <TextBlock Text="{Binding Name}" FontSize="21" TextWrapping="Wrap" Foreground="{StaticResource Neutral50}" />
+                                        <TextBlock Text="{Binding Details}" Classes="BodyText" TextTrimming="CharacterEllipsis"
+                                                   ToolTip.Tip="{Binding Files}" />
+                                        <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,4,0,0" IsVisible="{Binding HasCharacters}">
+                                            <TextBlock Text="{loc:T mod_packs.my_stuff.character}" Classes="BodyText" VerticalAlignment="Center" />
+                                            <ComboBox ItemsSource="{Binding Characters}" SelectedItem="{Binding Character, Mode=OneWay}" MinWidth="170"
+                                                      SelectionChanged="Character_Changed">
+                                                <ComboBox.ItemTemplate>
+                                                    <DataTemplate DataType="views:MyStuffCharacterOption">
+                                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                                            <Image Source="{Binding Picture}" Width="30" Height="30" />
+                                                            <TextBlock Text="{Binding Title}" VerticalAlignment="Center" />
+                                                        </StackPanel>
+                                                    </DataTemplate>
+                                                </ComboBox.ItemTemplate>
+                                            </ComboBox>
+                                        </StackPanel>
+                                        <TextBlock Text="{Binding Warning}" IsVisible="{Binding HasWarning}" Classes="BodyText"
+                                                   TextWrapping="Wrap" Foreground="{StaticResource Danger400}" />
+                                    </StackPanel>
+                                    <components:ToggleCheckBox Grid.Column="2" Variant="Switch" IsChecked="{Binding IsOn}" Margin="0,0,8,0"
+                                                               VerticalAlignment="Center" AutomationProperties.Name="{Binding Name}"
+                                                               Click="Toggle_Click" />
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </ScrollViewer>
+
+        <components:ActionButton Grid.Row="2" Text="{loc:T mod_packs.my_stuff.get_more}" Tone="Secondary" HorizontalAlignment="Center"
+                                 Margin="0,8,0,16" Click="More_Click" />
+    </Grid>
+</UserControl>

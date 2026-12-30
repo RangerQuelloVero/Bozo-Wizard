@@ -211,7 +211,7 @@ public sealed class ModPackLibrary(IFileSystem fileSystem, IModPackPaths paths, 
             var relative = fileSystem.Path.GetRelativePath(installed, file);
             var folders = relative.Replace('\\', '/').Split('/')[..^1];
             var isSave = folders is [RiivolutionFolder, "save", ..];
-            if (!isSave && !folders.Contains("My Stuff", StringComparer.OrdinalIgnoreCase))
+            if (!isSave && !folders.Any(name => name.Replace(" ", "").Equals("MyStuff", StringComparison.OrdinalIgnoreCase)))
                 continue;
             var destination = fileSystem.Path.Combine(staged, relative);
             if (isSave || !fileSystem.File.Exists(destination))
@@ -237,6 +237,11 @@ public sealed class ModPackLibrary(IFileSystem fileSystem, IModPackPaths paths, 
         {
             DeleteFolder(paths.GetPackFolderPath(pack.Id));
             fileSystem.File.Delete(paths.GetChoicesFilePath(pack.Id));
+            // Gone with the pack, so its record must not stay behind.
+            if (paths.GetMyStuffFilePath(pack.Id) is { Length: > 0 } record && fileSystem.File.Exists(record))
+                fileSystem.File.Delete(record);
+            if (paths.GetMyStuffBackupPath(pack.Id) is { Length: > 0 } backup)
+                DeleteFolder(backup);
         });
 
     private void DeleteFolder(string folder)

@@ -98,6 +98,8 @@ public sealed class RetroRewindUpdatesTests : IDisposable
         Assert.True(r2.IsSuccess, r2.Error?.Message + r2.Error?.Exception);
         Directory.CreateDirectory(InPack("RetroRewind6/My Stuff"));
         File.WriteAllText(InPack("RetroRewind6/My Stuff/song"), "mine");
+        Directory.CreateDirectory(InPack("RetroRewind6/MyStuff"));
+        File.WriteAllText(InPack("RetroRewind6/MyStuff/kart"), "added");
         _web.Remove(Server + "zip/full.zip");
         Publish(("6.2.0", Zip(("RetroRewind6/newer.szs", "newer"))));
 
@@ -106,6 +108,7 @@ public sealed class RetroRewindUpdatesTests : IDisposable
 
         Assert.Equal(new Version(6, 2, 0), _updates.ReadVersion(_pack));
         Assert.Equal("mine", File.ReadAllText(InPack("RetroRewind6/My Stuff/song")));
+        Assert.Equal("added", File.ReadAllText(InPack("RetroRewind6/MyStuff/kart")));
     }
 
     [Fact]

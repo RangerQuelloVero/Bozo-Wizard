@@ -12,6 +12,8 @@ public static class ModPacksExtensions
     {
         services.AddSingleton<IModPackPaths, ModPackPaths>();
         services.AddSingleton<IModPackLibrary, ModPackLibrary>();
+        services.AddSingleton<MyStuff.IMyStuffAssembler, MyStuff.MyStuffAssembler>();
+        services.AddSingleton<MyStuff.IMyStuffService, MyStuff.MyStuffService>();
         services.AddSingleton<IModPackLaunchService, ModPackLaunchService>();
         services.AddSingleton<IModPackSaves, ModPackSaves>();
         services.AddSingleton<IGameSaves>(provider => provider.GetRequiredService<IModPackSaves>());

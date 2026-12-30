@@ -191,6 +191,8 @@ public partial class ModPacksPage : UserControl, IFullBleedPage
             item.Pack != null && !(IsWiiCompiled && (_wiiCompiled.IsMadeElsewhere(item.Id) || WiiCompiledGame.For(item.Id).IsMadeByOthers));
         OptionsButton.IsEnabled = hasOptions;
         OptionsButton.Opacity = hasOptions ? 1 : 0;
+        // Also without options on this page: the program is given the folder. Only the official one has no way to take it.
+        MyStuffButton.IsVisible = item.Pack?.Document.MyStuff.Count > 0 && !(IsWiiCompiled && WiiCompiledGame.For(item.Id).IsOfficial);
         _isBuildOutdated = false;
         if (IsWiiCompiled)
             _ = CheckBuildAsync(item.Pack!);
@@ -436,6 +438,12 @@ public partial class ModPacksPage : UserControl, IFullBleedPage
     {
         if (Selected is { } pack)
             _navigation.NavigateTo<ModPackOptionsPage>(pack);
+    }
+
+    private void MyStuff_Click(object? sender, RoutedEventArgs e)
+    {
+        if (Selected is { } pack)
+            _navigation.NavigateTo<MyStuffPage>(pack);
     }
 
     private async void Play_Click(object? sender, RoutedEventArgs e)

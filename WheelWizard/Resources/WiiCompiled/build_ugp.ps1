@@ -35,7 +35,7 @@ foreach ($file in 'sys/main.dol', 'files/rel/StaticR.rel') {
 # The package calls its mod "hns", so Unhinged GP goes under that name.
 $root = Join-Path $Package 'build\hns\hns'
 if (Test-Path -LiteralPath $root) { Remove-Item -LiteralPath $root -Recurse -Force }
-foreach ($folder in 'Binaries', 'Assets', 'Tracks') { New-Item -ItemType Directory -Force (Join-Path $root $folder) | Out-Null }
+foreach ($folder in 'Binaries', 'Assets', 'Tracks', 'My Stuff') { New-Item -ItemType Directory -Force (Join-Path $root $folder) | Out-Null }
 $pack = Join-Path $Mod 'UnhingedGP'
 foreach ($folder in 'Binaries', 'Assets', 'Tracks') {
     $source = Join-Path $pack $folder
@@ -59,8 +59,11 @@ foreach ($destination in (Join-Path $root 'Binaries\Code.pul'), (Join-Path $Pack
           <patch id="hns" />
         </choice>
       </option>
-      <option name="My Stuff" default="1">
+      <option name="My Stuff" default="2">
         <choice name="Disabled" />
+        <choice name="Enabled">
+          <patch id="mystuff" />
+        </choice>
       </option>
     </section>
   </options>
@@ -68,6 +71,10 @@ foreach ($destination in (Join-Path $root 'Binaries\Code.pul'), (Join-Path $Pack
     <folder external="/hns/Binaries" disc="/Binaries" create="true" />
     <folder external="/hns/Tracks" disc="/Race/Course" create="true" />
     <folder external="/hns/Assets" disc="/" create="true" />
+  </patch>
+  <patch id="mystuff">
+    <folder external="/hns/My Stuff" recursive="false" />
+    <folder external="/hns/My Stuff" disc="/" />
   </patch>
 </wiidisc>
 '@)

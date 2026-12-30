@@ -15,6 +15,15 @@ public interface IModPackPaths
 
     /// <summary>Kept next to the pack instead of inside it, so the choices survive an update.</summary>
     string GetChoicesFilePath(string id);
+
+    /// <summary>What was downloaded for "My Stuff", shared by all packs.</summary>
+    string MyStuffLibraryPath { get; }
+
+    /// <summary>What the launcher added to the "My Stuff" of a pack.</summary>
+    string GetMyStuffFilePath(string id);
+
+    /// <summary>Files of the player that something added took the place of.</summary>
+    string GetMyStuffBackupPath(string id);
 }
 
 public sealed class ModPackPaths(IApplicationDataLocation applicationData, IFileSystem fileSystem) : IModPackPaths
@@ -27,4 +36,10 @@ public sealed class ModPackPaths(IApplicationDataLocation applicationData, IFile
     public string GetPackFolderPath(string id) => fileSystem.Path.Combine(RootFolderPath, id);
 
     public string GetChoicesFilePath(string id) => fileSystem.Path.Combine(RootFolderPath, $"{id}.json");
+
+    public string MyStuffLibraryPath => fileSystem.Path.Combine(applicationData.DirectoryPath, "MyStuffLibrary");
+
+    public string GetMyStuffFilePath(string id) => fileSystem.Path.Combine(RootFolderPath, $"{id}.mystuff.json");
+
+    public string GetMyStuffBackupPath(string id) => fileSystem.Path.Combine(applicationData.DirectoryPath, "MyStuffBackups", id);
 }

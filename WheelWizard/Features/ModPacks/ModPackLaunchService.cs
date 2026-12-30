@@ -46,7 +46,8 @@ public sealed class ModPackLaunchService(
     IWiiCompiledService wiiCompiled,
     ILicenseSync licenses,
     IQuickOnline quickOnline,
-    IFriendJoin friendJoin
+    IFriendJoin friendJoin,
+    MyStuff.IMyStuffService myStuff
 ) : IModPackLaunchService
 {
     private static readonly JsonSerializerOptions JsonOptions = new()
@@ -93,6 +94,8 @@ public sealed class ModPackLaunchService(
                 wiiCompiled.SyncSave(pack.Id);
                 licenses.Sync();
                 quickOnline.Prepare(pack, false);
+                if (myStuff.Refresh(pack) is { IsFailure: true } stuff)
+                    throw new InvalidOperationException(stuff.Error.Message);
                 if (friendJoin.Prepare(pack, roomHostId) is { IsFailure: true } join)
                     throw new InvalidOperationException(join.Error.Message);
                 WriteDescriptor(pack, saves.Prepare(pack));

@@ -268,7 +268,8 @@ public sealed class ModPackTests : IDisposable
             Substitute.For<IWiiCompiledService>(),
             Substitute.For<ILicenseSync>(),
             Substitute.For<IQuickOnline>(),
-            Substitute.For<IFriendJoin>()
+            Substitute.For<IFriendJoin>(),
+            Substitute.For<WheelWizard.ModPacks.MyStuff.IMyStuffService>()
         );
     }
 }

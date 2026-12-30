@@ -5,6 +5,7 @@ using WheelWizard.Branding;
 using WheelWizard.CustomCharacters;
 using WheelWizard.DiscImages;
 using WheelWizard.DolphinInstaller;
+using WheelWizard.GameBanana;
 using WheelWizard.GitHub;
 using WheelWizard.Launching;
 using WheelWizard.Localization;
@@ -39,6 +40,7 @@ public static class SetupExtensions
         services.AddWiiManagement();
         services.AddMiiImages();
         services.AddMiiAnimations();
+        services.AddGameBanana();
         services.AddModPacks();
         services.AddOnboarding();
         services.AddUninstall();

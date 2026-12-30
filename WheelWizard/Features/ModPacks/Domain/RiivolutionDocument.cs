@@ -10,6 +10,13 @@ public sealed record RiivolutionOption(string Section, string Name, IReadOnlyLis
     public string Key => $"{Section}/{Name}";
 }
 
+/// <summary>A choice that makes the game read a "My Stuff" folder.</summary>
+/// <param name="Choice">1-based, as in the saved choices.</param>
+/// <param name="Folder">From the root of the pack.</param>
+/// <param name="MusicOnly">Only the music in it is read.</param>
+/// <param name="BesideCode">It belongs to the pack itself, not to another one the pack can borrow from.</param>
+public sealed record MyStuffFolder(string OptionKey, int Choice, string Folder, bool MusicOnly, bool BesideCode);
+
 /// <summary>The part of a Riivolution XML the launcher needs: what can be chosen, and which folders the pack uses.</summary>
 public sealed class RiivolutionDocument
 {
@@ -18,6 +25,7 @@ public sealed class RiivolutionDocument
 
     public required string Title { get; init; }
     public required IReadOnlyList<RiivolutionOption> Options { get; init; }
+    public IReadOnlyList<MyStuffFolder> MyStuff { get; init; } = [];
 
     /// <summary>
     /// The top-level files and folders the patches refer to, or <see langword="null"/> when a path depends on the
@@ -70,6 +78,7 @@ public sealed class RiivolutionDocument
                     Title = mainName.Equals("Pack", StringComparison.OrdinalIgnoreCase) || mainName.Length == 0 ? mainSection : mainName,
                     Options = parsed,
                     TopLevelPaths = FindTopLevelPaths(root),
+                    MyStuff = FindMyStuff(root, options),
                 }
             );
         }
@@ -93,6 +102,58 @@ public sealed class RiivolutionDocument
                 option.Elements("choice").Elements("patch").Any(patch => codePatches.Contains(Attribute(patch, "id")))
             ) ?? options[0];
     }
+
+    private static List<MyStuffFolder> FindMyStuff(XElement root, List<(XElement Element, string Section, string Name)> options)
+    {
+        var patches = root.Elements("patch").ToLookup(patch => Attribute(patch, "id"));
+        var codeFolders = root.Elements("patch")
+            .SelectMany(patch => patch.Elements("memory").Select(memory => (patch, file: (string?)memory.Attribute("valuefile"))))
+            .Where(code => code.file != null)
+            .Select(code => FirstFolder(Join(Join(Attribute(root, "root"), Attribute(code.patch, "root")), code.file!)))
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+        var found = new List<MyStuffFolder>();
+        foreach (var (element, section, name) in options)
+        foreach (var (choice, index) in element.Elements("choice").Select((choice, index) => (choice, index)))
+        {
+            var folders = choice
+                .Elements("patch")
+                .SelectMany(reference => patches[Attribute(reference, "id")])
+                .SelectMany(patch =>
+                    patch
+                        .Elements("folder")
+                        .Select(folder =>
+                            (
+                                Path: Join(Join(Attribute(root, "root"), Attribute(patch, "root")), Attribute(folder, "external"))
+                                    .Trim('/'),
+                                Disc: Attribute(folder, "disc")
+                            )
+                        )
+                )
+                .Where(folder => IsMyStuff(folder.Path))
+                .ToArray();
+            if (folders.Length == 0)
+                continue;
+            var path = folders[0].Path;
+            found.Add(
+                new(
+                    $"{section}/{name}",
+                    index + 1,
+                    path,
+                    folders.All(folder => folder.Disc.StartsWith("/sound", StringComparison.OrdinalIgnoreCase)),
+                    codeFolders.Contains(FirstFolder(path))
+                )
+            );
+        }
+        return found;
+    }
+
+    private static string FirstFolder(string path) => path.Split('/', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? "";
+
+    private static bool IsMyStuff(string path) =>
+        !path.Contains("{$", StringComparison.Ordinal)
+        && !path.Split('/').Contains("..")
+        && path.Split('/')[^1].Replace(" ", "").Equals("MyStuff", StringComparison.OrdinalIgnoreCase);
 
     private static HashSet<string>? FindTopLevelPaths(XElement root)
     {

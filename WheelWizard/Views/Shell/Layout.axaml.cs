@@ -310,7 +310,7 @@ public partial class Layout : BaseWindow
     {
         var section = page switch
         {
-            ModPackOptionsPage => typeof(ModPacksPage),
+            ModPackOptionsPage or MyStuffPage => typeof(ModPacksPage),
             MiiEditorPage => typeof(MiiListPage),
             _ => page.GetType(),
         };

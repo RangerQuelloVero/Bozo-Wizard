@@ -403,7 +403,8 @@ public sealed partial class WiiCompiledBuilder(
                         {
                             section = choice.Key.Section,
                             option = choice.Key.Name,
-                            choice = choice.Value,
+                            // Not part of the program: it is given the folder when it starts.
+                            choice = pack.Document.MyStuff.Any(folder => folder.OptionKey == choice.Key.Key) ? 0 : choice.Value,
                         }),
                 }
             );
@@ -631,6 +632,10 @@ public sealed partial class WiiCompiledBuilder(
             var file in files
                 .Directory.EnumerateFiles(packFolder, "*", SearchOption.AllDirectories)
                 .Select(file => files.Path.GetRelativePath(packFolder, file).Replace('\\', '/'))
+                // What is added there is read from the mod itself when the program starts.
+                .Where(file =>
+                    !file.Split('/')[..^1].Any(folder => folder.Replace(" ", "").Equals("MyStuff", StringComparison.OrdinalIgnoreCase))
+                )
                 .Order(StringComparer.Ordinal)
         )
         {

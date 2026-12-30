@@ -26,7 +26,18 @@ public sealed class WiiCompiledServiceTests
         _environment.IsWindows.Returns(true);
         _processes.GetProcessIds(Arg.Any<string>()).Returns([]);
         _builder.FindGame(Arg.Any<string>()).Returns((string?)null);
-        _service = new(settings, _files, _environment, _processes, _builder, _saveSync);
+        var library = Substitute.For<IModPackLibrary>();
+        library.GetPacks().Returns([]);
+        _service = new(
+            settings,
+            _files,
+            _environment,
+            _processes,
+            _builder,
+            _saveSync,
+            library,
+            Substitute.For<WheelWizard.ModPacks.MyStuff.IMyStuffService>()
+        );
         _files.Directory.CreateDirectory("/games/play-fkw");
         _files.File.WriteAllText(Game, "");
         _files.File.WriteAllText("/games/WiiCompiled.exe", "");

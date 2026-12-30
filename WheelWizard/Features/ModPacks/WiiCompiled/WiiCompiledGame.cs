@@ -28,6 +28,11 @@ public sealed partial record WiiCompiledGame(string Key, string Program, bool Ha
     /// <summary>Whether what MKW100 would do with the mod's options has no part in it.</summary>
     public bool IsMadeByOthers => Author != null || IsOfficial;
 
+    /// <summary>
+    /// A "My Stuff" folder the program reads instead of one it can be told about, next to the program.
+    /// </summary>
+    public string? OwnMyStuffFolder => Author != null ? "hns/My Stuff" : null;
+
     /// <summary>The script that makes MKW100 ready for the mod.</summary>
     public string Script => HasOwnRecipe ? "prepare_fkw.py" : "prepare_mod.py";
 

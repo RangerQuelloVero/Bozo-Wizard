@@ -140,7 +140,14 @@ public sealed class RetroRewindUpdates(IDownloadService downloads, IModPackPaths
             return Ok();
         }
         // What belongs to the player moves along.
-        foreach (var kept in new[] { files.Path.Combine("riivolution", "save"), files.Path.Combine(PackFolder, "My Stuff") })
+        foreach (
+            var kept in new[]
+            {
+                files.Path.Combine("riivolution", "save"),
+                files.Path.Combine(PackFolder, "My Stuff"),
+                files.Path.Combine(PackFolder, "MyStuff"),
+            }
+        )
         {
             var from = files.Path.Combine(target, kept);
             var to = files.Path.Combine(staged, kept);

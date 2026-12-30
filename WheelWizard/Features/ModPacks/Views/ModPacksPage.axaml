@@ -88,7 +88,7 @@
                 </StackPanel>
             </Panel>
 
-            <Grid x:Name="PacksRow" Grid.Row="1" ColumnDefinitions="*,Auto,Auto,Auto" Height="108" Margin="16,0,32,0">
+            <Grid x:Name="PacksRow" Grid.Row="1" ColumnDefinitions="*,Auto,Auto,Auto,Auto" Height="108" Margin="16,0,32,0">
                 <ScrollViewer HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled" ClipToBounds="True"
                               VerticalAlignment="Center">
                     <ItemsControl ItemsSource="{Binding Packs}" Margin="6,0" ClipToBounds="False">
@@ -107,9 +107,11 @@
                 </ScrollViewer>
                 <TextBlock Grid.Column="1" x:Name="InstallingText" Classes="BodyText" Text="{loc:T mod_packs.installing}" IsVisible="False"
                            Margin="16,0" VerticalAlignment="Center" />
-                <components:ActionButton Grid.Column="2" x:Name="OptionsButton" Variant="Label" Tone="Secondary" Text="{loc:T mod_packs.options}" FontSize="22"
+                <components:ActionButton Grid.Column="2" x:Name="MyStuffButton" Variant="Label" Tone="Secondary" Text="My Stuff" FontSize="22"
+                                         Padding="0" MinHeight="0" Margin="16,0,0,0" VerticalAlignment="Center" Click="MyStuff_Click" />
+                <components:ActionButton Grid.Column="3" x:Name="OptionsButton" Variant="Label" Tone="Secondary" Text="{loc:T mod_packs.options}" FontSize="22"
                                          Padding="0" MinHeight="0" Margin="16,0,0,0" VerticalAlignment="Center" Click="Options_Click" />
-                <components:ActionButton Grid.Column="3" x:Name="AddButton" IconData="{StaticResource PlusMark}" Variant="Ghost" Tone="Secondary"
+                <components:ActionButton Grid.Column="4" x:Name="AddButton" IconData="{StaticResource PlusMark}" Variant="Ghost" Tone="Secondary"
                                          Width="48" Height="48" Margin="12,0,-12,0" VerticalAlignment="Center"
                                          ToolTip.Tip="{loc:T mod_packs.add}" AutomationProperties.Name="{loc:T mod_packs.add}">
                     <components:ActionButton.Flyout>

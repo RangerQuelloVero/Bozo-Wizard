@@ -394,6 +394,41 @@ it:
     game_full: "la lista amici del gioco è piena."
     no_license: "serve una patente già andata online: entra online una volta con una mod di questo server."
   mod_packs:
+    my_stuff:
+      search: 'Cerca su GameBanana'
+      search_button: 'Cerca'
+      page: 'Apri la sua pagina'
+      more: 'Altri'
+      loading: 'Caricamento…'
+      nothing_found: 'Nessun risultato.'
+      downloading: 'Scaricamento… %{percent}%'
+      installing: 'Salvo i file…'
+      done: 'Scaricata. Accendila dal tasto My Stuff della mod che vuoi.'
+      pick_file: 'Questa mod ha più file. Quale vuoi?'
+      pick_version: 'Questo file ha più versioni. Quale vuoi?'
+      main_version: 'Versione principale'
+      replace: 'Questo spegne: %{names}. Continuare?'
+      replace_extra: 'Uno stesso file del gioco può essere cambiato da una cosa sola.'
+      downloaded: 'Scaricate'
+      downloaded_note: 'Si accendono mod per mod, dal tasto My Stuff di ciascuna.'
+      download: 'Scarica'
+      download_again: 'Riscarica'
+      delete: 'Elimina'
+      delete_title: 'Eliminare %{name}?'
+      delete_extra: 'Viene tolta da tutte le mod che la usano.'
+      nothing_downloaded: 'Non hai ancora scaricato niente.'
+      get_more: 'Cerca su GameBanana'
+      added_character: 'Non si vedrà in gioco: è un personaggio aggiuntivo che il launcher non sa convertire.'
+      replaces: 'Personaggio aggiuntivo di Retro Rewind, fatto su %{character}: da My Stuff scegli chi sostituire.'
+      character: 'Sostituisce'
+      outdated: 'Scaricata con una versione precedente: premi Riscarica per avere tutto.'
+      error:
+        download: 'Scaricamento non riuscito: %{error}'
+        damaged: 'Il file scaricato è rovinato. Riprova.'
+        no_files: 'Qui non c’è nulla che vada in My Stuff.'
+        too_large: 'È troppo grande per essere aggiunto.'
+        not_supported: 'Questa mod non ha una cartella My Stuff.'
+        install: 'Non è stato possibile aggiungere i file: %{error}'
     quick_online: "Entra subito online"
     quick_online_tip: "Il gioco parte con la patente predefinita e va online da solo. La stanza si sceglie ancora in gioco."
     about:

@@ -405,6 +405,41 @@ en:
     game_full: "the friend list of the game is full."
     no_license: "a license that has been online is needed: go online once with a mod of this server."
   mod_packs:
+    my_stuff:
+      search: 'Search GameBanana'
+      search_button: 'Search'
+      page: 'Open its page'
+      more: 'More'
+      loading: 'Loading…'
+      nothing_found: 'Nothing found.'
+      downloading: 'Downloading… %{percent}%'
+      installing: 'Saving the files…'
+      done: 'Downloaded. Turn it on with the My Stuff button of the mod you want.'
+      pick_file: 'This mod has more than one file. Which one?'
+      pick_version: 'This file has more than one version. Which one?'
+      main_version: 'Main version'
+      replace: 'This turns off: %{names}. Continue?'
+      replace_extra: 'Only one thing can change the same file of the game.'
+      downloaded: 'Downloaded'
+      downloaded_note: 'Turn them on mod by mod, with the My Stuff button of each.'
+      download: 'Download'
+      download_again: 'Download again'
+      delete: 'Delete'
+      delete_title: 'Delete %{name}?'
+      delete_extra: 'It is taken out of every mod that uses it.'
+      nothing_downloaded: 'Nothing downloaded yet.'
+      get_more: 'Search GameBanana'
+      added_character: 'It won’t show in game: this is an added character the launcher can’t convert.'
+      replaces: 'An added Retro Rewind character, made from %{character}: pick who it replaces in My Stuff.'
+      character: 'Replaces'
+      outdated: 'Downloaded with an earlier version: press Download again to get everything.'
+      error:
+        download: 'The download did not work: %{error}'
+        damaged: 'The download arrived damaged. Try again.'
+        no_files: 'There is nothing in here that goes in My Stuff.'
+        too_large: 'This is too large to add.'
+        not_supported: 'This mod has no My Stuff folder.'
+        install: 'Could not add the files: %{error}'
     quick_online: "Go straight online"
     quick_online_tip: "The game starts with your default license and goes online by itself. The room is still chosen in the game."
     about:
