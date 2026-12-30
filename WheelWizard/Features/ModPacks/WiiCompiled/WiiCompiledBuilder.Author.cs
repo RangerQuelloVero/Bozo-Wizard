@@ -70,8 +70,9 @@ public sealed partial class WiiCompiledBuilder
             );
     }
 
-    private static bool IsPulsar(ModPack pack) =>
-        pack.Document.MyStuff.Any(folder => folder.Folder.Equals(HnsPulsar.MyStuffFolder, StringComparison.OrdinalIgnoreCase));
+    private bool IsPulsar(ModPack pack, NativeMod mod) =>
+        mod.XmlName != null
+        && mod.XmlName.Equals(files.Path.GetFileNameWithoutExtension(pack.XmlFilePath), StringComparison.OrdinalIgnoreCase);
 
     // Settings carried over from the version before Pulsar still name its folder.
     private void PointToOwnFiles(string modId)
@@ -99,7 +100,7 @@ public sealed partial class WiiCompiledBuilder
         var publisher = mod.BuildPackageOf is { } other ? NativeMod.Find(other)! : mod;
         // The package has to be of the same engine as the mod that is installed. A borrowed one is the older.
         var isOwn = mod.BuildPackageOf == null;
-        var section = isOwn && IsPulsar(pack) ? publisher.FeedSection : null;
+        var section = isOwn && IsPulsar(pack, publisher) ? publisher.FeedSection : null;
         var feed = await ReadFeedAsync(publisher, section, token);
         if (feed.IsFailure)
             return feed.Error;
