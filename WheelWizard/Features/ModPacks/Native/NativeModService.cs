@@ -26,6 +26,13 @@ public interface INativeModService
     /// <summary>Installs the newest release, or updates to it. Cancelling it gives an <see cref="OperationCanceledException"/>.</summary>
     Task<OperationResult<ModPack>> InstallAsync(NativeMod mod);
 
+    /// <summary>
+    /// To call before a mod is played or compiled: asks again whether something newer is out and installs it first.
+    /// Gives the pack as it then is, which is the given one when there was nothing to do or nobody to ask. Cancelling it
+    /// gives an <see cref="OperationCanceledException"/>.
+    /// </summary>
+    Task<OperationResult<ModPack>> UpdateAsync(ModPack pack);
+
     void Cancel();
 }
 
@@ -42,7 +49,14 @@ public sealed class NativeModService(
     private const int ReleasesToSearch = 15;
     internal const string ReleaseFileName = "release.txt";
 
+    // Long enough that clicking again does not ask again: GitHub only answers so often in an hour.
+    private static readonly TimeSpan Fresh = TimeSpan.FromMinutes(2);
+
+    // How long playing waits for an answer.
+    private static readonly TimeSpan Patience = TimeSpan.FromSeconds(10);
+
     private readonly Dictionary<string, NativeModRelease> _latest = [];
+    private readonly Dictionary<string, DateTime> _checkedAt = [];
     private CancellationTokenSource? _cancellation;
 
     private RetroRewindUpdates RetroRewind => new(downloads, paths, fileSystem, logger);
@@ -60,6 +74,7 @@ public sealed class NativeModService(
             if (updates.IsFailure)
                 return updates.Error;
             // Its version is read from the mod itself, so there is no file or checksum to name.
+            _checkedAt[mod.Id] = DateTime.UtcNow;
             return _latest[mod.Id] = new($"rr-{updates.Value[^1].Version}", "", RetroRewindUpdates.InstallSize, "");
         }
 
@@ -73,9 +88,38 @@ public sealed class NativeModService(
         {
             // Without a checksum there is no telling whether the download is what the author published.
             if (release.Assets.FirstOrDefault(asset => mod.IsAsset(asset.Name)) is { } asset && asset.GetSha256() is { } checksum)
+            {
+                _checkedAt[mod.Id] = DateTime.UtcNow;
                 return _latest[mod.Id] = new(release.TagName, asset.BrowserDownloadUrl, asset.Size, checksum);
+            }
         }
         return Fail(t("mod_packs.native.unavailable"));
+    }
+
+    private async Task<OperationResult<NativeModRelease>> GetRecentAsync(NativeMod mod)
+    {
+        var recent = _checkedAt.TryGetValue(mod.Id, out var checkedAt) && DateTime.UtcNow - checkedAt < Fresh;
+        var latest = await GetLatestAsync(mod, refresh: !recent);
+        // What was known before still holds while nobody can be asked.
+        return latest.IsFailure && _latest.TryGetValue(mod.Id, out var known) ? known : latest;
+    }
+
+    public async Task<OperationResult<ModPack>> UpdateAsync(ModPack pack)
+    {
+        if (NativeMod.Find(pack.Id) is not { } mod)
+            return pack;
+        try
+        {
+            var latest = await GetRecentAsync(mod).WaitAsync(Patience);
+            // Without an answer the mod is played as it is.
+            if (latest.IsFailure || !IsOutdated(pack, latest.Value))
+                return pack;
+        }
+        catch (TimeoutException)
+        {
+            return pack;
+        }
+        return await InstallAsync(mod);
     }
 
     public bool IsOutdated(ModPack pack, NativeModRelease latest)
@@ -125,7 +169,7 @@ public sealed class NativeModService(
             if (mod.UpdateServer != null)
                 return await InstallRetroRewindAsync(mod, cancellation.Token);
 
-            var latest = await GetLatestAsync(mod);
+            var latest = await GetRecentAsync(mod);
             if (latest.IsFailure)
                 return latest.Error;
             var release = latest.Value;

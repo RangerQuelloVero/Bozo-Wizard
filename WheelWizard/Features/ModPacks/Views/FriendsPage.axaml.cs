@@ -5,6 +5,7 @@ using Avalonia.Interactivity;
 using Avalonia.Threading;
 using WheelWizard.ModPacks.Domain;
 using WheelWizard.ModPacks.Friends;
+using WheelWizard.ModPacks.Native;
 using WheelWizard.ModPacks.Online;
 using WheelWizard.Shared.Polling;
 using WheelWizard.Views.Dialogs;
@@ -19,6 +20,7 @@ public partial class FriendsPage : UserControl, IPollingListener
     private readonly IFriendList _friends;
     private readonly ISaveFriendWriter _saves;
     private readonly IModPackLaunchService _launch;
+    private readonly INativeModService _native;
     private readonly OnlineStatusService _status;
     private readonly IReadOnlyList<ModPack> _packs;
     private readonly IReadOnlyDictionary<string, string> _titles;
@@ -32,12 +34,14 @@ public partial class FriendsPage : UserControl, IPollingListener
         ISaveFriendWriter saves,
         IModPackLibrary library,
         IModPackLaunchService launch,
+        INativeModService native,
         OnlineStatusService status
     )
     {
         _friends = friends;
         _saves = saves;
         _launch = launch;
+        _native = native;
         _status = status;
         _titles = library
             .GetPacks()
@@ -195,7 +199,15 @@ public partial class FriendsPage : UserControl, IPollingListener
         UpdateCanStart();
         try
         {
-            ModPackMessages.ShowIfFailed(await _launch.LaunchAsync(pack, item.Game.HostId));
+            // Joining with an older version than the others have would not work.
+            var updated = await _native.UpdateAsync(pack);
+            ModPackMessages.ShowIfFailed(updated);
+            if (updated.IsSuccess)
+                ModPackMessages.ShowIfFailed(await _launch.LaunchAsync(updated.Value, item.Game.HostId));
+        }
+        catch (OperationCanceledException)
+        {
+            // Cancelled on the page of the mod, so there is nothing to explain.
         }
         finally
         {
