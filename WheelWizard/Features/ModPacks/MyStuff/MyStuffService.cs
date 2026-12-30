@@ -4,6 +4,7 @@ using System.Text.Json;
 using Microsoft.Extensions.Logging;
 using SharpCompress.Archives;
 using WheelWizard.ModPacks.Domain;
+using WheelWizard.ModPacks.Native;
 using WheelWizard.Shared.IO;
 
 namespace WheelWizard.ModPacks.MyStuff;
@@ -140,7 +141,8 @@ public sealed class MyStuffService(
             return [];
         try
         {
-            return JsonSerializer.Deserialize<List<MyStuffEntry>>(files.File.ReadAllText(record)) ?? [];
+            var entries = JsonSerializer.Deserialize<List<MyStuffEntry>>(files.File.ReadAllText(record)) ?? [];
+            return entries.Select(entry => entry with { Folder = HnsPulsar.Moved(pack, entry.Folder) }).ToList();
         }
         catch (Exception ex) when (ex is JsonException or IOException or UnauthorizedAccessException)
         {

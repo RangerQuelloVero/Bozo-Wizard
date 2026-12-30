@@ -3,6 +3,7 @@ using System.Text.Json;
 using Microsoft.Extensions.Logging;
 using SharpCompress.Archives;
 using WheelWizard.ModPacks.Domain;
+using WheelWizard.ModPacks.Native;
 using WheelWizard.Shared.IO;
 
 namespace WheelWizard.ModPacks;
@@ -145,7 +146,10 @@ public sealed class ModPackLibrary(IFileSystem fileSystem, IModPackPaths paths, 
             using var stream = fileSystem.File.OpenRead(file);
             var document = RiivolutionDocument.Parse(stream);
             if (document.IsSuccess)
-                return Ok(new ModPack(fileSystem.Path.GetFileNameWithoutExtension(file).ToLowerInvariant(), root, file, document.Value));
+            {
+                var id = NativeMod.IdOf(fileSystem.Path.GetFileNameWithoutExtension(file).ToLowerInvariant());
+                return Ok(new ModPack(id, root, file, document.Value));
+            }
             // Some packs ship empty XML files next to the real one.
             if (fileSystem.FileInfo.New(file).Length > 0)
                 error ??= document.Error;
@@ -206,14 +210,17 @@ public sealed class ModPackLibrary(IFileSystem fileSystem, IModPackPaths paths, 
     /// <summary>Carries over what belongs to the player: "My Stuff" files the update does not bring itself, and saves.</summary>
     private void CopyUserFiles(string installed, string staged)
     {
+        var isPulsar = fileSystem.Directory.Exists(fileSystem.Path.Combine(staged, HnsPulsar.Folder));
         foreach (var file in fileSystem.Directory.GetFiles(installed, "*", SearchOption.AllDirectories))
         {
             var relative = fileSystem.Path.GetRelativePath(installed, file);
             var folders = relative.Replace('\\', '/').Split('/')[..^1];
             var isSave = folders is [RiivolutionFolder, "save", ..];
-            if (!isSave && !folders.Any(name => name.Replace(" ", "").Equals("MyStuff", StringComparison.OrdinalIgnoreCase)))
+            var isPatch = isPulsar && string.Join('/', folders).Contains("hns/Patches", StringComparison.OrdinalIgnoreCase);
+            if (!isSave && !isPatch && !folders.Any(name => name.Replace(" ", "").Equals("MyStuff", StringComparison.OrdinalIgnoreCase)))
                 continue;
-            var destination = fileSystem.Path.Combine(staged, relative);
+            var kept = isPulsar ? HnsPulsar.Moved(relative.Replace('\\', '/')) : relative;
+            var destination = fileSystem.Path.Combine(staged, kept);
             if (isSave || !fileSystem.File.Exists(destination))
                 Copy(file, destination);
         }

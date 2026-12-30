@@ -2,6 +2,7 @@ using System.IO.Abstractions;
 using System.Text.Json;
 using WheelWizard.DiscImages;
 using WheelWizard.ModPacks.Domain;
+using WheelWizard.ModPacks.Native;
 using WheelWizard.Settings;
 using WheelWizard.Shared.IO;
 
@@ -241,7 +242,8 @@ public sealed class MyStuffAssembler(IFileSystem files, IModPackPaths paths, ISe
             return [];
         try
         {
-            return JsonSerializer.Deserialize<List<Built>>(files.File.ReadAllText(record)) ?? [];
+            var made = JsonSerializer.Deserialize<List<Built>>(files.File.ReadAllText(record)) ?? [];
+            return made.Select(built => built with { Folder = HnsPulsar.Moved(pack, built.Folder) }).ToList();
         }
         catch (JsonException)
         {
