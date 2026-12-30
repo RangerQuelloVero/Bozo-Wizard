@@ -470,11 +470,36 @@ public sealed partial class WiiCompiledBuilder(
         return TryCatch(() =>
         {
             files.DeleteFolder(PackCopy(modId));
+            RemoveOldBuild(modId);
             if (!files.Directory.Exists(SourceFolder(modId)))
                 return;
             ResetSource(modId);
             files.DeleteFolder(SourceFolder(modId));
         });
+    }
+
+    // Versions 0.1 compiled every mod with MKW100. The programs their authors make live elsewhere, so that build stays
+    // behind. Its saves are left where they are, as they are listed apart from the program.
+    private void RemoveOldBuild(string modId)
+    {
+        var game = WiiCompiledGame.For(modId);
+        var folder = files.Path.Combine(RootFolder, SourcePrefix + game.Key);
+        if (!game.IsMadeByOthers || !files.Directory.Exists(folder))
+            return;
+        var ownFiles = new EnumerationOptions { RecurseSubdirectories = true, AttributesToSkip = FileAttributes.ReparsePoint };
+        var saves = 0;
+        foreach (var file in files.DirectoryInfo.New(folder).GetFiles("*", ownFiles))
+        {
+            if (file.Name.Equals("rksys.dat", StringComparison.OrdinalIgnoreCase))
+            {
+                saves++;
+                continue;
+            }
+            file.IsReadOnly = false;
+            file.Delete();
+        }
+        if (saves == 0)
+            files.DeleteFolder(folder);
     }
 
     private void RestoreUserData(string modId)
