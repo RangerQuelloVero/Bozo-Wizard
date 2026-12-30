@@ -84,7 +84,16 @@ if (Test-Path -LiteralPath "$Package\build-win\hns") { Remove-Item -LiteralPath 
 # The package starts one job for each 640 MB of free memory, which is often a single one. Windows gives up memory
 # from other programs when asked, so there are always at least four, as for the other mods the launcher compiles.
 $parallelism = "$Package\BuildParallelism.ps1"
-[IO.File]::WriteAllText($parallelism, [IO.File]::ReadAllText($parallelism).Replace('[math]::Max(0L,($AvailableMiB - 2048))', '[math]::Max(2560L,($AvailableMiB - 2048))'))
+$plan = [IO.File]::ReadAllText($parallelism).Replace('[math]::Max(0L,($AvailableMiB - 2048))', '[math]::Max(2560L,($AvailableMiB - 2048))')
+# A translated file peaked at 145 MB when measured, far below what the package assumes. With 14 GB or more, at least
+# eight compile jobs, and up to 12 for the translated code. The translator was not measured and keeps its number.
+if ((Get-CimInstance Win32_OperatingSystem).TotalVisibleMemorySize / 1MB -ge 14 -and !$plan.Contains('$translators')) {
+    $plan = $plan.Replace('[pscustomobject]@{', '$translators = [math]::Min(16,$jobs)
+    $jobs = [math]::Max($jobs,[math]::Min($maxJobs,8))
+    $heavy = [math]::Min($jobs,12)
+    [pscustomobject]@{').Replace('Translation = [math]::Min(16,$jobs)', 'Translation = $translators')
+}
+[IO.File]::WriteAllText($parallelism, $plan)
 $env:Path = "$env:SystemRoot\System32;$env:SystemRoot;$env:SystemRoot\System32\WindowsPowerShell\v1.0"
 & ./resume-hns.ps1
 if ($LASTEXITCODE -or !(Test-Path "$Package\build-win\HNS-Plus.exe")) { throw 'Build failed. Check the most recent log.' }

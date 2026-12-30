@@ -379,9 +379,14 @@ def use_all_cores(repo):
     edit(build, re.escape(line[0]) + '$',
          f"{line[0]}\n"
          f"{line[1]}$cores = [Environment]::ProcessorCount\n"
-         f"{line[1]}# The translated code needs a lot of memory for each job\n"
-         f"{line[1]}$freeGiB = (Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory / 1MB\n"
+         f"{line[1]}# Memory limits the jobs for translated code. With 14 GB or more, at least 8 and at most 12: a job peaked\n"
+         f"{line[1]}# at 145 MB when measured, and with little memory free 16 jobs were slower than 12\n"
+         f"{line[1]}$system = Get-CimInstance Win32_OperatingSystem\n"
+         f"{line[1]}$freeGiB = $system.FreePhysicalMemory / 1MB\n"
          f"{line[1]}$translatedJobs = [Math]::Min($cores, [Math]::Max(4, [Math]::Floor($freeGiB / 0.4)))\n"
+         f"{line[1]}if ($system.TotalVisibleMemorySize / 1MB -ge 14) {{\n"
+         f"{line[1]}    $translatedJobs = [Math]::Min($cores, [Math]::Min(12, [Math]::Max(8, [Math]::Floor($freeGiB / 0.2))))\n"
+         f"{line[1]}}}\n"
          f"{line[1]}Record \"Compile jobs: $cores, translated code: $translatedJobs\"")
     edit(build, r"'-DMKW_TRANSLATED_COMPILE_JOBS=4'", '"-DMKW_TRANSLATED_COMPILE_JOBS=$translatedJobs"')
     edit(build, r"@\('--parallel',\"\$threads\"", "@('--parallel',\"$cores\"")

@@ -147,9 +147,14 @@ def use_all_cores(repo):
     edit(copy, r"^( *)(\$cmake = Join-Path \$Toolkit .*)$",
          r"\1\2" "\n"
          r"\1$cores = [Environment]::ProcessorCount" "\n"
-         r"\1# The translated code needs a lot of memory for each job" "\n"
-         r"\1$freeGiB = (Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory / 1MB" "\n"
+         r"\1# Memory limits the jobs for translated code. With 14 GB or more, at least 8 and at most 12: a job peaked" "\n"
+         r"\1# at 145 MB when measured, and with little memory free 16 jobs were slower than 12" "\n"
+         r"\1$system = Get-CimInstance Win32_OperatingSystem" "\n"
+         r"\1$freeGiB = $system.FreePhysicalMemory / 1MB" "\n"
          r"\1$translatedJobs = [Math]::Min($cores, [Math]::Max(4, [Math]::Floor($freeGiB / 0.4)))" "\n"
+         r"\1if ($system.TotalVisibleMemorySize / 1MB -ge 14) {" "\n"
+         r"\1    $translatedJobs = [Math]::Min($cores, [Math]::Min(12, [Math]::Max(8, [Math]::Floor($freeGiB / 0.2))))" "\n"
+         r"\1}" "\n"
          r'\1Record "Compile jobs: $cores, translated code: $translatedJobs"')
     edit(copy, r"'-DMKW_TRANSLATED_COMPILE_JOBS=4'", r'"-DMKW_TRANSLATED_COMPILE_JOBS=$translatedJobs"')
     edit(copy, r"(@\('--parallel',)\"\$threads\"", r'\1"$cores"')
