@@ -13,7 +13,7 @@
         <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
 
         <!-- Program details -->
-        <Version>0.8.0</Version>
+        <Version>0.8.1</Version>
         <Description>A launcher for many Mario Kart Wii mods, based on Wheel Wizard</Description>
         <Copyright>GNU v3.0</Copyright>
         <Product>Bozo Wizard</Product>
