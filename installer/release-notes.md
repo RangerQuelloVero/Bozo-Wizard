@@ -41,6 +41,15 @@ report its problems to the Wheel Wizard team.
 
 Beta, per fare prove. Windows 10 e 11, 64 bit.
 
+**Novità della 0.6**
+- **Scheda GameBanana:** cerchi e scarichi le mod da GameBanana. Quello che scarichi resta una volta sola, per tutte le mod.
+- **My Stuff:** accendi o spegni ogni download mod per mod, anche giocando con WiiCompiled.
+- **Skin dei personaggi:** modello nei menu, icone e voce vengono inseriti nei file del gioco, se il download li contiene.
+- **Personaggi aggiuntivi di Retro Rewind:** diventano sostituzioni che si vedono anche nelle altre mod.
+- **Scegli chi sostituisce una skin**, tra i personaggi della stessa taglia.
+- **Gestione dello spazio:** una pagina in Impostazioni mostra quanto occupa il launcher e libera quello che non serve.
+- WiiCompiled compila più in fretta sui PC con 14 GB di memoria o più.
+
 **Novità della 0.5**
 - **Unhinged GP:** una nuova scheda. Gare da 20 giri, eventi casuali e oggetti nuovi; online con il gioco europeo, sul server BOZO WFC, con una patente mai usata su un altro server. È una beta.
 - Si gioca con Dolphin oppure compilata con WiiCompiled, usando il pacchetto di compilazione di HNS Plus.
