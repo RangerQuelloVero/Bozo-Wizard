@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.IO.Abstractions;
+using WheelWizard.Discord;
 using WheelWizard.Emulators;
 using WheelWizard.ModPacks.MyStuff;
 using WheelWizard.Settings;
@@ -103,6 +104,9 @@ public sealed class WiiCompiledService(
         {
             saveSync.Sync(modId, game);
             options.Apply(modId, game);
+            // Retro Rewind shows its own presence, with invites to its rooms.
+            if (DiscordApp.IsInCharge && !WiiCompiledGame.For(modId).IsOfficial)
+                options.TurnOff(modId, game, "discord", "enabled");
             var start = new System.Diagnostics.ProcessStartInfo
             {
                 FileName = game,

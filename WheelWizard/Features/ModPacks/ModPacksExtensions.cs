@@ -26,6 +26,7 @@ public static class ModPacksExtensions
         services.AddSingleton<IPlayTime, PlayTime>();
         services.AddWhWzRefitApi<IWiiLinkApi>("https://api.wfc.wiilink24.com", new(JsonSerializerDefaults.Web));
         services.AddWhWzRefitApi<IBozoWfcApi>(IBozoWfcApi.Address, new(JsonSerializerDefaults.Web));
+        services.AddWhWzRefitApi<IUgpWfcApi>(IUgpWfcApi.Address, new(JsonSerializerDefaults.Web));
         services.AddWhWzRefitApi<IRetroWfcApi>(IRetroWfcApi.Address, new(JsonSerializerDefaults.Web));
         services.AddSingleton<ISaveFriendWriter, SaveFriendWriter>();
         services.AddSingleton<IFriendJoin, FriendJoin>();

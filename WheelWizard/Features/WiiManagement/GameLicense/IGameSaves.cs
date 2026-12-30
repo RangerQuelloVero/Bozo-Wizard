@@ -13,6 +13,9 @@ public enum WfcServer
 
     /// <summary>That of Retro Rewind.</summary>
     RetroWfc,
+
+    /// <summary>UGP Connection, that of Unhinged GP.</summary>
+    Ugp,
 }
 
 public interface IGameSaves

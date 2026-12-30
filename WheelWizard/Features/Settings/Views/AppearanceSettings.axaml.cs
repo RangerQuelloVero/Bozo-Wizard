@@ -39,6 +39,7 @@ public partial class AppearanceSettings : UserControl
         EnableAnimations.IsChecked = SettingsService.ENABLE_ANIMATIONS.Get();
         LoadingMiis.IsChecked = SettingsService.LOADING_MIIS.Get();
         DarkTheme.IsChecked = SettingsService.DARK_THEME.Get();
+        DiscordPresence.IsChecked = SettingsService.DISCORD_PRESENCE.Get();
         ChristmasRow.IsVisible = calendar.IsChristmasSeason;
         ChristmasDecorations.IsChecked = SettingsService.CHRISTMAS_DECORATIONS.Get();
         LoadSettings();
@@ -48,6 +49,9 @@ public partial class AppearanceSettings : UserControl
 
     private void EnableAnimations_OnClick(object sender, RoutedEventArgs e) =>
         SettingsEditing.Set(SettingsService, SettingsService.ENABLE_ANIMATIONS, EnableAnimations.IsChecked == true);
+
+    private void DiscordPresence_OnClick(object sender, RoutedEventArgs e) =>
+        SettingsEditing.Set(SettingsService, SettingsService.DISCORD_PRESENCE, DiscordPresence.IsChecked == true);
 
     private async void DarkTheme_OnClick(object sender, RoutedEventArgs e)
     {

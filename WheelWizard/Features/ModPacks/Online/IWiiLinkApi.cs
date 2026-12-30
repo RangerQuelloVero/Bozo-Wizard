@@ -38,7 +38,10 @@ public sealed record WiiLinkPlayer(
     [property: JsonPropertyName("ev")] string? VersusRating,
     string? Name,
     string? Count,
-    List<WiiLinkMii>? Mii
+    List<WiiLinkMii>? Mii,
+    // Only UGP Connection says it.
+    [property: JsonPropertyName("openhost")]
+        bool IsOpenHost = false
 );
 
 public sealed record WiiLinkMii(string? Name, string? Data = null);

@@ -138,6 +138,17 @@ en:
       empty: No options found
       remove: Remove %{option}
       search_placeholder: Search...
+  discord:
+    online: "Online"
+    offline: "Offline"
+    public_room: "Online, public room"
+    private_room: "Online, private room"
+    join_needs_mod: "Install Unhinged GP first to accept the invite."
+    join_by_hand: "Unhinged GP is starting, but this version cannot enter the room on its own yet: join your friend from the game."
+    via_launcher: "with Bozo Wizard"
+    in_launcher: "In the launcher"
+    idle: "Picking a mod"
+    download: "Download Bozo Wizard"
   empty_content:
     no_miis: We can't read the Mii data from your system. Make sure you started the
       game at least once
@@ -151,6 +162,7 @@ en:
     creator_name_less11: Creator name must be less than 11 characters long.
     name_must_between: Names must be between 3 and 10 characters long.
   helper_text:
+    discord_presence: "Discord shows what you are playing, with a button to download Bozo Wizard"
     dark_theme: "A dark background across the launcher. Applies after a restart."
     nand_needs_user_folder: "Choose the Dolphin user folder first."
     30_fps: This setting will force the game to run in 30 FPS (default is 60)
@@ -391,8 +403,9 @@ en:
     remove: "Remove friend"
     remove_question: "Remove %{name} from the list? They are also removed from your friends in the game."
     empty: "Nobody yet. Add a friend with their code: they show up here while they are in a room, whichever mod they play."
-    note: "Shows who is in a room on WiiLink or on the server of HNS+. Adding a friend also writes them into the licenses of the mods on the chosen server."
+    note: "Shows who is in a room on WiiLink, on the server of HNS+ or on UGP Connection. Adding a friend also writes them into the licenses of the mods on the chosen server."
     not_in_room: "Not in any room"
+    online: "Online"
     playing: "Playing"
     public_room: "Public room"
     from_game: "added in the game"
@@ -451,7 +464,7 @@ en:
       hns_plus_credit: "Fork of CLF78's mod, reimagined by NitroFox"
       hns_plus: "Hide and seek in Mario Kart Wii. An unofficial fork of HideNSeek, maintained independently, with online play on the BOZO WFC server."
       retro_rewind: "Every retro track from Super Mario Kart to Mario Kart 7, more from later games and many original ones, with its own online server."
-      unhinged_gp: "20 lap races, random events and new items, on MelgMKW’s Pulsar engine. A test version. Online with the European (PAL) game only, on the BOZO WFC server: it needs a license never used on another server."
+      unhinged_gp: "20 lap races, random events and new items, on MelgMKW’s Pulsar engine. A test version. Online with the European (PAL) game only, on UGP Connection: it needs a license never used on another server."
     original:
       title: "Original game"
       note: "The game as it is, without mods, with its own save. Offline only."
@@ -647,6 +660,7 @@ en:
     leave: "Leave"
     run_again: "Run the first-time setup again"
   option:
+    discord_presence: "Show on Discord"
     dark_theme: "Dark theme"
     wii_nand: "Wii NAND"
     nand_folder: "Folder"

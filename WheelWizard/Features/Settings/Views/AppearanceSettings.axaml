@@ -125,6 +125,28 @@
                 </Border>
             </StackPanel>
 
+            <Border Classes="SettingsBlockStyle SettingsRowSingle" Margin="0,0,0,7">
+                <Grid ColumnDefinitions="*,Auto" MinHeight="40">
+                    <StackPanel Grid.Column="0"
+                                Margin="0,0,16,0"
+                                Spacing="3"
+                                HorizontalAlignment="Left"
+                                VerticalAlignment="Center">
+                        <components1:FormFieldLabel Text="{loc:T option.discord_presence}" />
+                        <SelectableTextBlock Classes="TinyText"
+                                             Text="{loc:T helper_text.discord_presence}"
+                                             TextAlignment="Left"
+                                             TextWrapping="Wrap" />
+                    </StackPanel>
+                    <components1:ToggleCheckBox Grid.Column="1"
+                              x:Name="DiscordPresence"
+                              Variant="Switch"
+                              HorizontalAlignment="Right"
+                              VerticalAlignment="Center"
+                              Click="DiscordPresence_OnClick" />
+                </Grid>
+            </Border>
+
             <!-- Only in December -->
             <Border x:Name="ChristmasRow" Classes="SettingsBlockStyle SettingsRowSingle" Margin="0,0,0,7">
                 <Grid ColumnDefinitions="*,Auto" MinHeight="40">

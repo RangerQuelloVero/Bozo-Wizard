@@ -26,7 +26,8 @@ public sealed class FriendItem(
     bool canStart,
     IReadOnlyList<ModBadge>? mods = null,
     Mii? mii = null,
-    string? server = null
+    string? server = null,
+    bool isOnline = false
 ) : INotifyPropertyChanged
 {
     private bool _canStart = canStart;
@@ -38,6 +39,9 @@ public sealed class FriendItem(
     public string Name => friend.Name;
     public bool IsOwn => friend.IsOwn;
     public bool IsPlaying => game != null;
+
+    /// <summary>In a room, or online outside one as far as the server says.</summary>
+    public bool IsOnline => game != null || isOnline;
     public bool CanShowStart => game is { HasPack: true };
     public string StartText => game?.StartText ?? "";
 
@@ -45,9 +49,12 @@ public sealed class FriendItem(
     public Mii? Mii => mii;
     public bool HasMii => mii != null;
 
-    public string Status => game != null ? t("friends.playing") : unknown ?? t("friends.not_in_room");
+    public string Status =>
+        game != null ? t("friends.playing")
+        : isOnline ? t("friends.online")
+        : unknown ?? t("friends.not_in_room");
 
-    public StatusVariant StatusVariant => game != null ? StatusVariant.Success : StatusVariant.Gray;
+    public StatusVariant StatusVariant => IsOnline ? StatusVariant.Success : StatusVariant.Gray;
 
     /// <summary>Which mod they are in and what kind of room, while they are in one.</summary>
     public string Mode =>

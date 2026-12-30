@@ -93,6 +93,7 @@ public class DesktopStartupTests
                 Substitute.For<IOnboardingService>(),
                 Substitute.For<IManagedDolphinUpdatePrompt>(),
                 Activations,
+                Substitute.For<WheelWizard.Discord.IDiscordPresence>(),
                 NullLogger<DesktopStartup>.Instance
             );
     }

@@ -10,7 +10,7 @@ public sealed record OnlinePlayer(
     int LocalPlayers,
     uint ProfileId = 0,
     string? MiiData = null,
-    // Only Retro WFC says it.
+    // Retro WFC and UGP Connection say it.
     bool IsOpenHost = false
 );
 
@@ -44,19 +44,34 @@ public sealed record OnlineStatus(
     int? OwnServerPlayers = null,
     bool HasMainServer = true,
     bool HasOwnServer = true,
-    bool HasRetroServer = true
+    bool HasRetroServer = true,
+    bool HasUgpServer = true,
+    // Profile numbers of friends online on UGP Connection, in a room or not.
+    IReadOnlySet<uint>? UgpFriendsOnline = null
 )
 {
     public bool Knows(ModPackOnlineInfo mod) =>
         mod.Server switch
         {
             WfcServer.Bozo => HasOwnServer,
+            WfcServer.Ugp => HasUgpServer,
             WfcServer.RetroWfc => HasRetroServer,
             _ => HasMainServer,
         };
 
-    /// <summary>Friends are only visible while they are in a room, whichever mod they play.</summary>
-    public int OnlineFriends => Rooms.Sum(room => room.Players.Count(player => player.IsFriend));
+    /// <summary>Friends in a room, whichever mod they play, and those UGP Connection says are online outside one.</summary>
+    public int OnlineFriends
+    {
+        get
+        {
+            var inRooms = Rooms.Sum(room => room.Players.Count(player => player.IsFriend));
+            var shown = Rooms
+                .Where(room => room.Server == WfcServer.Ugp)
+                .SelectMany(room => room.Players)
+                .Select(player => player.ProfileId);
+            return inRooms + (UgpFriendsOnline?.Except(shown).Count() ?? 0);
+        }
+    }
 
     public IReadOnlyList<OnlineRoom> RoomsOf(ModPackOnlineInfo mod) =>
         // Friend rooms are how HNS Plus is played, and Retro Rewind has its server to itself: there every room counts
@@ -65,5 +80,12 @@ public sealed record OnlineStatus(
             ? mod.Server == WfcServer.WiiLink
                 ? []
                 : Rooms.Where(room => room.Server == mod.Server && !ModPackOnlineInfo.IsClaimed(room)).ToArray()
-            : Rooms.Where(room => room.Server == mod.Server && room.IsPublic && mod.HasRegionOf(room)).ToArray();
+            : mod.Server == WfcServer.WiiLink
+                ? Rooms.Where(room => room.Server == mod.Server && room.IsPublic && mod.HasRegionOf(room)).ToArray()
+                // A friend room of a shared server has no region: it may be of this mod as well as of another there.
+                : Rooms
+                    .Where(room =>
+                        room.Server == mod.Server && (mod.HasRegionOf(room) || (!room.IsPublic && !ModPackOnlineInfo.IsClaimed(room)))
+                    )
+                    .ToArray();
 }

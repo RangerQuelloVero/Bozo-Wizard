@@ -1,6 +1,7 @@
 using System.IO.Abstractions;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using WheelWizard.Discord;
 using WheelWizard.Dolphin.Paths;
 using WheelWizard.DolphinInstaller;
 using WheelWizard.Launching;
@@ -151,8 +152,10 @@ public sealed class ModPackLaunchService(
             var opened = fileSystem.Path.GetFullPath(prepare());
             var batch = settings.Get<bool>(settings.LAUNCH_WITH_DOLPHIN) ? "" : "-b ";
             var descriptor = ShellQuoting.QuoteArgument(opened, environment.IsWindows);
+            // Two programs telling Discord about one game would show it twice.
+            var presence = DiscordApp.IsInCharge ? " --config=Dolphin.General.UseDiscordPresence=False" : "";
             var launched = await dolphin.LaunchDolphin(
-                $"{batch}-e {descriptor} --config=Dolphin.Core.EnableCheats=False --config=Achievements.Achievements.Enabled=False",
+                $"{batch}-e {descriptor} --config=Dolphin.Core.EnableCheats=False --config=Achievements.Achievements.Enabled=False{presence}",
                 versionPreflightResult: preflight
             );
             _startedPackId = launched.IsSuccess ? id : null;

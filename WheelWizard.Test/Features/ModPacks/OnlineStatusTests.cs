@@ -51,6 +51,7 @@ public sealed class OnlineStatusTests : IDisposable
         return new(
             new HttpApiCaller<IWiiLinkApi>(groups, stats),
             new HttpApiCaller<IBozoWfcApi>(ownGroups, ownGroups == null ? null : "{}"),
+            new HttpApiCaller<IUgpWfcApi>(null, null),
             new HttpApiCaller<IRetroWfcApi>(null, null),
             friends,
             Substitute.For<IPollingScheduler>(),

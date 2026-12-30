@@ -23,6 +23,9 @@ public interface IWiiCompiledOptions
     /// stays.
     /// </summary>
     void Apply(string modId, string gameFile);
+
+    /// <summary>Sets a switch to false in one program, whatever it was. Does nothing before its first start.</summary>
+    void TurnOff(string modId, string gameFile, string section, string key);
 }
 
 public sealed class WiiCompiledOptions(
@@ -83,6 +86,18 @@ public sealed class WiiCompiledOptions(
             return;
         foreach (var (name, value) in missing)
             IniText.Set(lines, name[0], name[1], value);
+        IniText.Write(files, config, lines);
+    }
+
+    public void TurnOff(string modId, string gameFile, string section, string key)
+    {
+        var config = ConfigOf(modId, gameFile);
+        if (!files.File.Exists(config))
+            return;
+        var lines = IniText.Read(files, config);
+        if (IniText.Get(lines, section, key) == "false")
+            return;
+        IniText.Set(lines, section, key, "false");
         IniText.Write(files, config, lines);
     }
 
