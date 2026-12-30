@@ -1,5 +1,14 @@
 Beta, for testing. Windows 10 and 11, 64 bit.
 
+**New in 0.6**
+- **GameBanana tab:** search and download mods from GameBanana. What you download is kept once for all mods.
+- **My Stuff:** turn each download on or off for every mod on its own, also when playing with WiiCompiled.
+- **Character skins** get their model in the menus, icons and voice put into the game files, if the download has them.
+- **Added Retro Rewind characters** become replacements that show in the other mods too.
+- **Choose who a skin replaces**, among the characters of the same size.
+- **Storage:** a page in Settings shows the space taken and frees what you do not need.
+- WiiCompiled builds are faster on PCs with 14 GB of memory or more.
+
 **New in 0.5**
 - **Unhinged GP:** a new mod tab. 20 lap races, random events and new items; online on the European game, on the BOZO WFC server, with a license never used on another server. It is a beta.
 - It plays with Dolphin or compiled with WiiCompiled, using the build package of HNS Plus.
@@ -31,6 +40,15 @@ report its problems to the Wheel Wizard team.
 ---
 
 Beta, per fare prove. Windows 10 e 11, 64 bit.
+
+**Novità della 0.6**
+- **Scheda GameBanana:** cerchi e scarichi le mod da GameBanana. Quello che scarichi resta una volta sola, per tutte le mod.
+- **My Stuff:** accendi o spegni ogni download mod per mod, anche giocando con WiiCompiled.
+- **Skin dei personaggi:** modello nei menu, icone e voce vengono inseriti nei file del gioco, se il download li contiene.
+- **Personaggi aggiuntivi di Retro Rewind:** diventano sostituzioni che si vedono anche nelle altre mod.
+- **Scegli chi sostituisce una skin**, tra i personaggi della stessa taglia.
+- **Gestione dello spazio:** una pagina in Impostazioni mostra quanto occupa il launcher e libera quello che non serve.
+- WiiCompiled compila più in fretta sui PC con 14 GB di memoria o più.
 
 **Novità della 0.5**
 - **Unhinged GP:** una nuova scheda. Gare da 20 giri, eventi casuali e oggetti nuovi; online con il gioco europeo, sul server BOZO WFC, con una patente mai usata su un altro server. È una beta.

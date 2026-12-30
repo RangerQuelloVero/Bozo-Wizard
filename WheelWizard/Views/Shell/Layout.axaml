@@ -34,6 +34,7 @@
                 <shellControls:NavigationTab Text="{loc:T mod_packs.title}" PageType="{x:Type modPacks:ModPacksPage}" IsChecked="True" />
                 <shellControls:NavigationTab Text="{loc:T friends.title}" PageType="{x:Type modPacks:FriendsPage}" />
                 <shellControls:NavigationTab Text="{loc:T page_title.my_miis}" PageType="{x:Type miis:MiiListPage}" />
+                <shellControls:NavigationTab Text="GameBanana" PageType="{x:Type modPacks:GameBananaPage}" />
                 <shellControls:NavigationTab Text="{loc:T page_title.settings}" PageType="{x:Type settingViews:SettingsPage}" />
             </StackPanel>
         </Grid>

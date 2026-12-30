@@ -59,6 +59,9 @@ public interface IWiiCompiledBuilder
 
     /// <summary>Deletes everything it made and downloaded. The saves that are kept are used again by the next build.</summary>
     OperationResult RemoveAll(bool keepSaves);
+
+    /// <summary>Deletes the program of one mod. Its save and options stay for the next time it is made.</summary>
+    OperationResult Remove(string modId);
 }
 
 public sealed partial class WiiCompiledBuilder(
@@ -403,7 +406,8 @@ public sealed partial class WiiCompiledBuilder(
                         {
                             section = choice.Key.Section,
                             option = choice.Key.Name,
-                            choice = choice.Value,
+                            // Not part of the program: it is given the folder when it starts.
+                            choice = pack.Document.MyStuff.Any(folder => folder.OptionKey == choice.Key.Key) ? 0 : choice.Value,
                         }),
                 }
             );
@@ -455,6 +459,21 @@ public sealed partial class WiiCompiledBuilder(
                 files.File.Delete(file);
             if (files.Directory.GetDirectories(RootFolder).Length == 0)
                 files.Directory.Delete(RootFolder);
+        });
+    }
+
+    public OperationResult Remove(string modId)
+    {
+        using var lease = operationGate.TryEnter();
+        if (Running != null || lease == null)
+            return Fail(t("mod_packs.wiicompiled.busy"));
+        return TryCatch(() =>
+        {
+            files.DeleteFolder(PackCopy(modId));
+            if (!files.Directory.Exists(SourceFolder(modId)))
+                return;
+            ResetSource(modId);
+            files.DeleteFolder(SourceFolder(modId));
         });
     }
 
@@ -631,6 +650,10 @@ public sealed partial class WiiCompiledBuilder(
             var file in files
                 .Directory.EnumerateFiles(packFolder, "*", SearchOption.AllDirectories)
                 .Select(file => files.Path.GetRelativePath(packFolder, file).Replace('\\', '/'))
+                // What is added there is read from the mod itself when the program starts.
+                .Where(file =>
+                    !file.Split('/')[..^1].Any(folder => folder.Replace(" ", "").Equals("MyStuff", StringComparison.OrdinalIgnoreCase))
+                )
                 .Order(StringComparer.Ordinal)
         )
         {

@@ -123,6 +123,7 @@ en:
     vr_full: Versus Rating
     wins: Wins
   category:
+    storage: "Storage"
     updates: "Updates"
     uninstall: "Uninstall"
     about: About
@@ -405,6 +406,41 @@ en:
     game_full: "the friend list of the game is full."
     no_license: "a license that has been online is needed: go online once with a mod of this server."
   mod_packs:
+    my_stuff:
+      search: 'Search GameBanana'
+      search_button: 'Search'
+      page: 'Open its page'
+      more: 'More'
+      loading: 'Loading…'
+      nothing_found: 'Nothing found.'
+      downloading: 'Downloading… %{percent}%'
+      installing: 'Saving the files…'
+      done: 'Downloaded. Turn it on with the My Stuff button of the mod you want.'
+      pick_file: 'This mod has more than one file. Which one?'
+      pick_version: 'This file has more than one version. Which one?'
+      main_version: 'Main version'
+      replace: 'This turns off: %{names}. Continue?'
+      replace_extra: 'Only one thing can change the same file of the game.'
+      downloaded: 'Downloaded'
+      downloaded_note: 'Turn them on mod by mod, with the My Stuff button of each.'
+      download: 'Download'
+      download_again: 'Download again'
+      delete: 'Delete'
+      delete_title: 'Delete %{name}?'
+      delete_extra: 'It is taken out of every mod that uses it.'
+      nothing_downloaded: 'Nothing downloaded yet.'
+      get_more: 'Search GameBanana'
+      added_character: 'It won’t show in game: this is an added character the launcher can’t convert.'
+      replaces: 'An added Retro Rewind character, made from %{character}: pick who it replaces in My Stuff.'
+      character: 'Replaces'
+      outdated: 'Downloaded with an earlier version: press Download again to get everything.'
+      error:
+        download: 'The download did not work: %{error}'
+        damaged: 'The download arrived damaged. Try again.'
+        no_files: 'There is nothing in here that goes in My Stuff.'
+        too_large: 'This is too large to add.'
+        not_supported: 'This mod has no My Stuff folder.'
+        install: 'Could not add the files: %{error}'
     quick_online: "Go straight online"
     quick_online_tip: "The game starts with your default license and goes online by itself. The room is still chosen in the game."
     about:
@@ -871,6 +907,40 @@ en:
     installing: "Installing..."
     damaged: "The download is not what was published. Nothing was changed, try again later."
     declined: "Windows was not allowed to update. Nothing was changed."
+  storage:
+    intro: "What Bozo Wizard keeps on this PC. Click a bar to see what is in it and remove what you do not need."
+    measuring: "Counting..."
+    failed: "Could not read every folder. Try again."
+    refresh: "Count again"
+    total: "%{size} in %{files} files"
+    by_mod: "By mod"
+    shared: "Shared by all mods"
+    none: "No mods yet."
+    removed: "%{title} (removed)"
+    use: "%{size}  ·  files: %{files}"
+    remove: "Remove selected"
+    remove_size: "Remove selected (%{size})"
+    question: "Remove from %{title}?"
+    again: "You can get these again later."
+    saves_warning: "You also chose the saves: licenses and progress are deleted and cannot be recovered."
+    my_stuff: "My Stuff"
+    used_in: "used in: %{mods}"
+    unused: "not used by any mod"
+    copies: "Copies in %{title}"
+    copies_note: "Takes everything out of the My Stuff of this mod, also files you put there by hand. Downloads stay."
+    copies_warning: "Files you put in My Stuff by hand are deleted too and cannot be recovered."
+    part:
+      mod: "Mod"
+      mod_note: "The mod itself and its options. Also removes what was added to it from My Stuff."
+      wiicompiled: "Compiled game (WiiCompiled)"
+      wiicompiled_note: "Can be compiled again."
+      saves: "Saves"
+      saves_note: "Licenses and progress. Cannot be recovered."
+      tools: "WiiCompiled tools"
+      tools_note: "Downloaded again at the next build. What compiled games need stays."
+      dolphin: "Dolphin"
+      dolphin_note: "The one the launcher downloaded."
+      dolphin_used: "In use: remove it from the Uninstall page."
   uninstall:
     intro: "Choose how much to remove. Your game and a Dolphin you installed yourself are never touched."
     keep_saves: "Keep my saves and Miis"

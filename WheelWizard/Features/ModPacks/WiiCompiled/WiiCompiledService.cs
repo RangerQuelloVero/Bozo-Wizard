@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.IO.Abstractions;
+using WheelWizard.ModPacks.MyStuff;
 using WheelWizard.Settings;
 using WheelWizard.Shared.Platform;
 using WheelWizard.Shared.Processes;
@@ -44,7 +45,9 @@ public sealed class WiiCompiledService(
     IRuntimeEnvironment environment,
     IProcessLauncher processes,
     IWiiCompiledBuilder builder,
-    IWiiCompiledSaveSync saveSync
+    IWiiCompiledSaveSync saveSync,
+    IModPackLibrary library,
+    IMyStuffService myStuff
 ) : IWiiCompiledService
 {
     public bool IsAvailable => environment.IsWindows;
@@ -106,8 +109,28 @@ public sealed class WiiCompiledService(
             };
             if (WiiCompiledGame.For(modId).LaunchArgument is { } argument)
                 start.ArgumentList.Add(argument);
+            ShareMyStuff(modId, game, start);
             processes.Start(start);
         });
+    }
+
+    private void ShareMyStuff(string modId, string game, System.Diagnostics.ProcessStartInfo start)
+    {
+        if (library.GetPacks().FirstOrDefault(pack => pack.Id == modId) is not { } pack || !myStuff.IsSupported(pack))
+            return;
+        if (myStuff.Refresh(pack) is { IsFailure: true } stuff)
+            throw new InvalidOperationException(stuff.Error.Message);
+        var shared = myStuff.GetActiveFolder(pack);
+        if (WiiCompiledGame.For(modId).OwnMyStuffFolder is { } own)
+        {
+            var program = fileSystem.Path.GetDirectoryName(game)!;
+            WiiCompiledMyStuff.Mirror(fileSystem, shared, fileSystem.Path.Combine(program, own));
+            if (shared != null)
+                WiiCompiledMyStuff.ReadOwnFolder(fileSystem, fileSystem.Path.Combine(program, "hns", "hns.xml"));
+        }
+        // Off leaves the program with the folder it has by itself.
+        else if (shared != null)
+            start.Environment[WiiCompiledMyStuff.Variable] = shared;
     }
 
     public void SyncSave(string modId)

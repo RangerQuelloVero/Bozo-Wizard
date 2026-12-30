@@ -1,0 +1,84 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:WheelWizard.Localization"
+             xmlns:components="clr-namespace:WheelWizard.Views.Components"
+             xmlns:views="clr-namespace:WheelWizard.ModPacks.Views"
+             x:Class="WheelWizard.ModPacks.Views.GameBananaPage"
+             x:DataType="views:GameBananaPage">
+    <Grid RowDefinitions="Auto,*">
+        <Grid ColumnDefinitions="*,Auto" Margin="0,16,0,8">
+            <TextBox x:Name="SearchBox" PlaceholderText="{loc:T mod_packs.my_stuff.search}" FontSize="20" VerticalContentAlignment="Center"
+                     KeyDown="Search_KeyDown" />
+            <components:ActionButton Grid.Column="1" Text="{loc:T mod_packs.my_stuff.search_button}" Tone="Secondary" Margin="12,0,0,0"
+                                     Click="Search_Click" />
+        </Grid>
+
+        <ScrollViewer Grid.Row="1" ClipToBounds="True">
+            <StackPanel Margin="0,8,0,24">
+                <StackPanel x:Name="DownloadedPanel" Margin="0,0,0,20">
+                    <TextBlock Text="{loc:T mod_packs.my_stuff.downloaded}" Classes="TitleText" FontSize="28" />
+                    <TextBlock Text="{loc:T mod_packs.my_stuff.downloaded_note}" Classes="BodyText" TextWrapping="Wrap" Margin="0,0,0,4" />
+                    <ItemsControl ItemsSource="{Binding Downloaded}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="views:MyStuffDownload">
+                                <Border BorderBrush="{StaticResource Neutral800}" BorderThickness="0,0,0,1" Padding="0,8">
+                                    <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+                                        <Border Width="112" Height="63" Background="{StaticResource Neutral800}">
+                                            <Image Source="{Binding Picture}" Stretch="UniformToFill" />
+                                        </Border>
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="14,0">
+                                            <TextBlock Text="{Binding Name}" FontSize="21" TextWrapping="Wrap" Foreground="{StaticResource Neutral50}" />
+                                            <TextBlock Text="{Binding Warning}" IsVisible="{Binding HasWarning}" Classes="BodyText"
+                                                       TextWrapping="Wrap" Foreground="{StaticResource Danger400}" />
+                                        </StackPanel>
+                                        <components:ActionButton Grid.Column="2" Text="{loc:T mod_packs.my_stuff.download_again}" Tone="Secondary"
+                                                                 Margin="0,0,8,0" Click="Redownload_Click" />
+                                        <components:ActionButton Grid.Column="3" Text="{loc:T mod_packs.my_stuff.delete}" Tone="Secondary"
+                                                                 Margin="0,0,8,0" Click="Delete_Click" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+
+                <TextBlock Text="GameBanana" Classes="TitleText" FontSize="28" Margin="0,0,0,4" />
+                <ItemsControl ItemsSource="{Binding Results}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="views:MyStuffResult">
+                            <Border BorderBrush="{StaticResource Neutral800}" BorderThickness="0,0,0,1" Padding="0,10">
+                                <StackPanel Spacing="8">
+                                    <Grid ColumnDefinitions="Auto,*,Auto">
+                                        <Border Width="112" Height="63" Background="{StaticResource Neutral800}">
+                                            <Image Source="{Binding Picture}" Stretch="UniformToFill" />
+                                        </Border>
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="14,0">
+                                            <TextBlock Text="{Binding Name}" FontSize="21" TextWrapping="Wrap" Foreground="{StaticResource Neutral50}" />
+                                            <TextBlock Text="{Binding Details}" Classes="BodyText" TextTrimming="CharacterEllipsis" />
+                                            <components:ActionButton Text="{loc:T mod_packs.my_stuff.page}" Variant="Label" Tone="Secondary" FontSize="16"
+                                                                     Padding="0" MinHeight="0" HorizontalAlignment="Left" Click="Page_Click" />
+                                        </StackPanel>
+                                        <components:ActionButton Grid.Column="2" Text="{Binding Action}" IsEnabled="{Binding CanAdd}" MinWidth="110" Margin="0,0,8,0"
+                                                                 VerticalAlignment="Center" Click="Download_Click" />
+                                    </Grid>
+                                    <TextBlock Text="{Binding Note}" IsVisible="{Binding HasNote}" Classes="BodyText" TextWrapping="Wrap" />
+                                    <ItemsControl ItemsSource="{Binding Choices}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate DataType="views:MyStuffChoice">
+                                                <components:ActionButton Text="{Binding Title}" Tone="Secondary" HorizontalAlignment="Left"
+                                                                         Margin="0,0,0,6" Click="Choice_Click" />
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock x:Name="StatusText" Classes="BodyText" TextWrapping="Wrap" Margin="0,12" />
+                <components:ActionButton x:Name="MoreButton" Text="{loc:T mod_packs.my_stuff.more}" Tone="Secondary" HorizontalAlignment="Center"
+                                         IsVisible="False" Click="More_Click" />
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>
