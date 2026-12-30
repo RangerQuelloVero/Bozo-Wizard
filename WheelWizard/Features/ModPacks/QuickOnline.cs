@@ -22,6 +22,11 @@ public interface IQuickOnline
     bool IsOn(string modId);
     void SetOn(string modId, bool on);
 
+    /// <summary>Whether others in a room are sent the custom models chosen: a setting of HNS Plus on Pulsar.</summary>
+    bool HasSkinSharing(ModPack pack);
+    bool IsSkinSharing(ModPack pack);
+    void SetSkinSharing(ModPack pack, bool on);
+
     /// <summary>Writes what the game has to read. A failure only means the game starts as it usually does.</summary>
     void Prepare(ModPack pack, bool wiiCompiled);
 }
@@ -51,6 +56,12 @@ public sealed class QuickOnline(
     {
         public HashSet<string> On { get; set; } = [];
         public Dictionary<string, Change> Changed { get; set; } = [];
+
+        /// <summary>What was chosen here for skin sharing, if anything was.</summary>
+        public bool? SkinSharing { get; set; }
+
+        /// <summary>The records it was written to. What is changed in the game after that stays.</summary>
+        public HashSet<string> Shared { get; set; } = [];
     }
 
     private string StateFile => fileSystem.Path.Combine(paths.SavesFolderPath, "quick-online.json");
@@ -64,6 +75,68 @@ public sealed class QuickOnline(
         var state = Read();
         if (on ? state.On.Add(modId) : state.On.Remove(modId))
             Write(state);
+    }
+
+    public bool HasSkinSharing(ModPack pack) =>
+        pack.Id == HnsPlus
+        && fileSystem.Path.GetFileNameWithoutExtension(pack.XmlFilePath).Equals("HNSPulsar", StringComparison.OrdinalIgnoreCase);
+
+    public bool IsSkinSharing(ModPack pack)
+    {
+        try
+        {
+            var state = Read();
+            var prefix = HnsRecordPrefix(pack, false);
+            var record = prefix == null ? null : NewestHnsRecord(prefix);
+            // Until the game has noted its own defaults it shares whatever the record says.
+            bool? inGame = record == null ? null : record[HnsSharingNoted] != 1 || record[HnsSharing] == 1;
+            return prefix != null && state.Shared.Contains(prefix) ? inGame ?? true : state.SkinSharing ?? inGame ?? true;
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or JsonException)
+        {
+            logger.LogWarning(exception, "Could not read skin sharing of {Pack}", pack.Id);
+            return true;
+        }
+    }
+
+    public void SetSkinSharing(ModPack pack, bool on)
+    {
+        try
+        {
+            var state = Read();
+            state.SkinSharing = on;
+            state.Shared.Clear();
+            foreach (var wiiCompiledToo in new[] { false, true })
+                if (HnsRecordPrefix(pack, wiiCompiledToo) is { } prefix)
+                    ShareSkins(state, prefix);
+            Write(state);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or JsonException)
+        {
+            logger.LogWarning(exception, "Could not set skin sharing of {Pack}", pack.Id);
+        }
+    }
+
+    /// <summary>The path of the two records without their number, or null while there is no such game.</summary>
+    private string? HnsRecordPrefix(ModPack pack, bool isWiiCompiled)
+    {
+        if (!isWiiCompiled)
+            return fileSystem.Path.Combine(saves.Prepare(pack).RootFolderPath, GameRegion.GetGameId(Region), "hnsplus");
+        return wiiCompiled.FindNand(pack.Id) is { } nand
+            ? fileSystem.Path.Combine(fileSystem.Path.GetDirectoryName(fileSystem.Path.GetSaveFilePath(nand, Region))!, "hnsplus")
+            : null;
+    }
+
+    private void ShareSkins(State state, string prefix)
+    {
+        if (state.SkinSharing is not { } on || state.Shared.Contains(prefix))
+            return;
+        var record = NewestHnsRecord(prefix) ?? NewHnsRecord();
+        if (record[HnsSharingNoted] != 1)
+            record[HnsSharingNoted] = record[HnsSharingNoted - 1] = record[HnsSharingNoted - 2] = 1;
+        record[HnsSharing] = (byte)(on ? 1 : 0);
+        SaveHnsRecord(prefix, record);
+        state.Shared.Add(prefix);
     }
 
     public void Prepare(ModPack pack, bool isWiiCompiled)
@@ -89,6 +162,12 @@ public sealed class QuickOnline(
             {
                 nand = dolphinPaths.WiiFolderPath;
                 saveFolder = fileSystem.Path.Combine(saves.Prepare(pack).RootFolderPath, GameRegion.GetGameId(Region));
+            }
+
+            if (HasSkinSharing(pack) && state.SkinSharing != null)
+            {
+                ShareSkins(state, fileSystem.Path.Combine(saveFolder, "hnsplus"));
+                Write(state);
             }
 
             var license = (byte)0;
@@ -175,6 +254,10 @@ public sealed class QuickOnline(
     private const int HnsValues = 8;
     private const int HnsLicense = HnsValues + 33;
     private const int HnsOnline = HnsValues + 34;
+    private const int HnsSharing = HnsValues + 38;
+
+    // Set once the game, or this, has put its defaults in: sharing on and its own files used.
+    private const int HnsSharingNoted = HnsValues + 41;
 
     private byte[]? NewestHnsRecord(string prefix)
     {
@@ -214,21 +297,29 @@ public sealed class QuickOnline(
     private bool WriteHns(string prefix, Choice choice)
     {
         var record = NewestHnsRecord(prefix);
-        if (record == null)
-        {
-            record = new byte[HnsLength];
-            BinaryPrimitives.WriteUInt32BigEndian(record, HnsMagic);
-            // What the game itself starts with: skins are shared and its own files used, and that is noted as done.
-            record[HnsValues + 38] = record[HnsValues + 39] = record[HnsValues + 40] = record[HnsValues + 41] = 1;
-        }
+        record ??= NewHnsRecord();
         record[HnsLicense] = choice.License;
         record[HnsOnline] = choice.Online;
+        SaveHnsRecord(prefix, record);
+        return true;
+    }
+
+    private static byte[] NewHnsRecord()
+    {
+        var record = new byte[HnsLength];
+        BinaryPrimitives.WriteUInt32BigEndian(record, HnsMagic);
+        // What the game itself starts with: skins are shared and its own files used, and that is noted as done.
+        record[HnsSharing] = record[HnsSharing + 1] = record[HnsSharing + 2] = record[HnsSharingNoted] = 1;
+        return record;
+    }
+
+    private void SaveHnsRecord(string prefix, byte[] record)
+    {
         var generation = BinaryPrimitives.ReadUInt32BigEndian(record.AsSpan(4)) + 1;
         BinaryPrimitives.WriteUInt32BigEndian(record.AsSpan(4), generation);
         BinaryPrimitives.WriteUInt32BigEndian(record.AsSpan(60), Checksum(record));
         fileSystem.Directory.CreateDirectory(fileSystem.Path.GetDirectoryName(prefix)!);
         fileSystem.File.WriteAllBytes($"{prefix}{generation & 1}.dat", record);
-        return true;
     }
 
     #endregion

@@ -18,6 +18,18 @@
 
         <ScrollViewer Grid.Row="1" ClipToBounds="True">
             <StackPanel Margin="32,16,32,8">
+                <Border x:Name="SkinSharingRow" BorderBrush="{StaticResource Neutral800}" BorderThickness="0,0,0,1" Padding="0,0,0,12" Margin="0,0,0,8">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Margin="0,0,14,0">
+                            <TextBlock Text="{loc:T mod_packs.my_stuff.skin_sharing}" FontSize="21" Foreground="{StaticResource Neutral50}" />
+                            <TextBlock Text="{loc:T mod_packs.my_stuff.skin_sharing_hint}" Classes="BodyText" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <components:ToggleCheckBox Grid.Column="1" x:Name="SkinSharingBox" Variant="Switch" Margin="0,0,8,0"
+                                                   VerticalAlignment="Center"
+                                                   AutomationProperties.Name="{loc:T mod_packs.my_stuff.skin_sharing}"
+                                                   Click="SkinSharing_Click" />
+                    </Grid>
+                </Border>
                 <TextBlock x:Name="EmptyText" Text="{loc:T mod_packs.my_stuff.nothing_downloaded}" Classes="BodyText" TextWrapping="Wrap" />
                 <ItemsControl ItemsSource="{Binding Items}">
                     <ItemsControl.ItemTemplate>

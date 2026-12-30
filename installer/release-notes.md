@@ -1,5 +1,8 @@
 Beta, for testing. Windows 10 and 11, 64 bit.
 
+**New in 0.8.3**
+- **Skin sharing** of HNS Plus has its switch in the mod's My Stuff page.
+
 **New in 0.8.2**
 - **HNS Plus 215** (the new Pulsar version) is installed and updated by the launcher. Saves, friends and My Stuff stay. Rooms of 215 do not take 213 and older.
 - With it, joining a friend's room straight from the launcher does not work for HNS Plus: the mod no longer has that.
@@ -65,6 +68,9 @@ report its problems to the Wheel Wizard team.
 ---
 
 Beta, per fare prove. Windows 10 e 11, 64 bit.
+
+**Novità della 0.8.3**
+- La **condivisione skin** di HNS Plus si attiva o disattiva dalla pagina My Stuff della mod.
 
 **Novità della 0.8.2**
 - **HNS Plus 215** (la nuova versione Pulsar) si installa e si aggiorna dal launcher. Salvataggi, amici e My Stuff restano. Nelle stanze della 215 non entra chi ha la 213 o precedenti.

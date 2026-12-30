@@ -15,17 +15,21 @@ public partial class MyStuffPage : UserControl, IFullBleedPage
 {
     private readonly ModPack _pack;
     private readonly IMyStuffService _myStuff;
+    private readonly IQuickOnline _quickOnline;
     private readonly INavigationService _navigation;
     private bool _isBusy;
 
     public ObservableCollection<MyStuffSwitch> Items { get; } = [];
 
-    public MyStuffPage(ModPack pack, IMyStuffService myStuff, INavigationService navigation, IFileSystem files)
+    public MyStuffPage(ModPack pack, IMyStuffService myStuff, IQuickOnline quickOnline, INavigationService navigation, IFileSystem files)
     {
         _pack = pack;
         _myStuff = myStuff;
+        _quickOnline = quickOnline;
         _navigation = navigation;
         InitializeComponent();
+        SkinSharingRow.IsVisible = quickOnline.HasSkinSharing(pack);
+        SkinSharingBox.IsChecked = SkinSharingRow.IsVisible && quickOnline.IsSkinSharing(pack);
         var look = ModPackLook.For(pack);
         Stage.Background = look.Brush;
         ShortNameText.Text = look.ShortName;
@@ -63,6 +67,9 @@ public partial class MyStuffPage : UserControl, IFullBleedPage
         foreach (var item in Items)
             item.IsOn = _myStuff.IsOn(_pack, item.Item.Id);
     }
+
+    private void SkinSharing_Click(object? sender, RoutedEventArgs e) =>
+        _quickOnline.SetSkinSharing(_pack, SkinSharingBox.IsChecked == true);
 
     private async void Toggle_Click(object? sender, RoutedEventArgs e)
     {

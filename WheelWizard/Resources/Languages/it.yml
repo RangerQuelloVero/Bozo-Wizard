@@ -409,6 +409,8 @@ it:
     no_license: "serve una patente già andata online: entra online una volta con una mod di questo server."
   mod_packs:
     my_stuff:
+      skin_sharing: 'Condivisione skin'
+      skin_sharing_hint: 'Gli altri nella stanza vedono il modello personalizzato che hai scelto. Il tuo codice amico e quel modello vengono inviati al server di HNS Plus. Condividi solo ciò che puoi condividere.'
       search: 'Cerca su GameBanana'
       search_button: 'Cerca'
       page: 'Apri la sua pagina'
