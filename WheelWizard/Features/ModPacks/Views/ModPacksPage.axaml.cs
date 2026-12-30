@@ -389,7 +389,8 @@ public partial class ModPacksPage : UserControl, IFullBleedPage
         PickGameButton.IsVisible = state == PlayState.Compilable && _wiiCompiled.IsMadeElsewhere(item.Id);
 
         CancelButton.IsVisible = state == PlayState.Installing && PlayButton.Percentage != null;
-        SizeText.IsVisible = state == PlayState.Installable && _latest != null;
+        // A release read from an author's feed does not say its size.
+        SizeText.IsVisible = state == PlayState.Installable && _latest is { Size: > 0 };
         if (_latest != null)
         {
             SizeText.Text = t("mod_packs.native.size", new { size = Math.Max(1, _latest.Size / 1_000_000) });

@@ -1,4 +1,6 @@
 using System.IO.Abstractions;
+using System.Text.Json;
+using System.Text.RegularExpressions;
 using Microsoft.Extensions.Logging;
 using WheelWizard.GitHub;
 using WheelWizard.ModPacks.Domain;
@@ -78,6 +80,14 @@ public sealed class NativeModService(
             return _latest[mod.Id] = new($"rr-{updates.Value[^1].Version}", "", RetroRewindUpdates.InstallSize, "");
         }
 
+        // A feed of the author's answers as often as it is asked; GitHub's API only 60 times an hour for everyone behind
+        // the same connection, so it is for when the feed cannot be read.
+        if (mod.BuildFeedUrl != null && await ReadFeedAsync(mod) is { } published)
+        {
+            _checkedAt[mod.Id] = DateTime.UtcNow;
+            return _latest[mod.Id] = published;
+        }
+
         var releases = await gitHub.GetReleasesAsync(mod.Owner, mod.Repository, ReleasesToSearch);
         if (releases.IsFailure)
         {
@@ -94,6 +104,41 @@ public sealed class NativeModService(
             }
         }
         return Fail(t("mod_packs.native.unavailable"));
+    }
+
+    /// <summary>The mod as its author's feed names it, or null when that cannot be read or is not understood.</summary>
+    private async Task<NativeModRelease?> ReadFeedAsync(NativeMod mod)
+    {
+        var path = fileSystem.Path.Combine(paths.StagingFolderPath, $"{mod.Id}-release.json");
+        try
+        {
+            var downloaded = await downloads.DownloadAsync(mod.BuildFeedUrl!, path, true, null, CancellationToken.None);
+            if (downloaded is not { IsSuccess: true })
+                return null;
+            using var feed = JsonDocument.Parse(fileSystem.File.ReadAllText(path));
+            if (
+                !feed.RootElement.TryGetProperty("Mod", out var file)
+                || !file.TryGetProperty("Url", out var urlElement)
+                || !file.TryGetProperty("Sha256", out var shaElement)
+                || urlElement.GetString() is not { } url
+                || shaElement.GetString() is not { } sha
+                || !Regex.IsMatch(sha, "^[0-9A-Fa-f]{64}$")
+            )
+                return null;
+            // What is downloaded goes into the game, so it only comes from the releases of the mod's author.
+            var releases = $"https://github.com/{mod.Owner}/{mod.Repository}/releases/download/";
+            if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) || !uri.AbsoluteUri.StartsWith(releases, StringComparison.Ordinal))
+                return null;
+            // The rest of the address is the release's tag and the file.
+            return uri.AbsoluteUri[releases.Length..].Split('/') is [var tag, var name] && mod.IsAsset(name)
+                ? new(tag, uri.AbsoluteUri, 0, sha)
+                : null;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or InvalidOperationException)
+        {
+            logger.LogWarning(ex, "Could not read the feed of {Mod}", mod.Id);
+            return null;
+        }
     }
 
     private async Task<OperationResult<NativeModRelease>> GetRecentAsync(NativeMod mod)
