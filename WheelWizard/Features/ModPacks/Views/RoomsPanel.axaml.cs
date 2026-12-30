@@ -164,7 +164,7 @@ public partial class RoomsPanel : UserControl, IPollingListener
             foreach (var friend in _friends.GetFriends())
             {
                 // One added in the game of another server has no room here.
-                if (friend.Servers is { } servers && !servers.Contains(WfcServer.Bozo))
+                if (friend.Servers is { } servers && !servers.Contains(ModPackOnlineInfo.For(_selected)!.Server))
                     continue;
                 // With more codes, the last added.
                 if (friend.ProfileIds.Count > 0 && !friend.ProfileIds.Any(id => listed.Contains(id)))

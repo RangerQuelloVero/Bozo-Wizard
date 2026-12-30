@@ -34,6 +34,10 @@ public interface ISettingsProperties
     Setting<int> FOCUSED_USER { get; }
     Setting<bool> ENABLE_ANIMATIONS { get; }
     Setting<bool> DARK_THEME { get; }
+
+    /// <summary>Whether Discord shows what is being played.</summary>
+    Setting<bool> DISCORD_PRESENCE { get; }
+
     Setting<bool> LOADING_MIIS { get; }
 
     /// <summary>Santa hats, snow and lights in December.</summary>

@@ -1,5 +1,5 @@
-# Makes the WiiCompiled version of Unhinged GP with the build package of HNS Plus, which plays online on the same
-# server. The package's own Install.ps1 is for its mod, so this puts Unhinged GP where that one would be.
+# Makes the WiiCompiled version of Unhinged GP with the build package of HNS Plus. The package's own Install.ps1 is for
+# its mod, so this puts Unhinged GP where that one would be, with the online code of Unhinged GP's server.
 param(
     [Parameter(Mandatory)][string]$Package, # the unpacked HNS-Plus folder of the package
     [Parameter(Mandatory)][string]$Mod, # the folder Unhinged GP is installed in
@@ -47,6 +47,13 @@ foreach ($folder in 'Binaries', 'Assets', 'Tracks') {
 foreach ($destination in (Join-Path $root 'Binaries\Code.pul'), (Join-Path $Package 'build\hns\Code.pul')) {
     Copy-Item -LiteralPath (Join-Path $pack 'Binaries-PC\Code.pul') -Destination $destination -Force
 }
+# The online code of its server is translated into the program, so it takes the place of the package's one. A version of
+# the mod without its own gets the package's back, which this folder may no longer have after an earlier build.
+$payload = Join-Path $Package 'build\hns-wfc\payload\binary\payload.RMCPD00.bin'
+if (!(Test-Path -LiteralPath "$payload.package")) { Copy-Item -LiteralPath $payload -Destination "$payload.package" }
+$own = Join-Path $pack 'Binaries-PC\payload.RMCPD00.bin'
+if (!(Test-Path -LiteralPath $own)) { $own = "$payload.package" }
+Copy-Item -LiteralPath $own -Destination $payload -Force
 # Extra entry points of HNS Plus's code, which mean nothing here.
 [IO.File]::WriteAllText((Join-Path $Package 'build\hns\callbacks.txt'), '')
 [IO.File]::WriteAllText((Join-Path $root 'hns.xml'), @'

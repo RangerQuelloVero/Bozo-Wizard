@@ -45,6 +45,7 @@ public static class SetupExtensions
         services.AddMiiAnimations();
         services.AddGameBanana();
         services.AddModPacks();
+        services.AddSingleton<Discord.IDiscordPresence, Discord.DiscordPresence>();
         services.AddOnboarding();
         services.AddUninstall();
         services.AddSingleton<IStorageService, StorageService>();

@@ -23,8 +23,8 @@ public sealed record ModPackOnlineInfo(
         ["hns"] = new((string?)null),
         ["hns-plus"] = new((string?)null, Server: WfcServer.Bozo),
         ["retrorewind6"] = new((string?)null, Server: WfcServer.RetroWfc),
-        // PAL only, on the server of HNS Plus with a region of its own.
-        ["unhingedgp"] = new("5721", Server: WfcServer.Bozo),
+        // PAL only, on its own server.
+        ["unhingedgp"] = new("5721", Server: WfcServer.Ugp),
     };
 
     public static ModPackOnlineInfo? For(ModPack pack) => Known.GetValueOrDefault(pack.Id);

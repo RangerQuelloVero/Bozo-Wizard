@@ -133,6 +133,17 @@ it:
     appearance: "Aspetto"
     dolphin: "Dolphin"
     graphics: "Grafica"
+  discord:
+    online: "Online"
+    offline: "Offline"
+    public_room: "Online, stanza pubblica"
+    private_room: "Online, stanza privata"
+    join_needs_mod: "Per accettare l'invito installa prima Unhinged GP."
+    join_by_hand: "Unhinged GP è avviato, ma questa versione non entra ancora da sola nella stanza: raggiungi il tuo amico dal gioco."
+    via_launcher: "con Bozo Wizard"
+    in_launcher: "Nel launcher"
+    idle: "Sceglie una mod"
+    download: "Scarica Bozo Wizard"
   empty_content:
     no_miis: Non possiamo leggere i dati dei Mii dal tuo sistema. Assicurati che hai
       avviato il gioco almeno una volta
@@ -146,6 +157,7 @@ it:
     creator_name_less11: Il nome dell'autore deve essere lungo al massimo 10 caratteri.
     name_must_between: I nomi devono essere lunghi tra i 3 e i 10 caratteri.
   helper_text:
+    discord_presence: "Discord mostra a cosa stai giocando, con un pulsante per scaricare Bozo Wizard"
     dark_theme: "Sfondo scuro in tutto il launcher. Si applica al riavvio."
     nand_needs_user_folder: "Scegli prima la cartella utente di Dolphin."
     30_fps: Questa impostazione forzerà il gioco a girare a 30FPS (di default è 60)
@@ -380,8 +392,9 @@ it:
     remove: "Togli dagli amici"
     remove_question: "Togliere %{name} dalla lista? Viene tolto anche dagli amici nel gioco."
     empty: "Ancora nessuno. Aggiungi un amico con il suo codice: lo vedrai qui quando è in una stanza, con qualunque mod."
-    note: "Si vede chi è in una stanza su WiiLink o sul server di HNS+. Aggiungere un amico lo scrive anche nelle patenti delle mod del server scelto."
+    note: "Si vede chi è in una stanza su WiiLink, sul server di HNS+ o su UGP Connection. Aggiungere un amico lo scrive anche nelle patenti delle mod del server scelto."
     not_in_room: "Non è in nessuna stanza"
+    online: "Online"
     playing: "In gioco"
     public_room: "Stanza pubblica"
     from_game: "aggiunto nel gioco"
@@ -440,7 +453,7 @@ it:
       hns_plus_credit: "Fork di CLF78, reinterpretato da NitroFox"
       hns_plus: "Nascondino su Mario Kart Wii. È un fork non ufficiale di HideNSeek, mantenuto a parte, con online sul server BOZO WFC."
       retro_rewind: "Tutte le piste retro da Super Mario Kart a Mario Kart 7, altre dai capitoli successivi e tante piste originali, con un server online proprio."
-      unhinged_gp: "Gare da 20 giri, eventi casuali e oggetti nuovi, sul motore Pulsar di MelgMKW. Versione di prova. Online solo con la versione europea (PAL), sul server BOZO WFC: serve una patente mai usata su un altro server."
+      unhinged_gp: "Gare da 20 giri, eventi casuali e oggetti nuovi, sul motore Pulsar di MelgMKW. Versione di prova. Online solo con la versione europea (PAL), su UGP Connection: serve una patente mai usata su un altro server."
     original:
       title: "Gioco originale"
       note: "Il gioco com'è, senza mod, con il suo salvataggio. Solo offline."
@@ -555,6 +568,7 @@ it:
       unavailable: "Non riesco a trovare la mod su GitHub. Controlla la connessione a internet e riprova."
       damaged: "Il file scaricato è danneggiato. Riprova."
   option:
+    discord_presence: "Mostra su Discord"
     dark_theme: "Tema scuro"
     wii_nand: "NAND della Wii"
     nand_folder: "Cartella"

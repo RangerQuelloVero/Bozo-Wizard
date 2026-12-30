@@ -1,5 +1,6 @@
 using System.Buffers.Binary;
 using Testably.Abstractions.Testing;
+using WheelWizard.Dolphin.Paths;
 using WheelWizard.ModPacks;
 using WheelWizard.ModPacks.Domain;
 using WheelWizard.Settings;
@@ -38,7 +39,9 @@ public sealed class FriendJoinTests
         settings.FOCUSED_USER.Returns(focused);
         settings.Get<int>(focused).Returns(1);
         _friends.Add(Arg.Any<string>(), Arg.Any<WfcServer>()).Returns(1);
-        _join = new(_files, saves, _friends, settings);
+        var dolphin = Substitute.For<IDolphinPaths>();
+        dolphin.WiiFolderPath.Returns("/wii");
+        _join = new(_files, saves, _friends, settings, dolphin);
 
         WriteGameCode("...hnsjoin.dat...");
         // The second license, the chosen one, has been online.
@@ -68,6 +71,21 @@ public sealed class FriendJoinTests
         var hash = request.Take(16).Aggregate(2166136261u, (sum, value) => unchecked((sum ^ value) * 16777619u));
         Assert.Equal(hash, BinaryPrimitives.ReadUInt32BigEndian(request.AsSpan(16)));
         Assert.Equal(64, request.Length);
+    }
+
+    [Fact]
+    public void Prepare_ForUnhingedGp_WritesTheRequestInTheNand()
+    {
+        var pack = _hns with { Id = "unhingedgp", RootFolderPath = "/packs/unhingedgp" };
+        _files.Directory.CreateDirectory("/packs/unhingedgp/UnhingedGP/Binaries");
+        _files.File.WriteAllText("/packs/unhingedgp/UnhingedGP/Binaries/Code.pul", "...join.bin...");
+
+        var result = _join.Prepare(pack, Host);
+
+        Assert.True(result.IsSuccess);
+        _friends.Received().Add("439086664225", WfcServer.Ugp);
+        var request = _files.File.ReadAllBytes("/wii/shared2/Pulsar/UnhingedGP/join.bin");
+        Assert.Equal("55474A3100000002000000663B9ACA21", Convert.ToHexString(request, 0, 16));
     }
 
     [Fact]

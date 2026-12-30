@@ -38,9 +38,9 @@ public sealed class GameItem : INotifyPropertyChanged
         Pack = game.Pack;
         Look = game.Pack == null ? null : ModPackLook.For(game.Pack);
         // A closed room is worth waiting for: it opens again when its race starts.
-        // HNS Plus goes into the room of a friend only, and not once its race has started.
+        // HNS Plus and Unhinged GP go into the room of a friend only, and not once its race has started.
         var canEnter =
-            room.Server != WfcServer.Bozo
+            room.Server is not (WfcServer.Bozo or WfcServer.Ugp)
             || (room.IsOpen && room.Players.Any(player => player.ProfileId == room.HostId && player.IsFriend));
         if (canChooseRoom && canEnter && room.PlayerCount < OnlineRoom.MaxPlayers)
             HostId = room.HostId;

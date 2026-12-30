@@ -4,6 +4,7 @@ using Avalonia.Threading;
 using Microsoft.Extensions.Logging;
 using WheelWizard.ApplicationLifecycle;
 using WheelWizard.AutoUpdating;
+using WheelWizard.Discord;
 using WheelWizard.Onboarding;
 using WheelWizard.WiiManagement.GameLicense;
 
@@ -23,6 +24,7 @@ public sealed class DesktopStartup(
     IOnboardingService onboarding,
     IManagedDolphinUpdatePrompt dolphinUpdates,
     IInstanceActivations activations,
+    IDiscordPresence discord,
     ILogger<DesktopStartup> logger
 ) : IDesktopStartup
 {
@@ -38,6 +40,7 @@ public sealed class DesktopStartup(
             cancellationToken.ThrowIfCancellationRequested();
             activations.Listen(_ => Dispatcher.UIThread.Post(() => Activate(desktop, cancellationToken)));
             licenses.LoadLicense();
+            discord.Start();
             await updates.CheckForUpdatesAsync().WaitAsync(cancellationToken);
             if (!onboarding.IsRequired)
                 await dolphinUpdates.OfferUpdateAsync(cancellationToken);

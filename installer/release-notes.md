@@ -1,5 +1,11 @@
 Beta, for testing. Windows 10 and 11, 64 bit.
 
+**New in 0.8**
+- **UGP Connection:** Unhinged GP now plays online on its own server. Update the mod too; it needs a license never used on another server, and your friend code there is a new one.
+- **Friends:** those who play Unhinged GP show up as online within seconds, also outside a room, and so does a friend hosting alone. Rooms mark the players with Open Host on.
+- **Unhinged GP compiled with WiiCompiled** plays on the same server. Compile it again to get it.
+- **Discord:** shows what you are playing (turn it off in Settings, Appearance); for Unhinged GP also whether the room is public or private and how many are in it.
+
 **New in 0.7.1**
 - **Mods are updated first:** Play, Compile and joining a room check for a new version of the mod and install it before going on.
 
@@ -51,6 +57,12 @@ report its problems to the Wheel Wizard team.
 ---
 
 Beta, per fare prove. Windows 10 e 11, 64 bit.
+
+**Novità della 0.8**
+- **UGP Connection:** Unhinged GP ora gioca online su un server suo. Aggiorna anche la mod; serve una patente mai usata su un altro server, e lì il codice amico è nuovo.
+- **Amici:** chi gioca a Unhinged GP risulta online in pochi secondi, anche fuori da una stanza, e si vede anche chi ospita da solo. Nelle stanze è segnato chi ha Open Host attivo.
+- **Unhinged GP compilato con WiiCompiled** gioca sullo stesso server. Compilalo di nuovo per averlo.
+- **Discord:** mostra a cosa stai giocando (si può spegnere in Impostazioni, Aspetto); per Unhinged GP anche se la stanza è pubblica o privata e quante persone ci sono.
 
 **Novità della 0.7.1**
 - **Prima l'aggiornamento:** Gioca, Compila e l'ingresso in una stanza controllano se la mod ha una versione nuova e la installano prima di continuare.

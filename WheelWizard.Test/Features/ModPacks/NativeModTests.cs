@@ -126,12 +126,17 @@ public sealed class NativeModTests : IDisposable
     [Fact]
     public void Rooms_OfTheSharedServer_AreToldApartByTheirRegion()
     {
-        OnlineRoom Room(string id, string region) => new(id, true, true, region, [], Server: WfcServer.Bozo);
-        var status = new OnlineStatus(0, [Room("hide", "vs_54"), Room("unhinged", "vs_5721")]);
+        OnlineRoom Room(string id, string region, WfcServer server) => new(id, true, true, region, [], Server: server);
+        var status = new OnlineStatus(0, [Room("hide", "vs_54", WfcServer.Bozo), Room("unhinged", "vs_5721", WfcServer.Ugp)]);
         ModPackOnlineInfo Info(string id) => ModPackOnlineInfo.For(new ModPack(id, "", "", null!))!;
 
         Assert.Equal(["unhinged"], status.RoomsOf(Info("unhingedgp")).Select(room => room.Id));
         Assert.Equal(["hide"], status.RoomsOf(Info("hns-plus")).Select(room => room.Id));
+        // A friend room has no region: it is of the mod whose server it is on.
+        var friendRoom = new OnlineRoom("friends", false, true, null, [], Server: WfcServer.Ugp);
+        var withFriendRoom = new OnlineStatus(0, [friendRoom]);
+        Assert.Equal([friendRoom], withFriendRoom.RoomsOf(Info("unhingedgp")));
+        Assert.Empty(withFriendRoom.RoomsOf(Info("hns-plus")));
         // Compiled with the package of HNS Plus, in a folder of its own.
         Assert.Equal("hns-plus", WiiCompiledGame.For("unhingedgp").Author!.BuildPackageOf);
         Assert.Equal("unhingedgp", WiiCompiledGame.For("unhingedgp").Key);

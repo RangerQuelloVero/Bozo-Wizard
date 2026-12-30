@@ -54,6 +54,7 @@ public partial class FriendsPage : UserControl, IPollingListener
         ServerDropdown.Items.Add("WiiLink");
         ServerDropdown.Items.Add("HNS+");
         ServerDropdown.Items.Add("Retro Rewind");
+        ServerDropdown.Items.Add("UGP Connection");
         ServerDropdown.SelectedIndex = 0;
         DataContext = this;
     }
@@ -87,14 +88,22 @@ public partial class FriendsPage : UserControl, IPollingListener
             .Select(friend =>
             {
                 var room = status?.Rooms.FirstOrDefault(room => room.Players.Any(player => friend.Is(player.ProfileId, room.Server)));
+                // A friend room can be listed under several mods. Then it is of the one that can enter it, if only one can:
+                // entering with the wrong mod is worse than no button.
+                var listed = games.Where(found => found.Room.Id == room?.Id).ToArray();
+                var enterable = listed.Where(found => found.Pack is { } pack && _launch.CanChooseRoom(pack)).ToArray();
+                var placed =
+                    listed.Length == 1 ? listed[0]
+                    : enterable.Length == 1 ? enterable[0]
+                    : null;
                 var game =
                     room == null
                         ? null
                         : new GameItem(
-                            games.FirstOrDefault(found => found.Room.Id == room.Id) ?? new FoundGame(null, room),
+                            placed ?? new FoundGame(null, room),
                             false,
                             CanStart,
-                            games.FirstOrDefault(found => found.Room.Id == room.Id)?.Pack is { } pack && _launch.CanChooseRoom(pack)
+                            placed?.Pack is { } pack && _launch.CanChooseRoom(pack)
                         );
                 var unknown =
                     !_status.IsLoaded ? t("mod_packs.online.loading")
@@ -106,15 +115,18 @@ public partial class FriendsPage : UserControl, IPollingListener
                 var mii = GamePlayerItem.ReadMii(player?.MiiData) ?? GamePlayerItem.ReadMii(friend.MiiData);
                 var server = room?.Server switch
                 {
-                    WfcServer.Bozo => "HNS Plus · Unhinged GP",
+                    WfcServer.Bozo => "HNS Plus",
+                    WfcServer.Ugp => "UGP Connection",
                     WfcServer.RetroWfc => "Retro Rewind",
                     WfcServer.WiiLink => "WiiLink",
                     _ => null,
                 };
-                return new FriendItem(friend, game, unknown, CanStart, mods, mii, server);
+                var isOnline = status?.UgpFriendsOnline?.Any(id => friend.Is(id, WfcServer.Ugp)) == true;
+                return new FriendItem(friend, game, unknown, CanStart, mods, mii, server, isOnline);
             })
             // Whoever is playing comes first.
             .OrderByDescending(item => item.IsPlaying)
+            .ThenByDescending(item => item.IsOnline)
             .ThenBy(item => item.Name, StringComparer.CurrentCultureIgnoreCase)
             .ToArray();
 
