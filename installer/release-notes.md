@@ -41,7 +41,10 @@ report its problems to the Wheel Wizard team.
 
 Beta, per fare prove. Windows 10 e 11, 64 bit.
 
-**Novità della 0.6**
+**New in 0.6.1**
+- **Storage:** removing the compiled game of HNS Plus or Retro Rewind also removes the old build left by versions 0.1, which stayed behind without any message. Saves are kept.
+
+**New in 0.6**
 - **Scheda GameBanana:** cerchi e scarichi le mod da GameBanana. Quello che scarichi resta una volta sola, per tutte le mod.
 - **My Stuff:** accendi o spegni ogni download mod per mod, anche giocando con WiiCompiled.
 - **Skin dei personaggi:** modello nei menu, icone e voce vengono inseriti nei file del gioco, se il download li contiene.
