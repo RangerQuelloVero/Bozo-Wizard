@@ -1,5 +1,9 @@
 Beta, for testing. Windows 10 and 11, 64 bit.
 
+**New in 0.8.2**
+- **HNS Plus 215** (the new Pulsar version) is installed and updated by the launcher. Saves, friends and My Stuff stay. Rooms of 215 do not take 213 and older.
+- With it, joining a friend's room straight from the launcher does not work for HNS Plus: the mod no longer has that.
+
 **New in 0.8.1**
 - **HNS Plus updates** are found without GitHub's hourly limit.
 - Unhinged GP does **not** need a new license on UGP Connection, as 0.8 wrongly said.
@@ -61,6 +65,10 @@ report its problems to the Wheel Wizard team.
 ---
 
 Beta, per fare prove. Windows 10 e 11, 64 bit.
+
+**Novità della 0.8.2**
+- **HNS Plus 215** (la nuova versione Pulsar) si installa e si aggiorna dal launcher. Salvataggi, amici e My Stuff restano. Nelle stanze della 215 non entra chi ha la 213 o precedenti.
+- Con questa versione, per HNS Plus non si può più entrare direttamente nella stanza di un amico dal launcher: la mod non ha più quella funzione.
 
 **Novità della 0.8.1**
 - **Aggiornamenti di HNS Plus:** vengono trovati senza il limite orario di GitHub.

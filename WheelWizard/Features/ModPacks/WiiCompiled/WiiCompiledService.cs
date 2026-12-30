@@ -3,6 +3,7 @@ using System.IO.Abstractions;
 using WheelWizard.Discord;
 using WheelWizard.Emulators;
 using WheelWizard.ModPacks.MyStuff;
+using WheelWizard.ModPacks.Native;
 using WheelWizard.Settings;
 using WheelWizard.Shared.Platform;
 using WheelWizard.Shared.Processes;
@@ -131,8 +132,10 @@ public sealed class WiiCompiledService(
         if (WiiCompiledGame.For(modId).OwnMyStuffFolder is { } own)
         {
             var program = fileSystem.Path.GetDirectoryName(game)!;
-            WiiCompiledMyStuff.Mirror(fileSystem, shared, fileSystem.Path.Combine(program, own));
-            if (shared != null)
+            // HNS Plus on Pulsar has its folder elsewhere, and reads it by itself.
+            var isPulsar = fileSystem.File.Exists(fileSystem.Path.Combine(program, HnsPulsar.ProgramXml));
+            WiiCompiledMyStuff.Mirror(fileSystem, shared, fileSystem.Path.Combine(program, isPulsar ? HnsPulsar.MyStuffFolder : own));
+            if (shared != null && !isPulsar)
                 WiiCompiledMyStuff.ReadOwnFolder(fileSystem, fileSystem.Path.Combine(program, "hns", "hns.xml"));
         }
         // Off leaves the program with the folder it has by itself.

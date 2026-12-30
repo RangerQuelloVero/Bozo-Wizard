@@ -420,9 +420,16 @@ public sealed partial class WiiCompiledBuilder(
         var folder = SourceFolder(modId);
         var played = UserDataFolder(modId);
         var kept = KeptUserDataFolder(modId);
-        // Kept already when this was cut off after moving it.
-        if (files.Directory.Exists(played) && !files.Directory.Exists(kept))
+        if (files.Directory.Exists(played))
+        {
+            // One that is still there is older than what was played with since; it is set aside, not lost.
+            if (files.Directory.Exists(kept))
+            {
+                files.DeleteFolder($"{kept}-old");
+                files.Directory.Move(kept, $"{kept}-old");
+            }
             files.Directory.Move(played, kept);
+        }
         files.DeleteFolder(folder);
         files.Directory.CreateDirectory(folder);
     }

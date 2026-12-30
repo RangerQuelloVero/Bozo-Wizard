@@ -70,6 +70,25 @@ public sealed partial class WiiCompiledBuilder
             );
     }
 
+    private static bool IsPulsar(ModPack pack) =>
+        pack.Document.MyStuff.Any(folder => folder.Folder.Equals(HnsPulsar.MyStuffFolder, StringComparison.OrdinalIgnoreCase));
+
+    // Settings carried over from the version before Pulsar still name its folder.
+    private void PointToOwnFiles(string modId)
+    {
+        var program = files.Path.GetDirectoryName(files.Path.Combine(SourceFolder(modId), WiiCompiledGame.For(modId).Program))!;
+        var config = files.Path.Combine(UserDataFolder(modId), "Config.toml");
+        if (!files.File.Exists(files.Path.Combine(program, HnsPulsar.ProgramXml)) || !files.File.Exists(config))
+            return;
+        const string line = $"retro_rewind_root = \"../{HnsPulsar.Folder}\"";
+        var text = files.File.ReadAllText(config);
+        var changed = Regex.IsMatch(text, @"(?m)^retro_rewind_root *=")
+            ? Regex.Replace(text, @"(?m)^retro_rewind_root *=[^\r\n]*", line)
+            : new Regex(@"(?m)^\[paths\]").Replace(text, _ => $"[paths]\n{line}", 1);
+        if (changed != text)
+            files.File.WriteAllText(config, changed);
+    }
+
     private sealed record AuthorPackage(string Url, string Sha256, string ModVersion);
 
     private async Task<OperationResult> BuildByAuthorAsync(ModPack pack, NativeMod mod, string game, CancellationToken token)
@@ -78,7 +97,10 @@ public sealed partial class WiiCompiledBuilder
             return Fail(t("mod_packs.wiicompiled.dolphin_only"));
 
         var publisher = mod.BuildPackageOf is { } other ? NativeMod.Find(other)! : mod;
-        var feed = await ReadFeedAsync(publisher, token);
+        // The package has to be of the same engine as the mod that is installed. A borrowed one is the older.
+        var isOwn = mod.BuildPackageOf == null;
+        var section = isOwn && IsPulsar(pack) ? publisher.FeedSection : null;
+        var feed = await ReadFeedAsync(publisher, section, token);
         if (feed.IsFailure)
             return feed.Error;
         var package = feed.Value;
@@ -103,6 +125,9 @@ public sealed partial class WiiCompiledBuilder
             files.File.Delete(archive.Value);
         }
 
+        // Their script makes a new one in an empty place only, so what was played with goes there first.
+        RestoreUserData(pack.Id);
+
         if (mod.BuildPackageOf == null)
             return await CompileByAuthorAsync(pack, game, package.ModVersion, null, token);
 
@@ -112,7 +137,7 @@ public sealed partial class WiiCompiledBuilder
         return await CompileByAuthorAsync(pack, game, NativeModRelease.VersionOf(release.Trim()) + BorrowedRecipe, script, token);
     }
 
-    private async Task<OperationResult<AuthorPackage>> ReadFeedAsync(NativeMod mod, CancellationToken token)
+    private async Task<OperationResult<AuthorPackage>> ReadFeedAsync(NativeMod mod, string? section, CancellationToken token)
     {
         var path = files.Path.Combine(RootFolder, "downloads", $"{mod.Id}-feed.json");
         var downloaded = await downloads.DownloadAsync(mod.BuildFeedUrl!, path, true, null, token);
@@ -128,6 +153,8 @@ public sealed partial class WiiCompiledBuilder
                 ? value.GetString()
                 : null;
 
+        if (section != null)
+            root = root.ValueKind == JsonValueKind.Object && root.TryGetProperty(section, out var part) ? part : default;
         var setup = root.ValueKind == JsonValueKind.Object && root.TryGetProperty("Setup", out var found) ? found : default;
         var url = Read(setup, "Url");
         var sha = Read(setup, "Sha256");
@@ -193,6 +220,7 @@ public sealed partial class WiiCompiledBuilder
             return Failed(borrowedScript == null ? "Install.ps1" : BorrowedScript);
 
         RestoreUserData(pack.Id);
+        PointToOwnFiles(pack.Id);
         NameNand(pack.Id);
         if (!files.File.Exists(files.Path.Combine(SourceFolder(pack.Id), WiiCompiledGame.For(pack.Id).Program)))
             return Failed(WiiCompiledGame.For(pack.Id).Program);

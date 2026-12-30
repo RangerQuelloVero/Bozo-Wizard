@@ -116,8 +116,11 @@ public sealed class NativeModService(
             if (downloaded is not { IsSuccess: true })
                 return null;
             using var feed = JsonDocument.Parse(fileSystem.File.ReadAllText(path));
+            var part = feed.RootElement;
+            if (mod.FeedSection != null && !part.TryGetProperty(mod.FeedSection, out part))
+                return null;
             if (
-                !feed.RootElement.TryGetProperty("Mod", out var file)
+                !part.TryGetProperty("Mod", out var file)
                 || !file.TryGetProperty("Url", out var urlElement)
                 || !file.TryGetProperty("Sha256", out var shaElement)
                 || urlElement.GetString() is not { } url

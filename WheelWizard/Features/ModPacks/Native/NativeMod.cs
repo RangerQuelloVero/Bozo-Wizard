@@ -8,7 +8,8 @@ namespace WheelWizard.ModPacks.Native;
 /// its author, which plays online with those on Dolphin: the feed says which package compiles it. One with
 /// <paramref name="BuildPackageOf"/> another mod is compiled with that mod's package, from the
 /// <paramref name="PcCodePath"/> in its own files; a release without that file only runs on Dolphin. An <paramref name="AssetName"/> may have one
-/// <c>*</c>, where its author writes the version.
+/// <c>*</c>, where its author writes the version. <paramref name="FeedSection"/> is the part of the feed for a mod
+/// that is not the one at its top, and <paramref name="XmlName"/> the name of its XML file when that is not its id.
 /// </summary>
 public sealed record NativeMod(
     string Id,
@@ -21,7 +22,9 @@ public sealed record NativeMod(
     string? UpdateServer = null,
     string? AlwaysOnOption = null,
     string? BuildPackageOf = null,
-    string? PcCodePath = null
+    string? PcCodePath = null,
+    string? FeedSection = null,
+    string? XmlName = null
 )
 {
     /// <summary>In the order the launcher shows them.</summary>
@@ -32,9 +35,12 @@ public sealed record NativeMod(
             "HNS Plus",
             "NITROBOZO",
             "HNS-Plus",
-            "HNS-Plus-Riivolution.zip",
+            "HNS-Plus-Pulsar.zip",
             HasOwnServer: true,
-            BuildFeedUrl: "https://github.com/NITROBOZO/HNS-Plus-Launcher/releases/latest/download/release.json"
+            BuildFeedUrl: "https://github.com/NITROBOZO/HNS-Plus-Launcher/releases/latest/download/release.json",
+            // The top of the feed is the version before Pulsar, which Unhinged GP is still compiled with.
+            FeedSection: "Pulsar",
+            XmlName: "hnspulsar"
         ),
         // The name of its XML file is what it is known by.
         new(
@@ -70,6 +76,9 @@ public sealed record NativeMod(
                 && name.StartsWith(start, StringComparison.Ordinal)
                 && name.EndsWith(end, StringComparison.Ordinal)
             : name == AssetName;
+
+    /// <summary>The id of the pack whose XML file has this name.</summary>
+    public static string IdOf(string xmlName) => All.FirstOrDefault(mod => mod.XmlName == xmlName)?.Id ?? xmlName;
 
     public static NativeMod? Find(string id) => All.FirstOrDefault(mod => mod.Id.Equals(id, StringComparison.OrdinalIgnoreCase));
 }
