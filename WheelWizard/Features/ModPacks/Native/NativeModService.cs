@@ -72,7 +72,7 @@ public sealed class NativeModService(
         foreach (var release in releases.Value.Where(release => !release.Prerelease).OrderByDescending(release => release.PublishedAt))
         {
             // Without a checksum there is no telling whether the download is what the author published.
-            if (release.Assets.FirstOrDefault(asset => asset.Name == mod.AssetName) is { } asset && asset.GetSha256() is { } checksum)
+            if (release.Assets.FirstOrDefault(asset => mod.IsAsset(asset.Name)) is { } asset && asset.GetSha256() is { } checksum)
                 return _latest[mod.Id] = new(release.TagName, asset.BrowserDownloadUrl, asset.Size, checksum);
         }
         return Fail(t("mod_packs.native.unavailable"));
@@ -132,7 +132,7 @@ public sealed class NativeModService(
 
             // Left over when the launcher was closed during a download.
             DeleteFolder(folder);
-            var file = fileSystem.Path.Combine(folder, mod.AssetName);
+            var file = fileSystem.Path.Combine(folder, mod.FileName);
             var progress = new DownloadReporter(value => Running = new(mod.Id, value.Percentage));
             var downloaded = await downloads.DownloadAsync(release.Url, file, true, progress, cancellation.Token);
             if (downloaded.IsFailure)

@@ -102,7 +102,7 @@ public partial class FriendsPage : UserControl, IPollingListener
                 var mii = GamePlayerItem.ReadMii(player?.MiiData) ?? GamePlayerItem.ReadMii(friend.MiiData);
                 var server = room?.Server switch
                 {
-                    WfcServer.Bozo => "HNS Plus",
+                    WfcServer.Bozo => "HNS Plus · Unhinged GP",
                     WfcServer.RetroWfc => "Retro Rewind",
                     WfcServer.WiiLink => "WiiLink",
                     _ => null,

@@ -25,6 +25,7 @@ public sealed partial record ModPackLook(string ShortName, Color Color, string? 
         ["retrorewind6"] = new("RR", Color.Parse("#B35A00"), "ModPackDrawing_retrorewind6", "RetroRewindBanner.jpg"),
         ["fkw"] = new("FKW", Color.Parse("#B80F2E"), "ModPackDrawing_fkw"),
         ["hns-plus"] = new("HNS+", Color.Parse("#6A1FB0"), "ModPackDrawing_hns_plus"),
+        ["unhingedgp"] = new("UGP", Color.Parse("#00616C"), "ModPackDrawing_unhingedgp"),
         ["hns"] = new("HNS", Color.Parse("#1F3FC4"), "ModPackDrawing_hns"),
     };
 

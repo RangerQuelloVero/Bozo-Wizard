@@ -39,6 +39,9 @@ public sealed partial record WiiCompiledGame(string Key, string Program, bool Ha
             return new(id, "play-fkw/FormulaKartWii.exe", true);
         if (NativeMod.Find(id) is { UpdateServer: not null } official)
             return new(official.Id, "Install/WiiCompiled-Setup.exe", false) { IsOfficial = true };
+        // What a borrowed package makes is renamed, as two mods' programs are told apart by their names.
+        if (NativeMod.Find(id) is { BuildPackageOf: not null } borrower)
+            return new(borrower.Id, $"HNS-Plus/build-win/{borrower.Title.Replace(" ", "")}.exe", false, borrower);
         if (NativeMod.Find(id) is { BuildFeedUrl: not null } native)
             return new(native.Id, "HNS-Plus/build-win/HNS-Plus.exe", false, native);
         var key = Unsafe().Replace(id, "-");

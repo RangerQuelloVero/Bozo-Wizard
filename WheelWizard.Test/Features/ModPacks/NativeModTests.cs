@@ -7,9 +7,11 @@ using WheelWizard.GitHub.Domain;
 using WheelWizard.ModPacks;
 using WheelWizard.ModPacks.Domain;
 using WheelWizard.ModPacks.Native;
+using WheelWizard.ModPacks.Online;
 using WheelWizard.ModPacks.Views;
 using WheelWizard.Shared;
 using WheelWizard.Shared.Downloads;
+using WheelWizard.WiiManagement.GameLicense;
 
 namespace WheelWizard.Test.Features.ModPacks;
 
@@ -108,6 +110,35 @@ public sealed class NativeModTests : IDisposable
     }
 
     [Fact]
+    public async Task Latest_FindsAnAssetNamedAfterItsVersion()
+    {
+        var mod = NativeMod.Find("unhingedgp")!;
+        _gitHub
+            .GetReleasesAsync(mod.Owner, mod.Repository, Arg.Any<int>())
+            .Returns(Ok(new List<GithubRelease> { Release("ugp-v0.1.0", 1, "sha256:aa", asset: "UnhingedGP-0.1.0.zip") }));
+
+        var latest = await _service.GetLatestAsync(mod);
+
+        Assert.Equal("0.1.0", latest.Value.Version);
+        Assert.False(mod.IsAsset("UnhingedGP-0.1.0.zip.sig"));
+    }
+
+    [Fact]
+    public void Rooms_OfTheSharedServer_AreToldApartByTheirRegion()
+    {
+        OnlineRoom Room(string id, string region) => new(id, true, true, region, [], Server: WfcServer.Bozo);
+        var status = new OnlineStatus(0, [Room("hide", "vs_54"), Room("unhinged", "vs_5721")]);
+        ModPackOnlineInfo Info(string id) => ModPackOnlineInfo.For(new ModPack(id, "", "", null!))!;
+
+        Assert.Equal(["unhinged"], status.RoomsOf(Info("unhingedgp")).Select(room => room.Id));
+        Assert.Equal(["hide"], status.RoomsOf(Info("hns-plus")).Select(room => room.Id));
+        // Compiled with the package of HNS Plus, in a folder of its own.
+        Assert.Equal("hns-plus", WiiCompiledGame.For("unhingedgp").Author!.BuildPackageOf);
+        Assert.Equal("unhingedgp", WiiCompiledGame.For("unhingedgp").Key);
+        Assert.EndsWith("/UnhingedGP.exe", WiiCompiledGame.For("unhingedgp").Program);
+    }
+
+    [Fact]
     public async Task Install_PutsTheModInTheLibrary_AndRemembersItsRelease()
     {
         Publish(Release("hns-1.0", 1, Checksum));
@@ -166,6 +197,9 @@ public sealed class NativeModTests : IDisposable
         var installed = await _service.InstallAsync(Mod);
         var other = new ModPack("another", "", "", installed.Value.Document);
 
-        Assert.Equal(["hns-plus", "retrorewind6", "another"], ModPackItem.List([other, installed.Value]).Select(item => item.Id));
+        Assert.Equal(
+            ["hns-plus", "retrorewind6", "unhingedgp", "another"],
+            ModPackItem.List([other, installed.Value]).Select(item => item.Id)
+        );
     }
 }

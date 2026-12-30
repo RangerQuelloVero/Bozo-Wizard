@@ -15,16 +15,22 @@ public sealed partial class WiiCompiledBuilder
     // Their package and the mod itself, which its script downloads.
     private const long AuthorFirstDownload = 490_000_000;
 
+    // Their package alone, for a mod that borrows it.
+    private const long BorrowedFirstDownload = 340_000_000;
+    private const string BorrowedScript = "build_ugp.ps1";
+
     /// <summary>Their script only accepts a short path without spaces, so this cannot be in the launcher's folder.</summary>
     private string AuthorFolder(string key) =>
         files.Path.Combine(files.Path.GetPathRoot(files.Path.GetFullPath(applicationData.DirectoryPath))!, $"BozoWizard-{key}");
 
     private long AuthorDownloadSize(string modId) =>
-        files.File.Exists(files.Path.Combine(SourceFolder(modId), "bozo-source.txt")) ? 0 : AuthorFirstDownload;
+        files.File.Exists(files.Path.Combine(SourceFolder(modId), "bozo-source.txt")) ? 0
+        : WiiCompiledGame.For(modId).Author!.BuildPackageOf != null ? BorrowedFirstDownload
+        : AuthorFirstDownload;
 
     private IReadOnlyList<string> GetAuthorBuilds() =>
         NativeMod
-            .All.Where(mod => mod.BuildFeedUrl != null && files.Directory.Exists(AuthorFolder(mod.Id)))
+            .All.Where(mod => WiiCompiledGame.For(mod.Id).Author != null && files.Directory.Exists(AuthorFolder(mod.Id)))
             .Select(mod => mod.Id)
             .ToArray();
 
@@ -35,6 +41,9 @@ public sealed partial class WiiCompiledBuilder
         if (FindGame(pack.Id) == null || !files.File.Exists(release))
             return false;
         var installed = NativeModRelease.VersionOf(files.File.ReadAllText(release).Trim());
+        // What was compiled is the mod itself, so any other version of it needs another program.
+        if (WiiCompiledGame.For(pack.Id).Author!.BuildPackageOf != null)
+            return installed != files.File.ReadAllText(BuiltFile(pack.Id)).Trim();
         // A mod for Dolphin that is behind needs its own update, not another program.
         return Major(installed) > Major(files.File.ReadAllText(BuiltFile(pack.Id)).Trim());
 
@@ -62,7 +71,11 @@ public sealed partial class WiiCompiledBuilder
 
     private async Task<OperationResult> BuildByAuthorAsync(ModPack pack, NativeMod mod, string game, CancellationToken token)
     {
-        var feed = await ReadFeedAsync(mod, token);
+        if (mod.PcCodePath != null && !files.File.Exists(files.Path.Combine(pack.RootFolderPath, mod.PcCodePath)))
+            return Fail(t("mod_packs.wiicompiled.dolphin_only"));
+
+        var publisher = mod.BuildPackageOf is { } other ? NativeMod.Find(other)! : mod;
+        var feed = await ReadFeedAsync(publisher, token);
         if (feed.IsFailure)
             return feed.Error;
         var package = feed.Value;
@@ -87,7 +100,13 @@ public sealed partial class WiiCompiledBuilder
             files.File.Delete(archive.Value);
         }
 
-        return await CompileByAuthorAsync(pack, game, package.ModVersion, token);
+        if (mod.BuildPackageOf == null)
+            return await CompileByAuthorAsync(pack, game, package.ModVersion, null, token);
+
+        var script = files.Path.Combine(RootFolder, BorrowedScript);
+        files.File.WriteAllText(script, ReadScript(BorrowedScript));
+        var release = files.File.ReadAllText(files.Path.Combine(pack.RootFolderPath, NativeModService.ReleaseFileName));
+        return await CompileByAuthorAsync(pack, game, NativeModRelease.VersionOf(release.Trim()), script, token);
     }
 
     private async Task<OperationResult<AuthorPackage>> ReadFeedAsync(NativeMod mod, CancellationToken token)
@@ -125,7 +144,14 @@ public sealed partial class WiiCompiledBuilder
         return new AuthorPackage(url, sha.ToUpperInvariant(), version);
     }
 
-    private async Task<OperationResult> CompileByAuthorAsync(ModPack pack, string game, string version, CancellationToken token)
+    /// <param name="borrowedScript">Compiles the pack with a package made for another mod; without one, the package installs its own.</param>
+    private async Task<OperationResult> CompileByAuthorAsync(
+        ModPack pack,
+        string game,
+        string version,
+        string? borrowedScript,
+        CancellationToken token
+    )
     {
         var folder = files.Path.Combine(SourceFolder(pack.Id), "HNS-Plus");
         files.File.Delete(BuiltFile(pack.Id));
@@ -138,10 +164,12 @@ public sealed partial class WiiCompiledBuilder
                 "-ExecutionPolicy",
                 "Bypass",
                 "-File",
-                files.Path.Combine(folder, "Install.ps1"),
+                borrowedScript ?? files.Path.Combine(folder, "Install.ps1"),
                 "-Disc",
                 files.Path.GetFullPath(game),
-                "-NoShortcut",
+                .. borrowedScript == null
+                    ? new[] { "-NoShortcut" }
+                    : ["-Package", folder, "-Mod", files.Path.GetFullPath(pack.RootFolderPath)],
             ],
             token
         );
@@ -159,7 +187,7 @@ public sealed partial class WiiCompiledBuilder
                 Report(pack, WiiCompiledPhase.Compiling, NativeStart + percentage * (99 - NativeStart) / 100);
         }
         if (await compiling != 0)
-            return Failed("Install.ps1");
+            return Failed(borrowedScript == null ? "Install.ps1" : BorrowedScript);
 
         RestoreUserData(pack.Id);
         NameNand(pack.Id);

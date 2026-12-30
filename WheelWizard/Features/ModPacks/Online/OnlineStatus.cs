@@ -59,13 +59,11 @@ public sealed record OnlineStatus(
     public int OnlineFriends => Rooms.Sum(room => room.Players.Count(player => player.IsFriend));
 
     public IReadOnlyList<OnlineRoom> RoomsOf(ModPackOnlineInfo mod) =>
-        // Friend rooms are how HNS Plus is played, and Retro Rewind has its server to itself: there they all count.
-        mod.Server != WfcServer.WiiLink
-            ? Rooms.Where(room => room.Server == mod.Server).ToArray()
-        : mod.Region == null ? []
-        : Rooms
-            .Where(room =>
-                room.Server == mod.Server && room.IsPublic && room.Region?.EndsWith($"_{mod.Region}", StringComparison.Ordinal) == true
-            )
-            .ToArray();
+        // Friend rooms are how HNS Plus is played, and Retro Rewind has its server to itself: there every room counts
+        // that no other mod can tell apart by its region.
+        mod.Region == null
+            ? mod.Server == WfcServer.WiiLink
+                ? []
+                : Rooms.Where(room => room.Server == mod.Server && !ModPackOnlineInfo.IsClaimed(room)).ToArray()
+            : Rooms.Where(room => room.Server == mod.Server && room.IsPublic && mod.HasRegionOf(room)).ToArray();
 }

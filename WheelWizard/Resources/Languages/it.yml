@@ -404,6 +404,7 @@ it:
       hns_plus_credit: "Fork di CLF78, reinterpretato da NitroFox"
       hns_plus: "Nascondino su Mario Kart Wii. È un fork non ufficiale di HideNSeek, mantenuto a parte, con online sul server BOZO WFC."
       retro_rewind: "Tutte le piste retro da Super Mario Kart a Mario Kart 7, altre dai capitoli successivi e tante piste originali, con un server online proprio."
+      unhinged_gp: "Gare da 20 giri, eventi casuali e oggetti nuovi, sul motore Pulsar di MelgMKW. Versione di prova. Online solo con la versione europea (PAL), sul server BOZO WFC: serve una patente mai usata su un altro server."
     original:
       title: "Gioco originale"
       note: "Il gioco com'è, senza mod, con il suo salvataggio. Solo offline."
@@ -487,6 +488,7 @@ it:
     dolphin_first: "Prima installo Dolphin."
     wiicompiled:
       already_made: "Ce l'ho già"
+      dolphin_only: "La versione installata di questa mod funziona solo con Dolphin."
       build: "Compila"
       build_note: "Crea un programma per questo PC. %{download} MB da scaricare, %{space} GB di disco e un po' di pazienza."
       build_again_note: "Crea un programma per questo PC. Non c'è altro da scaricare."
