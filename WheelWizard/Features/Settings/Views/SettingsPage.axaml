@@ -33,6 +33,8 @@
                               Text="Bozo Wizard" />
                 <components:SegmentOption HorizontalContentAlignment="Left" Padding="10,12" Tag="VideoSettings"
                               Text="{loc:T category.dolphin}"/>
+                <components:SegmentOption x:Name="WiiCompiledOption" HorizontalContentAlignment="Left" Padding="10,12" Tag="WiiCompiledSettings"
+                              Text="WiiCompiled" />
                 <components:SegmentOption HorizontalContentAlignment="Left" Padding="10,12" Tag="AppearanceSettings"
                               Text="{loc:T category.appearance}" />
                 <components:SegmentOption HorizontalContentAlignment="Left" Padding="10,12" Tag="UpdatesSettings"

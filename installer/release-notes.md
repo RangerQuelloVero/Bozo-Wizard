@@ -1,5 +1,13 @@
 Beta, for testing. Windows 10 and 11, 64 bit.
 
+**New in 0.7**
+- **Dolphin settings:** recommended settings in one click, advanced options, and an Xbox controller mapped to the GameCube controller.
+- **WiiCompiled settings:** a new page to set resolution, graphics API, display mode, volumes and more for all mods.
+- **Unhinged GP** compiled with WiiCompiled now has its own name instead of HNS Plus. Compile it again to get it.
+
+**New in 0.6.1**
+- **Storage:** removing the compiled game of HNS Plus or Retro Rewind also removes the old build left by versions 0.1. Saves are kept.
+
 **New in 0.6**
 - **GameBanana tab:** search and download mods from GameBanana. What you download is kept once for all mods.
 - **My Stuff:** turn each download on or off for every mod on its own, also when playing with WiiCompiled.
@@ -41,10 +49,15 @@ report its problems to the Wheel Wizard team.
 
 Beta, per fare prove. Windows 10 e 11, 64 bit.
 
-**New in 0.6.1**
-- **Storage:** removing the compiled game of HNS Plus or Retro Rewind also removes the old build left by versions 0.1, which stayed behind without any message. Saves are kept.
+**Novità della 0.7**
+- **Impostazioni Dolphin:** impostazioni consigliate con un clic, opzioni avanzate e controller Xbox mappato come controller GameCube.
+- **Impostazioni WiiCompiled:** una nuova pagina per risoluzione, API grafica, modalità schermo, volumi e altro, per tutte le mod.
+- **Unhinged GP** compilato con WiiCompiled ora ha il suo nome e non più quello di HNS Plus. Va ricompilato.
 
-**New in 0.6**
+**Novità della 0.6.1**
+- **Gestione dello spazio:** rimuovendo il gioco compilato di HNS Plus o Retro Rewind si cancella anche la vecchia build lasciata dalle versioni 0.1. I salvataggi restano.
+
+**Novità della 0.6**
 - **Scheda GameBanana:** cerchi e scarichi le mod da GameBanana. Quello che scarichi resta una volta sola, per tutte le mod.
 - **My Stuff:** accendi o spegni ogni download mod per mod, anche giocando con WiiCompiled.
 - **Skin dei personaggi:** modello nei menu, icone e voce vengono inseriti nei file del gioco, se il download li contiene.

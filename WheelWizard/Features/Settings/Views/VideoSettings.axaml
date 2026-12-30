@@ -7,6 +7,7 @@
              xmlns:components1="clr-namespace:WheelWizard.Views.Components"
              x:Class="WheelWizard.Settings.Views.VideoSettings">
     
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
     <Grid x:Name="VideoBorder">
         <StackPanel Margin="0,10,0,0">
 
@@ -34,6 +35,8 @@
             </Grid>
 
             <ContentControl x:Name="NandHost" Margin="0,0,0,10" />
+
+            <StackPanel x:Name="RecommendedHost" Spacing="6" Margin="0,0,0,10" />
 
             <!-- Graphics Section -->
             <components1:FormFieldLabel Text="{loc:T section.graphics}" Margin="0,0,0,4" />
@@ -127,28 +130,6 @@
                                     Spacing="3"
                                     HorizontalAlignment="Left"
                                     VerticalAlignment="Center">
-                            <components1:FormFieldLabel Text="{loc:T option.recommended}" />
-                            <SelectableTextBlock Classes="TinyText"
-                                       Text="{loc:T helper_text.recommended}"
-                                       TextAlignment="Left"
-                                       TextWrapping="Wrap" />
-                        </StackPanel>
-                        <components1:ToggleCheckBox Grid.Column="1"
-                                  x:Name="RecommendedButton"
-                                  Variant="Switch"
-                                  IsChecked="False"
-                                  HorizontalAlignment="Right"
-                                  VerticalAlignment="Center" />
-                    </Grid>
-                </Border>
-
-                <Border Classes="SettingsBlockStyle SettingsRowStyle SettingsRowMiddle">
-                    <Grid ColumnDefinitions="*,Auto" MinHeight="40">
-                        <StackPanel Grid.Column="0"
-                                    Margin="0,0,16,0"
-                                    Spacing="3"
-                                    HorizontalAlignment="Left"
-                                    VerticalAlignment="Center">
                             <components1:FormFieldLabel Text="{loc:T option.force_disable_wiimote}" />
                             <SelectableTextBlock Classes="TinyText"
                                        Text="{loc:T helper_text.force_disable_wiimote}"
@@ -187,7 +168,10 @@
                 </Border>
             </StackPanel>
 
+            <ContentControl x:Name="AdvancedHost" Margin="0,4,0,0" />
+
             <Border Classes="SettingsBottomSpacer" />
         </StackPanel>
     </Grid>
+    </ScrollViewer>
 </UserControl>

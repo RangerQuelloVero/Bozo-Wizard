@@ -1,8 +1,11 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using WheelWizard.Emulators;
+using WheelWizard.ModPacks.Views;
 using WheelWizard.Settings;
 using WheelWizard.Settings.Types;
 using WheelWizard.Shared.MessageTranslations;
+using WheelWizard.Views.Components;
 using WheelWizard.Views.Shell.Navigation;
 
 namespace WheelWizard.Settings.Views;
@@ -24,10 +27,12 @@ public partial class VideoSettings : UserControl
     private readonly bool _settingsAreDisabled;
 
     private ISettingsManager SettingsService { get; }
+    private readonly IDolphinTuning _dolphin;
 
-    public VideoSettings(ISettingsManager settingsService, IPageFactory pages)
+    public VideoSettings(ISettingsManager settingsService, IPageFactory pages, IDolphinTuning dolphin)
     {
         SettingsService = settingsService;
+        _dolphin = dolphin;
         InitializeComponent();
         _settingsAreDisabled = !SettingsService.PathsSetupCorrectly();
         DisabledWarningText.IsVisible = _settingsAreDisabled;
@@ -40,15 +45,145 @@ public partial class VideoSettings : UserControl
         if (!_settingsAreDisabled)
             LoadSettings();
         ForceLoadSettings();
+        BuildRecommended();
+        BuildAdvanced();
 
         // Attach event handlers after loading settings to avoid unwanted triggers
         ResolutionDropdown.SelectionChanged += ResolutionDropdown_OnSelectionChanged;
         VSyncButton.IsCheckedChanged += VSync_OnClick;
-        RecommendedButton.IsCheckedChanged += Recommended_OnClick;
         ShowFPSButton.IsCheckedChanged += ShowFPS_OnClick;
         RendererDropdown.SelectionChanged += RendererDropdown_OnSelectionChanged;
         DisableForce.IsCheckedChanged += ClickForceWiimote;
         LaunchWithDolphin.IsCheckedChanged += ClickLaunchWithDolphinWindow;
+    }
+
+    private void BuildRecommended()
+    {
+        var recommended = SettingRows.Button(t("emulator.recommended"), ActionButtonTone.Brand);
+        recommended.Click += (_, _) => UseRecommended();
+        RecommendedHost.Children.Add(recommended);
+        RecommendedHost.Children.Add(SettingRows.Note(t("emulator.dolphin_note")));
+        // The names of the controls are those of Windows.
+        if (!OperatingSystem.IsWindows())
+            return;
+        var controller = SettingRows.Button(t("emulator.xbox"), ActionButtonTone.Secondary);
+        var result = SettingRows.Note(t("emulator.xbox_note"));
+        controller.Click += (_, _) =>
+        {
+            var mapped = _dolphin.MapXboxController();
+            ModPackMessages.ShowIfFailed(mapped);
+            if (mapped.IsSuccess)
+                result.Text = t("emulator.xbox_done");
+        };
+        RecommendedHost.Children.Add(controller);
+        RecommendedHost.Children.Add(result);
+    }
+
+    private void BuildAdvanced()
+    {
+        AdvancedHost.Content = SettingRows.Advanced(
+            [
+                Switch("fullscreen", "Dolphin.ini", "Display", "Fullscreen", false),
+                Choice(
+                    "aspect",
+                    "GFX.ini",
+                    "Settings",
+                    "AspectRatio",
+                    [(t("emulator.automatic"), "0"), ("16:9", "1"), ("4:3", "2"), (t("emulator.stretch"), "3")],
+                    "0"
+                ),
+                Choice(
+                    "antialiasing",
+                    "GFX.ini",
+                    "Settings",
+                    "MSAA",
+                    [(t("emulator.off"), "0x00000001"), ("2x", "0x00000002"), ("4x", "0x00000004"), ("8x", "0x00000008")],
+                    "0x00000001"
+                ),
+                Choice(
+                    "anisotropy",
+                    "GFX.ini",
+                    "Enhancements",
+                    "MaxAnisotropy",
+                    [("1x", "0"), ("2x", "1"), ("4x", "2"), ("8x", "3"), ("16x", "4")],
+                    "0"
+                ),
+                Choice(
+                    "shaders",
+                    "GFX.ini",
+                    "Settings",
+                    "ShaderCompilationMode",
+                    [
+                        (t("emulator.shaders_sync"), "0"),
+                        (t("emulator.shaders_uber"), "1"),
+                        (t("emulator.shaders_hybrid"), "2"),
+                        (t("emulator.shaders_skip"), "3"),
+                    ],
+                    "0"
+                ),
+                Switch("shaders_before", "GFX.ini", "Settings", "WaitForShadersBeforeStarting", false),
+                Switch("dual_core", "Dolphin.ini", "Core", "CPUThread", true),
+                Choice(
+                    "volume",
+                    "Dolphin.ini",
+                    "DSP",
+                    "Volume",
+                    Enumerable.Range(0, 11).Select(step => ($"{step * 10}%", $"{step * 10}")).ToArray(),
+                    "100"
+                ),
+            ]
+        );
+    }
+
+    private Border Choice(string name, string file, string section, string key, IReadOnlyList<(string, string)> options, string fallback) =>
+        SettingRows.Choice(
+            t($"emulator.{name}"),
+            null,
+            options,
+            _dolphin.Get(file, section, key) ?? fallback,
+            value => ModPackMessages.ShowIfFailed(_dolphin.Set(file, section, key, value))
+        );
+
+    private Border Switch(string name, string file, string section, string key, bool fallback) =>
+        SettingRows.Switch(
+            t($"emulator.{name}"),
+            null,
+            _dolphin.Get(file, section, key) is { } value ? value.Equals("True", StringComparison.OrdinalIgnoreCase) : fallback,
+            on => ModPackMessages.ShowIfFailed(_dolphin.Set(file, section, key, on ? "True" : "False"))
+        );
+
+    /// <summary>What plays well on most PCs, with the picture as sharp as the screen can show.</summary>
+    private void UseRecommended()
+    {
+        var height = TopLevel.GetTopLevel(this)?.Screens?.Primary?.Bounds.Height ?? 1080;
+        // Dolphin's 2x is 720p, 3x 1080p, 4x 1440p and 6x 4K.
+        var resolution = height switch
+        {
+            <= 800 => 2,
+            <= 1200 => 3,
+            <= 1600 => 4,
+            _ => 6,
+        };
+        ResolutionDropdown.SelectedIndex = resolution - 1;
+        VSyncButton.IsChecked = false;
+        RendererDropdown.SelectedItem = RendererLabel(SettingValues.GFXRenderers.Keys.First());
+        (string File, string Section, string Key, string Value)[] values =
+        [
+            ("Dolphin.ini", "Display", "Fullscreen", "True"),
+            ("Dolphin.ini", "Core", "CPUThread", "True"),
+            ("GFX.ini", "Settings", "ShaderCompilationMode", "2"),
+            ("GFX.ini", "Settings", "WaitForShadersBeforeStarting", "True"),
+            ("GFX.ini", "Settings", "MSAA", "0x00000002"),
+            ("GFX.ini", "Settings", "SSAA", "False"),
+        ];
+        foreach (var (file, section, key, value) in values)
+        {
+            var saved = _dolphin.Set(file, section, key, value);
+            ModPackMessages.ShowIfFailed(saved);
+            if (saved.IsFailure)
+                break;
+        }
+        BuildAdvanced();
     }
 
     private void ClickForceWiimote(object? sender, RoutedEventArgs e)
@@ -65,7 +200,6 @@ public partial class VideoSettings : UserControl
     {
         // Load settings that are enabled for editing
         VSyncButton.IsChecked = SettingsService.Get<bool>(SettingsService.VSYNC);
-        RecommendedButton.IsChecked = SettingsService.Get<bool>(SettingsService.RECOMMENDED_SETTINGS);
         ShowFPSButton.IsChecked = SettingsService.Get<bool>(SettingsService.SHOW_FPS);
         DisableForce.IsChecked = SettingsService.Get<bool>(SettingsService.FORCE_WIIMOTE);
         LaunchWithDolphin.IsChecked = SettingsService.Get<bool>(SettingsService.LAUNCH_WITH_DOLPHIN);
@@ -102,22 +236,6 @@ public partial class VideoSettings : UserControl
     private void VSync_OnClick(object? sender, RoutedEventArgs e)
     {
         SettingsEditing.Set(SettingsService, SettingsService.VSYNC, VSyncButton.IsChecked == true);
-    }
-
-    private void Recommended_OnClick(object? sender, RoutedEventArgs e)
-    {
-        if (!SettingsEditing.Set(SettingsService, SettingsService.RECOMMENDED_SETTINGS, RecommendedButton.IsChecked == true))
-        {
-            RecommendedButton.IsCheckedChanged -= Recommended_OnClick;
-            try
-            {
-                RecommendedButton.IsChecked = SettingsService.Get<bool>(SettingsService.RECOMMENDED_SETTINGS);
-            }
-            finally
-            {
-                RecommendedButton.IsCheckedChanged += Recommended_OnClick;
-            }
-        }
     }
 
     private void ShowFPS_OnClick(object? sender, RoutedEventArgs e)

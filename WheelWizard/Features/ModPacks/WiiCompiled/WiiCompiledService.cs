@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.IO.Abstractions;
+using WheelWizard.Emulators;
 using WheelWizard.ModPacks.MyStuff;
 using WheelWizard.Settings;
 using WheelWizard.Shared.Platform;
@@ -47,7 +48,8 @@ public sealed class WiiCompiledService(
     IWiiCompiledBuilder builder,
     IWiiCompiledSaveSync saveSync,
     IModPackLibrary library,
-    IMyStuffService myStuff
+    IMyStuffService myStuff,
+    IWiiCompiledOptions options
 ) : IWiiCompiledService
 {
     public bool IsAvailable => environment.IsWindows;
@@ -100,6 +102,7 @@ public sealed class WiiCompiledService(
         return TryCatch(() =>
         {
             saveSync.Sync(modId, game);
+            options.Apply(modId, game);
             var start = new System.Diagnostics.ProcessStartInfo
             {
                 FileName = game,
