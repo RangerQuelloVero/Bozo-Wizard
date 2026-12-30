@@ -1,5 +1,8 @@
 Beta, for testing. Windows 10 and 11, 64 bit.
 
+**New in 0.7.1**
+- **Mods are updated first:** Play, Compile and joining a room check for a new version of the mod and install it before going on.
+
 **New in 0.7**
 - **Dolphin settings:** recommended settings in one click, advanced options, and an Xbox controller mapped to the GameCube controller.
 - **WiiCompiled settings:** a new page to set resolution, graphics API, display mode, volumes and more for all mods.
@@ -48,6 +51,9 @@ report its problems to the Wheel Wizard team.
 ---
 
 Beta, per fare prove. Windows 10 e 11, 64 bit.
+
+**Novità della 0.7.1**
+- **Prima l'aggiornamento:** Gioca, Compila e l'ingresso in una stanza controllano se la mod ha una versione nuova e la installano prima di continuare.
 
 **Novità della 0.7**
 - **Impostazioni Dolphin:** impostazioni consigliate con un clic, opzioni avanzate e controller Xbox mappato come controller GameCube.

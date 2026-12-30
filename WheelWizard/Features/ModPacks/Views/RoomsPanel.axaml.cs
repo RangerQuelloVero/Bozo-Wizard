@@ -6,6 +6,7 @@ using Avalonia.Threading;
 using WheelWizard.DolphinInstaller;
 using WheelWizard.ModPacks.Domain;
 using WheelWizard.ModPacks.Friends;
+using WheelWizard.ModPacks.Native;
 using WheelWizard.ModPacks.Online;
 using WheelWizard.Shared.Polling;
 using WheelWizard.WiiManagement.GameLicense;
@@ -20,6 +21,7 @@ public partial class RoomsPanel : UserControl, IPollingListener
 {
     private readonly IModPackLibrary _library;
     private readonly IModPackLaunchService _launch;
+    private readonly INativeModService _native;
     private readonly IDolphinOnDemand _dolphin;
     private readonly OnlineStatusService _status;
     private IReadOnlyList<ModPack> _packs = [];
@@ -54,6 +56,7 @@ public partial class RoomsPanel : UserControl, IPollingListener
     public RoomsPanel(
         IModPackLibrary library,
         IModPackLaunchService launch,
+        INativeModService native,
         OnlineStatusService status,
         IDolphinOnDemand dolphin,
         IFriendList friends,
@@ -65,6 +68,7 @@ public partial class RoomsPanel : UserControl, IPollingListener
         _library = library;
         _dolphin = dolphin;
         _launch = launch;
+        _native = native;
         _status = status;
         // Dolphin does not tell when it closes.
         _runningTimer = new(TimeSpan.FromSeconds(1), DispatcherPriority.Background, (_, _) => UpdateCanStart());
@@ -213,7 +217,15 @@ public partial class RoomsPanel : UserControl, IPollingListener
         UpdateCanStart();
         try
         {
-            ModPackMessages.ShowIfFailed(await _launch.LaunchAsync(pack, roomHostId));
+            // Joining with an older version than the others have would not work.
+            var updated = await _native.UpdateAsync(pack);
+            ModPackMessages.ShowIfFailed(updated);
+            if (updated.IsSuccess)
+                ModPackMessages.ShowIfFailed(await _launch.LaunchAsync(updated.Value, roomHostId));
+        }
+        catch (OperationCanceledException)
+        {
+            // Cancelled on the page of the mod, so there is nothing to explain.
         }
         finally
         {

@@ -43,6 +43,7 @@ public partial class ModPacksPage : UserControl, IFullBleedPage
     // Looking at every file of the mod is too much to do every second.
     private bool _isBuildOutdated;
     private bool _wasBuilding;
+    private bool _isUpdating;
     private readonly ILicenseSync _licenses;
     private readonly IQuickOnline _quickOnline;
 
@@ -463,10 +464,20 @@ public partial class ModPacksPage : UserControl, IFullBleedPage
             await InstallAsync();
             return;
         }
+        // Read before the button changes for the check below.
+        var needsBuild = PlayButton.State is PlayState.Compilable or PlayState.Updatable;
+        // A newer version of the mod comes first, so that neither the game nor the build is made of an old one.
+        if (await UpdateModAsync(pack) is not { } current)
+            return;
+        if (!ReferenceEquals(current, pack))
+        {
+            pack = current;
+            needsBuild |= IsWiiCompiled && await Task.Run(() => _builder.IsOutdated(current));
+        }
         if (IsWiiCompiled)
         {
             // Not while it is being made: that takes long, and the page can be used meanwhile.
-            if (PlayButton.State is PlayState.Compilable or PlayState.Updatable)
+            if (needsBuild)
                 await BuildAsync(pack);
             else
             {
@@ -479,6 +490,41 @@ public partial class ModPacksPage : UserControl, IFullBleedPage
             return;
         }
         await LaunchInDolphinAsync(pack.Id, () => _launch.LaunchAsync(pack));
+    }
+
+    /// <summary>The pack to go on with, or null when this is not the moment to.</summary>
+    private async Task<ModPack?> UpdateModAsync(ModPack pack)
+    {
+        if (_isUpdating)
+            return null;
+        _isUpdating = true;
+        _startingId = pack.Id;
+        OperationResult<ModPack> updated;
+        try
+        {
+            var updating = _native.UpdateAsync(pack);
+            UpdatePlayState();
+            updated = await updating;
+        }
+        catch (OperationCanceledException)
+        {
+            Reload(SelectedItem?.Id);
+            return null;
+        }
+        finally
+        {
+            _isUpdating = false;
+            _startingId = null;
+            UpdatePlayState();
+        }
+        ModPackMessages.ShowIfFailed(updated);
+        if (updated.IsFailure)
+            return null;
+        if (ReferenceEquals(updated.Value, pack))
+            return pack;
+        Reload(SelectedItem?.Id);
+        // Another mod may be in front by now; starting this one then would surprise.
+        return Selected?.Id == updated.Value.Id ? Selected : null;
     }
 
     private Task LaunchInDolphinAsync(string id, Func<Task<OperationResult>> launch) =>
