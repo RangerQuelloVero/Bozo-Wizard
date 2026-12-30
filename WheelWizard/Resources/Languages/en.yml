@@ -415,6 +415,7 @@ en:
       hns_plus_credit: "Fork of CLF78's mod, reimagined by NitroFox"
       hns_plus: "Hide and seek in Mario Kart Wii. An unofficial fork of HideNSeek, maintained independently, with online play on the BOZO WFC server."
       retro_rewind: "Every retro track from Super Mario Kart to Mario Kart 7, more from later games and many original ones, with its own online server."
+      unhinged_gp: "20 lap races, random events and new items, on MelgMKW’s Pulsar engine. A test version. Online with the European (PAL) game only, on the BOZO WFC server: it needs a license never used on another server."
     original:
       title: "Original game"
       note: "The game as it is, without mods, with its own save. Offline only."
@@ -498,6 +499,7 @@ en:
     dolphin_first: "Dolphin gets installed first."
     wiicompiled:
       already_made: "I already have it"
+      dolphin_only: "The installed version of this mod only works with Dolphin."
       build: "Compile"
       build_note: "Makes a program for this PC. %{download} MB to download, %{space} GB of disk, and it takes a while."
       build_again_note: "Makes a program for this PC. Nothing left to download."

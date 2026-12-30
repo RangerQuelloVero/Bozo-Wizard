@@ -61,6 +61,11 @@ public sealed record ModPackAbout(string? Authors, string? Description, IReadOnl
                     new("GitHub", "https://github.com/Retro-Rewind-Team/Pulsar"),
                 ]
             ),
+            "unhingedgp" => new(
+                "RangerQuelloVero",
+                t("mod_packs.about.unhinged_gp"),
+                [new("GitHub", "https://github.com/RangerQuelloVero/unhinged-gp"), new("Pulsar", "https://github.com/MelgMKW/Pulsar")]
+            ),
             _ => item.Pack is { } pack ? Read(fileSystem, fileSystem.Path.Combine(pack.RootFolderPath, FileName)) : null,
         };
 

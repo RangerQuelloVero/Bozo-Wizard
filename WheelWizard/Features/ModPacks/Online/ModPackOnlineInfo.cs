@@ -23,7 +23,15 @@ public sealed record ModPackOnlineInfo(
         ["hns"] = new((string?)null),
         ["hns-plus"] = new((string?)null, Server: WfcServer.Bozo),
         ["retrorewind6"] = new((string?)null, Server: WfcServer.RetroWfc),
+        // PAL only, on the server of HNS Plus with a region of its own.
+        ["unhingedgp"] = new("5721", Server: WfcServer.Bozo),
     };
 
     public static ModPackOnlineInfo? For(ModPack pack) => Known.GetValueOrDefault(pack.Id);
+
+    /// <summary>A region such as "vs_5721" ends with the number of the mod it is played with.</summary>
+    public bool HasRegionOf(OnlineRoom room) => Region != null && room.Region?.EndsWith($"_{Region}", StringComparison.Ordinal) == true;
+
+    /// <summary>Whether a room is that of a mod with its own region there, and so of no mod without one.</summary>
+    public static bool IsClaimed(OnlineRoom room) => Known.Values.Any(mod => mod.Server == room.Server && mod.HasRegionOf(room));
 }

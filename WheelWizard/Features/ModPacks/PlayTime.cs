@@ -89,7 +89,7 @@ public sealed class PlayTime(
     private string Title(string id) =>
         id == ModPackItem.OriginalId
             ? t("mod_packs.original.title")
-            : library.GetPacks().FirstOrDefault(pack => pack.Id == id)?.Title ?? NativeMod.Find(id)?.Title ?? id;
+            : NativeMod.Find(id)?.Title ?? library.GetPacks().FirstOrDefault(pack => pack.Id == id)?.Title ?? id;
 
     private Stored Read()
     {

@@ -5,7 +5,10 @@ namespace WheelWizard.ModPacks.Native;
 /// <paramref name="UpdateServer"/>, from the server its team updates it through. <paramref name="Id"/> is the name
 /// of its XML file in lower case, as for any other mod. A mod with <paramref name="HasOwnServer"/> does not play on
 /// WiiLink, and refuses licenses that did. One with a <paramref name="BuildFeedUrl"/> has a WiiCompiled version made by
-/// its author, which plays online with those on Dolphin: the feed says which package compiles it.
+/// its author, which plays online with those on Dolphin: the feed says which package compiles it. One with
+/// <paramref name="BuildPackageOf"/> another mod is compiled with that mod's package, from the
+/// <paramref name="PcCodePath"/> in its own files; a release without that file only runs on Dolphin. An <paramref name="AssetName"/> may have one
+/// <c>*</c>, where its author writes the version.
 /// </summary>
 public sealed record NativeMod(
     string Id,
@@ -16,7 +19,9 @@ public sealed record NativeMod(
     bool HasOwnServer = false,
     string? BuildFeedUrl = null,
     string? UpdateServer = null,
-    string? AlwaysOnOption = null
+    string? AlwaysOnOption = null,
+    string? BuildPackageOf = null,
+    string? PcCodePath = null
 )
 {
     /// <summary>In the order the launcher shows them.</summary>
@@ -42,15 +47,37 @@ public sealed record NativeMod(
             UpdateServer: "https://update.rwfc.net/RetroRewind/",
             AlwaysOnOption: "Pack"
         ),
+        // Plays on the server of HNS Plus, in rooms of its own. WiiCompiled stops at its code for Dolphin.
+        new(
+            "unhingedgp",
+            "Unhinged GP",
+            "RangerQuelloVero",
+            "unhinged-gp",
+            "UnhingedGP-*.zip",
+            HasOwnServer: true,
+            AlwaysOnOption: "Pack",
+            BuildPackageOf: "hns-plus",
+            PcCodePath: "UnhingedGP/Binaries-PC/Code.pul"
+        ),
     ];
+
+    /// <summary>What the download is saved as.</summary>
+    public string FileName => AssetName.Replace("*", "latest");
+
+    public bool IsAsset(string name) =>
+        AssetName.Split('*') is [var start, var end]
+            ? name.Length >= start.Length + end.Length
+                && name.StartsWith(start, StringComparison.Ordinal)
+                && name.EndsWith(end, StringComparison.Ordinal)
+            : name == AssetName;
 
     public static NativeMod? Find(string id) => All.FirstOrDefault(mod => mod.Id.Equals(id, StringComparison.OrdinalIgnoreCase));
 }
 
-/// <param name="Tag">The release's tag on GitHub, such as "hns-209.1".</param>
+/// <param name="Tag">The release's tag on GitHub, such as "hns-209.1" or "ugp-v0.1.0".</param>
 public sealed record NativeModRelease(string Tag, string Url, long Size, string Sha256)
 {
     public string Version => VersionOf(Tag);
 
-    public static string VersionOf(string tag) => tag[(tag.LastIndexOf('-') + 1)..];
+    public static string VersionOf(string tag) => tag[(tag.LastIndexOf('-') + 1)..].TrimStart('v');
 }

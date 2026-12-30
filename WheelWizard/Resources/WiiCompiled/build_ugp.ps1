@@ -1,0 +1,92 @@
+# Makes the WiiCompiled version of Unhinged GP with the build package of HNS Plus, which plays online on the same
+# server. The package's own Install.ps1 is for its mod, so this puts Unhinged GP where that one would be.
+param(
+    [Parameter(Mandatory)][string]$Package, # the unpacked HNS-Plus folder of the package
+    [Parameter(Mandatory)][string]$Mod, # the folder Unhinged GP is installed in
+    [Parameter(Mandatory)][string]$Disc
+)
+$ErrorActionPreference = 'Stop'
+Set-Location -LiteralPath $Package
+[Environment]::CurrentDirectory = $Package
+
+function Get-Sha256([string]$path) {
+    $algorithm = [System.Security.Cryptography.SHA256]::Create()
+    try {
+        $stream = [System.IO.File]::OpenRead($path)
+        try { return [BitConverter]::ToString($algorithm.ComputeHash($stream)).Replace('-', '') }
+        finally { $stream.Dispose() }
+    } finally { $algorithm.Dispose() }
+}
+
+if (!(Test-Path Assets/DATA/sys/main.dol) -and !(Test-Path Assets/DATA/DATA/sys/main.dol)) {
+    Write-Host 'Extracting the game locally...'
+    & "$Package\wit\wit.exe" extract "$Disc" "$Package\Assets\DATA" --psel DATA
+    if ($LASTEXITCODE) { throw 'WIT could not extract the game.' }
+}
+$data = 'Assets/DATA'
+if (Test-Path Assets/DATA/DATA/sys/main.dol) { $data = 'Assets/DATA/DATA' }
+foreach ($file in 'sys/main.dol', 'files/rel/StaticR.rel') {
+    if (!(Select-String -Quiet -SimpleMatch (Get-Sha256 "$Package/$data/$file") projects/mkwii/hns.yml)) {
+        throw 'This disc does not match the clean PAL RMCP01 build.'
+    }
+    Copy-Item "$data/$file" Assets -Force
+}
+
+# The package calls its mod "hns", so Unhinged GP goes under that name.
+$root = Join-Path $Package 'build\hns\hns'
+if (Test-Path -LiteralPath $root) { Remove-Item -LiteralPath $root -Recurse -Force }
+foreach ($folder in 'Binaries', 'Assets', 'Tracks') { New-Item -ItemType Directory -Force (Join-Path $root $folder) | Out-Null }
+$pack = Join-Path $Mod 'UnhingedGP'
+foreach ($folder in 'Binaries', 'Assets', 'Tracks') {
+    $source = Join-Path $pack $folder
+    if (Test-Path -LiteralPath $source) {
+        Get-ChildItem -LiteralPath $source -File | Copy-Item -Destination (Join-Path $root $folder) -Force
+    }
+}
+# Its code for a PC takes the place of the one for Dolphin.
+foreach ($destination in (Join-Path $root 'Binaries\Code.pul'), (Join-Path $Package 'build\hns\Code.pul')) {
+    Copy-Item -LiteralPath (Join-Path $pack 'Binaries-PC\Code.pul') -Destination $destination -Force
+}
+# Extra entry points of HNS Plus's code, which mean nothing here.
+[IO.File]::WriteAllText((Join-Path $Package 'build\hns\callbacks.txt'), '')
+[IO.File]::WriteAllText((Join-Path $root 'hns.xml'), @'
+<wiidisc version="1">
+  <id game="RMCP" />
+  <options>
+    <section name="HNS Plus">
+      <option name="HNS Plus">
+        <choice name="Enabled">
+          <patch id="hns" />
+        </choice>
+      </option>
+      <option name="My Stuff" default="1">
+        <choice name="Disabled" />
+      </option>
+    </section>
+  </options>
+  <patch id="hns">
+    <folder external="/hns/Binaries" disc="/Binaries" create="true" />
+    <folder external="/hns/Tracks" disc="/Race/Course" create="true" />
+    <folder external="/hns/Assets" disc="/" create="true" />
+  </patch>
+</wiidisc>
+'@)
+
+# What an earlier version of the mod left next to the program.
+if (Test-Path -LiteralPath "$Package\build-win\hns") { Remove-Item -LiteralPath "$Package\build-win\hns" -Recurse -Force }
+# The package starts one job for each 640 MB of free memory, which is often a single one. Windows gives up memory
+# from other programs when asked, so there are always at least four, as for the other mods the launcher compiles.
+$parallelism = "$Package\BuildParallelism.ps1"
+[IO.File]::WriteAllText($parallelism, [IO.File]::ReadAllText($parallelism).Replace('[math]::Max(0L,($AvailableMiB - 2048))', '[math]::Max(2560L,($AvailableMiB - 2048))'))
+$env:Path = "$env:SystemRoot\System32;$env:SystemRoot;$env:SystemRoot\System32\WindowsPowerShell\v1.0"
+& ./resume-hns.ps1
+if ($LASTEXITCODE -or !(Test-Path "$Package\build-win\HNS-Plus.exe")) { throw 'Build failed. Check the most recent log.' }
+# A name of its own, so it is not taken for HNS Plus while it runs.
+Move-Item -LiteralPath "$Package\build-win\HNS-Plus.exe" -Destination "$Package\build-win\UnhingedGP.exe" -Force
+
+New-Item -ItemType File -Path "$Package\build-win\portable.txt" -Force | Out-Null
+New-Item -ItemType Directory -Path "$Package\build-win\UserData" -Force | Out-Null
+if (!(Test-Path "$Package\build-win\UserData\Config.toml")) {
+    "[paths]`ndvd_root = `"../../$data`"`nretro_rewind_root = `"../hns`"`n`n[video]`nwindow_width = 854`nwindow_height = 480" |
+        Set-Content "$Package\build-win\UserData\Config.toml" -Encoding ASCII
+}

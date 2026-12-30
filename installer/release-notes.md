@@ -1,5 +1,9 @@
 Beta, for testing. Windows 10 and 11, 64 bit.
 
+**New in 0.5**
+- **Unhinged GP:** a new mod tab. 20 lap races, random events and new items; online on the European game, on the BOZO WFC server, with a license never used on another server. It is a beta.
+- It plays with Dolphin or compiled with WiiCompiled, using the build package of HNS Plus.
+
 **New in 0.4**
 - **Dark theme:** turn it on in Settings, Appearance. It applies after a restart, which the launcher offers to do.
 - **Open host:** in Retro Rewind rooms, an open padlock marks the players who have Open Host on.
@@ -27,6 +31,10 @@ report its problems to the Wheel Wizard team.
 ---
 
 Beta, per fare prove. Windows 10 e 11, 64 bit.
+
+**Novità della 0.5**
+- **Unhinged GP:** una nuova scheda. Gare da 20 giri, eventi casuali e oggetti nuovi; online con il gioco europeo, sul server BOZO WFC, con una patente mai usata su un altro server. È una beta.
+- Si gioca con Dolphin oppure compilata con WiiCompiled, usando il pacchetto di compilazione di HNS Plus.
 
 **Novità della 0.4**
 - **Tema scuro:** si attiva in Impostazioni, Aspetto. Si applica al riavvio, che il launcher propone di fare.

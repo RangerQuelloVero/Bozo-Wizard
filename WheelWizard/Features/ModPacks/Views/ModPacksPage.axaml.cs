@@ -164,14 +164,23 @@ public partial class ModPacksPage : UserControl, IFullBleedPage
         }
     }
 
-    private bool IsWiiCompiled => SelectedItem?.Pack != null && _wiiCompiled.IsChosen;
+    /// <summary>Its installed release has no code for a PC.</summary>
+    private bool IsDolphinOnly =>
+        SelectedItem is { Native.PcCodePath: { } code, Pack: { } pack } && !File.Exists(Path.Combine(pack.RootFolderPath, code));
+
+    private bool IsWiiCompiled => SelectedItem?.Pack != null && !IsDolphinOnly && _wiiCompiled.IsChosen;
 
     private void UpdatePlayer()
     {
         if (SelectedItem is not { } item)
             return;
-        WiiCompiledChoice.IsEnabled = item.Pack != null && _wiiCompiled.IsAvailable;
-        ToolTip.SetTip(WiiCompiledArea, _wiiCompiled.IsAvailable ? null : t("mod_packs.wiicompiled.unavailable"));
+        WiiCompiledChoice.IsEnabled = item.Pack != null && !IsDolphinOnly && _wiiCompiled.IsAvailable;
+        ToolTip.SetTip(
+            WiiCompiledArea,
+            IsDolphinOnly ? t("mod_packs.wiicompiled.dolphin_only")
+                : _wiiCompiled.IsAvailable ? null
+                : t("mod_packs.wiicompiled.unavailable")
+        );
         _isShowingPlayer = true;
         WiiCompiledChoice.IsChecked = IsWiiCompiled;
         DolphinChoice.IsChecked = !IsWiiCompiled;
@@ -362,7 +371,9 @@ public partial class ModPacksPage : UserControl, IFullBleedPage
                     WiiCompiledGame.For(item.Id) switch
                     {
                         { IsOfficial: true } => "mod_packs.wiicompiled.note_online_official",
-                        { Author: not null } => "mod_packs.wiicompiled.note_online",
+                        // Only the program HNS Plus itself makes keeps races to rooms.
+                        { Author.BuildPackageOf: null } => "mod_packs.wiicompiled.note_online",
+                        { Author: not null } => "mod_packs.wiicompiled.note_online_official",
                         _ => "mod_packs.wiicompiled.note",
                     }
                 )
