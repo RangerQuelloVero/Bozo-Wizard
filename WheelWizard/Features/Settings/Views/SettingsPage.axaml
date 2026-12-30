@@ -37,6 +37,8 @@
                               Text="{loc:T category.appearance}" />
                 <components:SegmentOption HorizontalContentAlignment="Left" Padding="10,12" Tag="UpdatesSettings"
                               Text="{loc:T category.updates}" />
+                <components:SegmentOption HorizontalContentAlignment="Left" Padding="10,12" Tag="StorageSettings"
+                              Text="{loc:T category.storage}" />
                 <components:SegmentOption HorizontalContentAlignment="Left" Padding="10,12" Tag="UninstallSettings"
                               Text="{loc:T category.uninstall}" />
                 <components:SegmentOption HorizontalContentAlignment="Left" Padding="10,12" Tag="AppInfo"

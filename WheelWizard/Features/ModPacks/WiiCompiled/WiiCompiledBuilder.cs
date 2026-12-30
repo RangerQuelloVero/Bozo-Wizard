@@ -59,6 +59,9 @@ public interface IWiiCompiledBuilder
 
     /// <summary>Deletes everything it made and downloaded. The saves that are kept are used again by the next build.</summary>
     OperationResult RemoveAll(bool keepSaves);
+
+    /// <summary>Deletes the program of one mod. Its save and options stay for the next time it is made.</summary>
+    OperationResult Remove(string modId);
 }
 
 public sealed partial class WiiCompiledBuilder(
@@ -456,6 +459,21 @@ public sealed partial class WiiCompiledBuilder(
                 files.File.Delete(file);
             if (files.Directory.GetDirectories(RootFolder).Length == 0)
                 files.Directory.Delete(RootFolder);
+        });
+    }
+
+    public OperationResult Remove(string modId)
+    {
+        using var lease = operationGate.TryEnter();
+        if (Running != null || lease == null)
+            return Fail(t("mod_packs.wiicompiled.busy"));
+        return TryCatch(() =>
+        {
+            files.DeleteFolder(PackCopy(modId));
+            if (!files.Directory.Exists(SourceFolder(modId)))
+                return;
+            ResetSource(modId);
+            files.DeleteFolder(SourceFolder(modId));
         });
     }
 

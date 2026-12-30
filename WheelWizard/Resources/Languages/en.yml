@@ -123,6 +123,7 @@ en:
     vr_full: Versus Rating
     wins: Wins
   category:
+    storage: "Storage"
     updates: "Updates"
     uninstall: "Uninstall"
     about: About
@@ -906,6 +907,40 @@ en:
     installing: "Installing..."
     damaged: "The download is not what was published. Nothing was changed, try again later."
     declined: "Windows was not allowed to update. Nothing was changed."
+  storage:
+    intro: "What Bozo Wizard keeps on this PC. Click a bar to see what is in it and remove what you do not need."
+    measuring: "Counting..."
+    failed: "Could not read every folder. Try again."
+    refresh: "Count again"
+    total: "%{size} in %{files} files"
+    by_mod: "By mod"
+    shared: "Shared by all mods"
+    none: "No mods yet."
+    removed: "%{title} (removed)"
+    use: "%{size}  ·  files: %{files}"
+    remove: "Remove selected"
+    remove_size: "Remove selected (%{size})"
+    question: "Remove from %{title}?"
+    again: "You can get these again later."
+    saves_warning: "You also chose the saves: licenses and progress are deleted and cannot be recovered."
+    my_stuff: "My Stuff"
+    used_in: "used in: %{mods}"
+    unused: "not used by any mod"
+    copies: "Copies in %{title}"
+    copies_note: "Takes everything out of the My Stuff of this mod, also files you put there by hand. Downloads stay."
+    copies_warning: "Files you put in My Stuff by hand are deleted too and cannot be recovered."
+    part:
+      mod: "Mod"
+      mod_note: "The mod itself and its options. Also removes what was added to it from My Stuff."
+      wiicompiled: "Compiled game (WiiCompiled)"
+      wiicompiled_note: "Can be compiled again."
+      saves: "Saves"
+      saves_note: "Licenses and progress. Cannot be recovered."
+      tools: "WiiCompiled tools"
+      tools_note: "Downloaded again at the next build. What compiled games need stays."
+      dolphin: "Dolphin"
+      dolphin_note: "The one the launcher downloaded."
+      dolphin_used: "In use: remove it from the Uninstall page."
   uninstall:
     intro: "Choose how much to remove. Your game and a Dolphin you installed yourself are never touched."
     keep_saves: "Keep my saves and Miis"

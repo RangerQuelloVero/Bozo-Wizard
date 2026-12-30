@@ -14,6 +14,7 @@ using WheelWizard.MiiImages;
 using WheelWizard.ModPacks;
 using WheelWizard.Onboarding;
 using WheelWizard.Settings;
+using WheelWizard.Storage;
 using WheelWizard.Uninstall;
 using WheelWizard.Views.Shell;
 using WheelWizard.WiiManagement;
@@ -44,6 +45,7 @@ public static class SetupExtensions
         services.AddModPacks();
         services.AddOnboarding();
         services.AddUninstall();
+        services.AddSingleton<IStorageService, StorageService>();
         services.AddPresentation();
     }
 }
