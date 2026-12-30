@@ -34,6 +34,9 @@ public sealed partial class WiiCompiledBuilder
             .Select(mod => mod.Id)
             .ToArray();
 
+    // Goes up when the script for a borrowed package makes another program from the same files, so it is built again.
+    private const string BorrowedRecipe = " r2";
+
     // Releases that differ after the dot play with each other, as the author's own launcher assumes.
     private bool IsAuthorBuildOutdated(ModPack pack)
     {
@@ -43,7 +46,7 @@ public sealed partial class WiiCompiledBuilder
         var installed = NativeModRelease.VersionOf(files.File.ReadAllText(release).Trim());
         // What was compiled is the mod itself, so any other version of it needs another program.
         if (WiiCompiledGame.For(pack.Id).Author!.BuildPackageOf != null)
-            return installed != files.File.ReadAllText(BuiltFile(pack.Id)).Trim();
+            return installed + BorrowedRecipe != files.File.ReadAllText(BuiltFile(pack.Id)).Trim();
         // A mod for Dolphin that is behind needs its own update, not another program.
         return Major(installed) > Major(files.File.ReadAllText(BuiltFile(pack.Id)).Trim());
 
@@ -106,7 +109,7 @@ public sealed partial class WiiCompiledBuilder
         var script = files.Path.Combine(RootFolder, BorrowedScript);
         files.File.WriteAllText(script, ReadScript(BorrowedScript));
         var release = files.File.ReadAllText(files.Path.Combine(pack.RootFolderPath, NativeModService.ReleaseFileName));
-        return await CompileByAuthorAsync(pack, game, NativeModRelease.VersionOf(release.Trim()), script, token);
+        return await CompileByAuthorAsync(pack, game, NativeModRelease.VersionOf(release.Trim()) + BorrowedRecipe, script, token);
     }
 
     private async Task<OperationResult<AuthorPackage>> ReadFeedAsync(NativeMod mod, CancellationToken token)

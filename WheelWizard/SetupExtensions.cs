@@ -5,6 +5,7 @@ using WheelWizard.Branding;
 using WheelWizard.CustomCharacters;
 using WheelWizard.DiscImages;
 using WheelWizard.DolphinInstaller;
+using WheelWizard.Emulators;
 using WheelWizard.GameBanana;
 using WheelWizard.GitHub;
 using WheelWizard.Launching;
@@ -33,6 +34,7 @@ public static class SetupExtensions
         services.AddDolphinInstaller();
         services.AddLocalization();
         services.AddSettings();
+        services.AddEmulators();
         services.AddCustomCharacters();
         services.AddAutoUpdating();
         services.AddBranding();

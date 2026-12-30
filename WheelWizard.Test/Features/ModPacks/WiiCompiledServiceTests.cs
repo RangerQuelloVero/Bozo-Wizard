@@ -36,7 +36,8 @@ public sealed class WiiCompiledServiceTests
             _builder,
             _saveSync,
             library,
-            Substitute.For<WheelWizard.ModPacks.MyStuff.IMyStuffService>()
+            Substitute.For<WheelWizard.ModPacks.MyStuff.IMyStuffService>(),
+            Substitute.For<WheelWizard.Emulators.IWiiCompiledOptions>()
         );
         _files.Directory.CreateDirectory("/games/play-fkw");
         _files.File.WriteAllText(Game, "");

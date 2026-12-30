@@ -81,6 +81,25 @@ foreach ($destination in (Join-Path $root 'Binaries\Code.pul'), (Join-Path $Pack
 
 # What an earlier version of the mod left next to the program.
 if (Test-Path -LiteralPath "$Package\build-win\hns") { Remove-Item -LiteralPath "$Package\build-win\hns" -Recurse -Force }
+# The program carries the name of the mod it runs, not of the one the package was made for. Only what differs is
+# written, so that building again compiles no more than it has to.
+function Set-Text([string]$path, [string]$old, [string]$new) {
+    $text = [IO.File]::ReadAllText($path)
+    if ($text.Contains($old)) { [IO.File]::WriteAllText($path, $text.Replace($old, $new)) }
+    elseif (!$text.Contains($new)) { throw "The package is not the expected one: $path" }
+}
+Set-Text "$Package\runtime\src\product\retro_rewind_product.cpp" '"HNS Plus"' '"Unhinged GP"'
+Set-Text "$Package\runtime\include\hns_taskbar.h" 'L"HNS Plus"' 'L"Unhinged GP"'
+Set-Text "$Package\runtime\include\hns_taskbar.h" 'HNSPlus.WiiCompiled.Game' 'UnhingedGP.WiiCompiled.Game'
+# Unhinged GP has no icon of its own yet, so it gets the one of WiiCompiled.
+$resources = "$Package\runtime\resources"
+foreach ($icon in 'HNS.ico', 'RetroRewind.ico') {
+    if ((Get-Sha256 "$resources\$icon") -ne (Get-Sha256 "$resources\WiiCompiled.ico")) {
+        Copy-Item -LiteralPath "$resources\WiiCompiled.ico" -Destination "$resources\$icon" -Force
+        # The compiler of resources looks at the date of this file, not of the icon.
+        (Get-Item -LiteralPath "$resources\RetroRewind.rc").LastWriteTime = Get-Date
+    }
+}
 # The package starts one job for each 640 MB of free memory, which is often a single one. Windows gives up memory
 # from other programs when asked, so there are always at least four, as for the other mods the launcher compiles.
 $parallelism = "$Package\BuildParallelism.ps1"
@@ -99,6 +118,7 @@ $env:Path = "$env:SystemRoot\System32;$env:SystemRoot;$env:SystemRoot\System32\W
 if ($LASTEXITCODE -or !(Test-Path "$Package\build-win\HNS-Plus.exe")) { throw 'Build failed. Check the most recent log.' }
 # A name of its own, so it is not taken for HNS Plus while it runs.
 Move-Item -LiteralPath "$Package\build-win\HNS-Plus.exe" -Destination "$Package\build-win\UnhingedGP.exe" -Force
+Copy-Item -LiteralPath "$resources\HNS.ico" -Destination "$Package\build-win\HNSPlusGame.ico" -Force
 
 New-Item -ItemType File -Path "$Package\build-win\portable.txt" -Force | Out-Null
 New-Item -ItemType Directory -Path "$Package\build-win\UserData" -Force | Out-Null

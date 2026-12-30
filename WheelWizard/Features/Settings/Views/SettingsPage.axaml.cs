@@ -30,6 +30,8 @@ public partial class SettingsPage : UserControl
         VersionInfoSidebar.Content = Pages.Create<SettingsVersionInfo>();
 
         DevButton.IsVisible = DevelopmentMode.IsEnabled;
+        // WiiCompiled only makes programs for Windows.
+        WiiCompiledOption.IsVisible = OperatingSystem.IsWindows();
 
         var initialSettingsPage = Pages.Create(initialPage ?? typeof(WhWzSettings));
         SettingsContent.Content = initialSettingsPage;
