@@ -1,5 +1,8 @@
 Beta, for testing. Windows 10 and 11, 64 bit.
 
+**New in 0.8.4**
+- **Go straight online** can now be ticked for Unhinged GP too, as for HNS Plus and Retro Rewind. Start the game once first.
+
 **New in 0.8.3**
 - **Skin sharing** of HNS Plus has its switch in the mod's My Stuff page.
 
@@ -68,6 +71,9 @@ report its problems to the Wheel Wizard team.
 ---
 
 Beta, per fare prove. Windows 10 e 11, 64 bit.
+
+**Novità della 0.8.4**
+- La spunta **Entra subito online** c’è anche per Unhinged GP, come per HNS Plus e Retro Rewind. Prima avvia il gioco almeno una volta.
 
 **Novità della 0.8.3**
 - La **condivisione skin** di HNS Plus si attiva o disattiva dalla pagina My Stuff della mod.

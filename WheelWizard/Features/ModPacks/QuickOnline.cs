@@ -13,7 +13,7 @@ using WheelWizard.WiiManagement.GameLicense;
 namespace WheelWizard.ModPacks;
 
 /// <summary>
-/// HNS Plus and Retro Rewind can start with a license already chosen and go online on their own. That is a setting of
+/// HNS Plus, Retro Rewind and Unhinged GP can start with a license already chosen and go online on their own. That is a setting of
 /// theirs, which this writes before the game starts, and puts back once the player no longer wants it.
 /// </summary>
 public interface IQuickOnline
@@ -43,8 +43,9 @@ public sealed class QuickOnline(
 {
     private const string HnsPlus = "hns-plus";
     private const string RetroRewind = "retrorewind6";
+    private const string UnhingedGp = "unhingedgp";
 
-    // Both only play online with the European game.
+    // All only play online with the European game.
     private const MarioKartWiiEnums.Regions Region = MarioKartWiiEnums.Regions.Europe;
 
     /// <summary>The license the game starts with, from 1, or 0 to ask; and whether it then goes online.</summary>
@@ -66,7 +67,7 @@ public sealed class QuickOnline(
 
     private string StateFile => fileSystem.Path.Combine(paths.SavesFolderPath, "quick-online.json");
 
-    public bool IsSupported(string modId) => modId is HnsPlus or RetroRewind;
+    public bool IsSupported(string modId) => modId is HnsPlus or RetroRewind or UnhingedGp;
 
     public bool IsOn(string modId) => IsSupported(modId) && Read().On.Contains(modId);
 
@@ -186,9 +187,13 @@ public sealed class QuickOnline(
                 Apply(state, fileSystem.Path.Combine(saveFolder, "hnsplus"), on, new(license, 1), ReadHns, WriteHns);
             else
             {
-                var file = fileSystem.Path.Combine(nand, "shared2", "Pulsar", "RetroRewind6", "RRGameSettings.pul");
                 // The game makes this file on its first start.
-                Apply(state, file, on, new(license, 1), ReadRetroRewind, WriteRetroRewind);
+                var file =
+                    pack.Id == RetroRewind
+                        ? fileSystem.Path.Combine(nand, "shared2", "Pulsar", "RetroRewind6", "RRGameSettings.pul")
+                        : fileSystem.Path.Combine(nand, "shared2", "Pulsar", "UnhingedGP", "Settings.pul");
+                Func<byte[], int> boot = pack.Id == RetroRewind ? RetroRewindBootOffset : UnhingedBootOffset;
+                Apply(state, file, on, new(license, 1), path => ReadPulsar(path, boot), (path, choice) => WritePulsar(path, choice, boot));
             }
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or JsonException)
@@ -324,37 +329,55 @@ public sealed class QuickOnline(
 
     #endregion
 
-    #region Retro Rewind: one byte of the Pulsar settings file, 0 or the license to boot online with
+    #region Retro Rewind and Unhinged GP: one byte of the Pulsar settings file, 0 or the license to boot online with
 
-    private const int PulsarVersion = 7;
-    private const int BootSetting = 12;
+    private const int RetroRewindVersion = 7;
+    private const int RetroRewindBootSetting = 12;
 
-    private int BootOffset(byte[] data)
+    // Unhinged GP keeps Pulsar's own layout: after the two page counts, the seventh setting of the first (menu) page.
+    private const int UnhingedVersion = 4;
+    private const int UnhingedBootSetting = 8 + 6;
+
+    /// <summary>Where the first section of a settings file of that version starts, or -1.</summary>
+    private static int FirstSection(byte[] data, int version)
     {
         if (
             data.Length < 32
             || !data.AsSpan(0, 4).SequenceEqual("PULP"u8)
-            || BinaryPrimitives.ReadInt32BigEndian(data.AsSpan(4)) != PulsarVersion
+            || BinaryPrimitives.ReadInt32BigEndian(data.AsSpan(4)) != version
         )
             return -1;
         var section = BinaryPrimitives.ReadInt32BigEndian(data.AsSpan(16));
-        // The section starts with its name, version and length.
-        var offset = section + 12 + BootSetting;
-        return section >= 32 && offset < data.Length && data.AsSpan(section, 4).SequenceEqual("SETT"u8) ? offset : -1;
+        return section >= 32 && section <= data.Length - 12 ? section : -1;
     }
 
-    private Choice? ReadRetroRewind(string file)
+    private static int RetroRewindBootOffset(byte[] data)
+    {
+        var section = FirstSection(data, RetroRewindVersion);
+        // The section starts with its name, version and length.
+        var offset = section + 12 + RetroRewindBootSetting;
+        return section >= 0 && offset < data.Length && data.AsSpan(section, 4).SequenceEqual("SETT"u8) ? offset : -1;
+    }
+
+    private static int UnhingedBootOffset(byte[] data)
+    {
+        var section = FirstSection(data, UnhingedVersion);
+        var offset = section + 12 + UnhingedBootSetting;
+        return section >= 0 && offset < data.Length && data.AsSpan(section, 4).SequenceEqual("PAGE"u8) ? offset : -1;
+    }
+
+    private Choice? ReadPulsar(string file, Func<byte[], int> boot)
     {
         if (!fileSystem.File.Exists(file))
             return null;
         var data = fileSystem.File.ReadAllBytes(file);
-        return BootOffset(data) is var offset and >= 0 ? new(data[offset], (byte)(data[offset] == 0 ? 0 : 1)) : null;
+        return boot(data) is var offset and >= 0 ? new(data[offset], (byte)(data[offset] == 0 ? 0 : 1)) : null;
     }
 
-    private bool WriteRetroRewind(string file, Choice choice)
+    private bool WritePulsar(string file, Choice choice, Func<byte[], int> boot)
     {
         var data = fileSystem.File.ReadAllBytes(file);
-        var offset = BootOffset(data);
+        var offset = boot(data);
         if (offset < 0)
             return false;
         data[offset] = choice.License;
