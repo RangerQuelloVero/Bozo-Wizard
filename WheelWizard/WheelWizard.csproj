@@ -13,13 +13,13 @@
         <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
 
         <!-- Program details -->
-        <Version>0.8.6</Version>
+        <Version>0.8.7</Version>
         <Description>A launcher for many Mario Kart Wii mods, based on Wheel Wizard</Description>
         <Copyright>GNU v3.0</Copyright>
         <Product>Bozo Wizard</Product>
         <AssemblyTitle>Bozo Wizard</AssemblyTitle>
         <RepositoryUrl>https://github.com/RangerQuelloVero/Bozo-Wizard</RepositoryUrl>
-        <ApplicationIcon>car-wheel.ico</ApplicationIcon>
+        <ApplicationIcon>bozo.ico</ApplicationIcon>
     </PropertyGroup>
 
     <PropertyGroup Condition="'$(RuntimeIdentifier)' == 'win-x64'">

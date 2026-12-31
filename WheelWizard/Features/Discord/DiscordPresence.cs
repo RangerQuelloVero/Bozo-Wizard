@@ -48,6 +48,10 @@ public sealed class DiscordPresence(
 {
     private const string DownloadUrl = "https://github.com/RangerQuelloVero/Bozo-Wizard/releases/latest";
 
+    // The medallion of the launcher, as it is in the repository.
+    private const string LogoUrl =
+        "https://raw.githubusercontent.com/RangerQuelloVero/Bozo-Wizard/main/WheelWizard/Resources/Images/DiscordLogo.png";
+
     // The mod that says more about its games, and that friends can be invited to.
     private const string Ugp = "unhingedgp";
 
@@ -233,6 +237,7 @@ public sealed class DiscordPresence(
             ["details"] = !playing ? shown.Details : shown.Note ?? t("discord.via_launcher"),
             ["state"] = shown.Program ?? t("discord.idle"),
             ["timestamps"] = new { start = since.ToUnixTimeSeconds() },
+            ["assets"] = new { large_image = LogoUrl, large_text = "Bozo Wizard" },
         };
         // The title, in place of the name of the Discord application.
         if (playing)

@@ -17,8 +17,7 @@
             <!-- THIS LAUNCHER -->
             <Border Classes="AboutBlockStyle" Margin="0,10,0,0">
                 <Grid ColumnDefinitions="60,*">
-                    <PathIcon Data="{StaticResource CubesStacked}" VerticalAlignment="Center" HorizontalAlignment="Left"
-                              Foreground="{StaticResource Neutral500}" Width="36" Height="36" Margin="2,0,0,0"/>
+                    <Image Source="/Resources/Images/AppIcon.png" VerticalAlignment="Center" HorizontalAlignment="Left" Width="40" Height="40"/>
                     <Border Grid.Column="0" Classes="AboutBlockLineStyle" HorizontalAlignment="Right"/>
 
                     <StackPanel Grid.Column="1">

@@ -1,5 +1,8 @@
 Beta, for testing. Windows 10 and 11, 64 bit.
 
+**New in 0.8.7**
+- **New logo** for the launcher and on Discord, and a medallion that spins while the launcher starts.
+
 **New in 0.8.6**
 - **Map the controller:** the button in Dolphin's settings now finds the connected pad by itself: Xbox, PlayStation, Switch Pro, Steam Controller and compatible ones, not only Xbox.
 
@@ -77,6 +80,9 @@ report its problems to the Wheel Wizard team.
 ---
 
 Beta, per fare prove. Windows 10 e 11, 64 bit.
+
+**Novità della 0.8.7**
+- **Nuovo logo** per il launcher e su Discord, e un medaglione che gira mentre il launcher si apre.
 
 **Novità della 0.8.6**
 - **Mappa il controller:** il pulsante nelle impostazioni di Dolphin ora riconosce da solo il pad collegato: Xbox, PlayStation, Switch Pro, Steam Controller e compatibili, non più solo Xbox.
