@@ -1,5 +1,8 @@
 Beta, for testing. Windows 10 and 11, 64 bit.
 
+**New in 0.8.6**
+- **Map the controller:** the button in Dolphin's settings now finds the connected pad by itself: Xbox, PlayStation, Switch Pro, Steam Controller and compatible ones, not only Xbox.
+
 **New in 0.8.5**
 - **Report a problem:** in Settings, Bozo Wizard, "Create report" puts the logs on your desktop in one file, to send to whoever helps you. The launcher now also notes what was clicked and shown. No saves or game files go in.
 
@@ -74,6 +77,9 @@ report its problems to the Wheel Wizard team.
 ---
 
 Beta, per fare prove. Windows 10 e 11, 64 bit.
+
+**Novità della 0.8.6**
+- **Mappa il controller:** il pulsante nelle impostazioni di Dolphin ora riconosce da solo il pad collegato: Xbox, PlayStation, Switch Pro, Steam Controller e compatibili, non più solo Xbox.
 
 **Novità della 0.8.5**
 - **Segnala un problema:** in Impostazioni, Bozo Wizard, "Crea rapporto" mette sul desktop un file con i registri, da mandare a chi ti aiuta. Il launcher ora annota anche cosa è stato cliccato e mostrato. Dentro non ci sono salvataggi né file del gioco.

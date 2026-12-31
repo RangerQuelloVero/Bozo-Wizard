@@ -9,22 +9,36 @@ public interface IDolphinTuning
     string? Get(string file, string section, string key);
     OperationResult Set(string file, string section, string key, string value);
 
-    /// <summary>Makes an Xbox controller the GameCube controller of the first player.</summary>
-    OperationResult MapXboxController();
+    /// <summary>Makes a connected controller the GameCube controller of the first player.</summary>
+    OperationResult MapController(DetectedGamepad controller);
 }
 
 public sealed class DolphinTuning(IDolphinPaths dolphinPaths, IFileSystem files) : IDolphinTuning
 {
     private const string PadFile = "GCPadNew.ini";
 
-    // Each GameCube control takes the Xbox control at the same place, and Z goes on the right bumper.
-    private static readonly string[] XboxPad =
+    // Dolphin reads these letters as places (A is the bottom button), so on an Xbox, PlayStation or Steam controller each
+    // GameCube button takes the one at the same place.
+    private static readonly string[] PositionalButtons =
     [
-        "Device = XInput/0/Gamepad",
         "Buttons/A = `Button A`",
         "Buttons/B = `Button B`",
         "Buttons/X = `Button X`",
         "Buttons/Y = `Button Y`",
+    ];
+
+    // On a Nintendo controller A is on the right: east, south, north and west keep the printed letters.
+    private static readonly string[] NintendoButtons =
+    [
+        "Buttons/A = `Button E`",
+        "Buttons/B = `Button S`",
+        "Buttons/X = `Button N`",
+        "Buttons/Y = `Button W`",
+    ];
+
+    // The rest is the same for every controller, with Z on the right bumper.
+    private static readonly string[] CommonControls =
+    [
         "Buttons/Z = `Shoulder R`",
         "Buttons/Start = `Start`",
         "Main Stick/Up = `Left Y+`",
@@ -68,7 +82,7 @@ public sealed class DolphinTuning(IDolphinPaths dolphinPaths, IFileSystem files)
             IniText.Write(files, PathOf(file), lines);
         });
 
-    public OperationResult MapXboxController()
+    public OperationResult MapController(DetectedGamepad controller)
     {
         // Port 1 has to hold a controller for the mapping to count.
         var port = Set("Dolphin.ini", "Core", "SIDevice0", "6");
@@ -82,7 +96,8 @@ public sealed class DolphinTuning(IDolphinPaths dolphinPaths, IFileSystem files)
             if (files.File.Exists(path) && !files.File.Exists(backup))
                 files.File.Copy(path, backup);
             var lines = IniText.Read(files, path);
-            IniText.ReplaceSection(lines, "GCPad1", XboxPad);
+            var buttons = controller.Layout == GamepadLayout.Nintendo ? NintendoButtons : PositionalButtons;
+            IniText.ReplaceSection(lines, "GCPad1", [$"Device = {controller.DolphinDevice}", .. buttons, .. CommonControls]);
             IniText.Write(files, path, lines);
         });
     }
