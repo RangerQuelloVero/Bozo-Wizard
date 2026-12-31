@@ -11,9 +11,19 @@
         </ControlTemplate>
     </Window.Template>
     <Grid>
-        <Grid x:Name="Entrance" Width="220" Height="220" HorizontalAlignment="Center" VerticalAlignment="Center"
-              RenderTransformOrigin="50%,50%">
-            <Image x:Name="Wheel" Source="/Resources/Images/AppIcon.png" Stretch="Uniform" RenderTransformOrigin="50%,50%" />
+        <!-- The shadow the coin casts below itself. -->
+        <Ellipse x:Name="Shadow" Width="190" Height="20" Margin="0,0,0,8"
+                 HorizontalAlignment="Center" VerticalAlignment="Bottom">
+            <Ellipse.Fill>
+                <RadialGradientBrush>
+                    <GradientStop Offset="0" Color="#90000000" />
+                    <GradientStop Offset="0.6" Color="#50000000" />
+                    <GradientStop Offset="1" Color="#00000000" />
+                </RadialGradientBrush>
+            </Ellipse.Fill>
+        </Ellipse>
+        <Grid x:Name="Entrance" Width="220" Height="220" HorizontalAlignment="Center" VerticalAlignment="Center">
+            <Image x:Name="Coin" Source="/Resources/Images/AppIcon.png" Stretch="Uniform" />
         </Grid>
     </Grid>
 </Window>

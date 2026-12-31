@@ -27,6 +27,8 @@ public sealed class MainWindowService(Func<Layout> createWindow) : IMainWindowSe
         window.Show();
         desktop.ShutdownMode = ShutdownMode.OnMainWindowClose;
         await WaitForFirstFrameAsync(window, cancellationToken);
+        if (splash is not null)
+            await splash.FirstTurnAsync(cancellationToken);
         WindowCloak.Set(window, cloaked: false);
         splash?.Close();
         window.Activate();
