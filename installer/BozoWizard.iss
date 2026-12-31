@@ -23,6 +23,8 @@ ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0
 UninstallDisplayIcon={app}\{#Program}
 UninstallDisplayName={#AppName}
+; Makes Windows read the icon of the new version, not show the one it remembers.
+ChangesAssociations=yes
 SetupIconFile=..\WheelWizard\bozo.ico
 WizardStyle=modern
 Compression=lzma2

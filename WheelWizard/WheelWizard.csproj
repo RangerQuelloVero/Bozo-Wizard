@@ -13,7 +13,7 @@
         <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
 
         <!-- Program details -->
-        <Version>0.8.7</Version>
+        <Version>0.8.8</Version>
         <Description>A launcher for many Mario Kart Wii mods, based on Wheel Wizard</Description>
         <Copyright>GNU v3.0</Copyright>
         <Product>Bozo Wizard</Product>
@@ -112,6 +112,8 @@
 
     <ItemGroup>
         <AvaloniaResource Include="Resources\Images\AppIcon.png" />
+        <!-- Also the icon of the window, so the taskbar does not depend on the one Windows remembers for the file. -->
+        <AvaloniaResource Include="bozo.ico" />
         <AvaloniaResource Include="Resources\Images\RetroRewindBanner.jpg" />
         <AvaloniaResource Include="Resources\Images\MiiEditorFloor.svg" />
     </ItemGroup>

@@ -41,6 +41,9 @@ public class Program : IDesignerEntryPoint
         // The installer and the uninstaller wait for this to go away.
         using var running = OperatingSystem.IsWindows() ? new Mutex(false, "BozoWizard-Running") : null;
 
+        if (OperatingSystem.IsWindows())
+            ShellIcon.Refresh(Environment.ProcessPath);
+
         // Runs while Avalonia starts the window system and graphics on this thread.
         var composition = Task.Run(() => ComposeServices(instance));
         try
