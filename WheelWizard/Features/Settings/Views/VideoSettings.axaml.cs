@@ -29,8 +29,11 @@ public partial class VideoSettings : UserControl
     private ISettingsManager SettingsService { get; }
     private readonly IDolphinTuning _dolphin;
 
-    public VideoSettings(ISettingsManager settingsService, IPageFactory pages, IDolphinTuning dolphin)
+    private readonly IGamepadDetector _gamepads;
+
+    public VideoSettings(ISettingsManager settingsService, IPageFactory pages, IDolphinTuning dolphin, IGamepadDetector gamepads)
     {
+        _gamepads = gamepads;
         SettingsService = settingsService;
         _dolphin = dolphin;
         InitializeComponent();
@@ -66,17 +69,36 @@ public partial class VideoSettings : UserControl
         // The names of the controls are those of Windows.
         if (!OperatingSystem.IsWindows())
             return;
-        var controller = SettingRows.Button(t("emulator.xbox"), ActionButtonTone.Secondary);
-        var result = SettingRows.Note(t("emulator.xbox_note"));
-        controller.Click += (_, _) =>
+        var controller = SettingRows.Button(t("emulator.controller"), ActionButtonTone.Secondary);
+        var result = SettingRows.Note(t("emulator.controller_note"));
+        controller.Click += async (_, _) =>
         {
-            var mapped = _dolphin.MapXboxController();
-            ModPackMessages.ShowIfFailed(mapped);
-            if (mapped.IsSuccess)
-                result.Text = t("emulator.xbox_done");
+            controller.IsEnabled = false;
+            await MapControllerAsync(result);
+            controller.IsEnabled = true;
         };
         RecommendedHost.Children.Add(controller);
         RecommendedHost.Children.Add(result);
+    }
+
+    private async Task MapControllerAsync(TextBlock result)
+    {
+        var detected = await Task.Run(_gamepads.Detect);
+        if (detected.IsFailure)
+        {
+            ModPackMessages.ShowIfFailed(detected);
+            return;
+        }
+        if (detected.Value.Count == 0)
+        {
+            result.Text = t("emulator.controller_none");
+            return;
+        }
+        var pad = detected.Value[0];
+        var mapped = _dolphin.MapController(pad);
+        ModPackMessages.ShowIfFailed(mapped);
+        if (mapped.IsSuccess)
+            result.Text = t("emulator.controller_done", new { controller = pad.Name });
     }
 
     private void BuildAdvanced()

@@ -13,7 +13,7 @@
         <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
 
         <!-- Program details -->
-        <Version>0.8.5</Version>
+        <Version>0.8.6</Version>
         <Description>A launcher for many Mario Kart Wii mods, based on Wheel Wizard</Description>
         <Copyright>GNU v3.0</Copyright>
         <Product>Bozo Wizard</Product>
@@ -43,6 +43,7 @@
         <PackageReference Include="Avalonia.HtmlRenderer" Version="12.0.0" />
         <PackageReference Condition="'$(Configuration)' == 'Debug'" Include="Avalonia.Diagnostics" Version="11.3.22" />
         <PackageReference Include="Avalonia.Wayland" Version="12.1.4" />
+        <PackageReference Include="ppy.SDL3-CS" Version="2026.1217.0" />
         <!-- Realtime (GPU) Mii rendering -->
         <PackageReference Include="Silk.NET.OpenGL" Version="2.22.0" />
         <!-- Draws the SVG particle images animations carry. 5.1.x is the last line built on Avalonia's SkiaSharp 3. -->
