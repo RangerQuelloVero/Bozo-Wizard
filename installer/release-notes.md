@@ -1,5 +1,8 @@
 Beta, for testing. Windows 10 and 11, 64 bit.
 
+**New in 0.8.8**
+- **Taskbar icon:** shows the new logo after an update too. If you pinned the launcher and still see the old one, unpin it and pin it again.
+
 **New in 0.8.7**
 - **New logo** for the launcher and on Discord, and a medallion that spins while the launcher starts.
 
@@ -80,6 +83,9 @@ report its problems to the Wheel Wizard team.
 ---
 
 Beta, per fare prove. Windows 10 e 11, 64 bit.
+
+**Novità della 0.8.8**
+- **Icona sulla barra delle applicazioni:** ora mostra il nuovo logo anche dopo un aggiornamento. Se avevi fissato il launcher e vedi ancora quella vecchia, rimuovilo dalla barra e fissalo di nuovo.
 
 **Novità della 0.8.7**
 - **Nuovo logo** per il launcher e su Discord, e un medaglione che gira mentre il launcher si apre.

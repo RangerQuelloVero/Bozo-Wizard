@@ -9,6 +9,7 @@
         xmlns:settingViews="clr-namespace:WheelWizard.Settings.Views"
         Height="876" Width="820" WindowStartupLocation="CenterScreen"
         WindowDecorations="Full"
+        Icon="/bozo.ico"
         ExtendClientAreaToDecorationsHint="True"
         ExtendClientAreaTitleBarHeightHint="30"
         CanResize="True" CanMaximize="False" Background="Transparent"
