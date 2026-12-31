@@ -420,6 +420,8 @@ en:
     no_license: "a license that has been online is needed: go online once with a mod of this server."
   mod_packs:
     my_stuff:
+      skin_sharing: 'Skin sharing'
+      skin_sharing_hint: 'The others in a room see the custom model you chose. Your friend code and that model are sent to the HNS Plus server. Only share what you are allowed to.'
       search: 'Search GameBanana'
       search_button: 'Search'
       page: 'Open its page'
