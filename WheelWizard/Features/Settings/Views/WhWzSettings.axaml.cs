@@ -4,6 +4,7 @@ using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
 using WheelWizard.ApplicationData;
+using WheelWizard.Diagnostics;
 using WheelWizard.DiscImages;
 using WheelWizard.Dolphin.Discovery;
 using WheelWizard.Dolphin.Paths;
@@ -51,6 +52,8 @@ public partial class WhWzSettings : UserControl
 
     private IServiceProvider Services { get; }
 
+    private IProblemReport ProblemReport { get; }
+
     private IApplicationDataRelocation DataRelocation { get; }
 
     public WhWzSettings(
@@ -64,9 +67,11 @@ public partial class WhWzSettings : UserControl
         IApplicationDataLocation applicationData,
         IDiscImageService discImages,
         IManagedDolphinService managedDolphin,
-        IServiceProvider services
+        IServiceProvider services,
+        IProblemReport problemReport
     )
     {
+        ProblemReport = problemReport;
         this.fileSystem = fileSystem;
         DiscImages = discImages;
         ManagedDolphin = managedDolphin;
@@ -371,6 +376,25 @@ public partial class WhWzSettings : UserControl
             fileSystem.Directory.CreateDirectory(ApplicationData.DirectoryPath);
 
         FilePicker.OpenFolderInFileManager(ApplicationData.DirectoryPath);
+    }
+
+    private async void Report_OnClick(object sender, RoutedEventArgs e)
+    {
+        ReportButton.IsEnabled = false;
+        var desktop = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
+        var report = await Task.Run(() => ProblemReport.Create(desktop));
+        ReportButton.IsEnabled = true;
+        if (report.IsFailure)
+        {
+            new MessageBoxWindow()
+                .SetMessageType(MessageBoxWindow.MessageType.Error)
+                .SetTitleText(t("report.failed"))
+                .SetInfoText(report.Error.Message)
+                .Show();
+            return;
+        }
+        new MessageBoxWindow().SetTitleText(t("report.done")).SetInfoText(t("report.done_hint", new { file = report.Value })).Show();
+        FilePicker.OpenFolderInFileManager(desktop);
     }
 
     private void UpdateLocationRows()

@@ -284,5 +284,7 @@ public class Program : IDesignerEntryPoint
     private static void Setup(IServiceProvider serviceProvider)
     {
         serviceProvider.GetRequiredService<ISettingsStartupInitializer>().Initialize();
+        // After loading, so that only what is changed from now on is noted.
+        Diagnostics.ActivityLog.WatchSettings(serviceProvider.GetRequiredService<ISettingsSignalBus>());
     }
 }

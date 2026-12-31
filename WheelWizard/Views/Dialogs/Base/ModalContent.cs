@@ -80,6 +80,9 @@ public abstract class ModalContent : UserControl
         return this;
     }
 
+    /// <summary>What the log says about this window when it opens.</summary>
+    protected virtual string LogText => ModalTitle;
+
     public void Show()
     {
         Dispatcher.UIThread.VerifyAccess();
@@ -93,6 +96,7 @@ public abstract class ModalContent : UserControl
             Focus();
             return;
         }
+        Serilog.Log.Information("Window {Window}: {Content}", GetType().Name, LogText);
         _completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
         _host = (_owner ?? BaseWindow.GetModalOwner()).Modals;
         try

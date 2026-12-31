@@ -450,6 +450,13 @@ public partial class ModPacksPage : UserControl, IFullBleedPage
 
     private async void Play_Click(object? sender, RoutedEventArgs e)
     {
+        Serilog.Log.Information(
+            "Play {Mod} {Version} with {Player}, button {State}",
+            SelectedItem?.Id,
+            Selected is { } chosen ? _native.GetInstalledVersion(chosen) : null,
+            IsWiiCompiled ? "WiiCompiled" : "Dolphin",
+            PlayButton.State
+        );
         if (SelectedItem is { IsOriginal: true })
         {
             await LaunchInDolphinAsync(ModPackItem.OriginalId, _launch.LaunchOriginalAsync);
@@ -638,6 +645,8 @@ internal static class ModPackMessages
 {
     public static void ShowIfFailed(OperationResult result)
     {
+        if (result.IsFailure)
+            Serilog.Log.Error(result.Error.Exception, "Mod action failed: {Message}", result.Error.Message);
         if (result.IsFailure)
             new MessageBoxWindow()
                 .SetMessageType(MessageBoxWindow.MessageType.Error)

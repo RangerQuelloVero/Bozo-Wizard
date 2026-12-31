@@ -950,6 +950,13 @@ it:
     shaders_before: "Compila gli shader prima di avviare"
     dual_core: "Dual core"
 
+  report:
+    title: "Segnala un problema"
+    hint: "Crea sul desktop un file con i registri di quello che hai fatto, da mandare a chi ti aiuta. Dentro non ci sono salvataggi né file del gioco."
+    create: "Crea rapporto"
+    done: "Rapporto creato"
+    done_hint: "Manda questo file: %{file}"
+    failed: "Non sono riuscito a creare il rapporto"
   storage:
     intro: "Quello che Bozo Wizard tiene su questo PC. Clicca una barra per vedere cosa contiene e togliere quello che non ti serve."
     measuring: "Conto in corso..."

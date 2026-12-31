@@ -67,6 +67,7 @@ public sealed class NavigationService(IPageFactory pages) : INavigationService
         if (generation != _generation)
             return;
         CurrentPage = page;
+        Serilog.Log.Information("Page {Page}", pageType.Name);
         PageChanged?.Invoke(this, page);
     }
 

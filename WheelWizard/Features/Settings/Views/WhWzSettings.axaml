@@ -236,6 +236,18 @@
                 </Border>
             </StackPanel>
     
+            <!-- The logs in one file, to send to whoever looks into a problem -->
+            <Border Classes="SettingsBlockStyle SettingsRowStyle SettingsRowSingle" Margin="0,3,0,0">
+                <Grid ColumnDefinitions="*,Auto" MinHeight="40">
+                    <StackPanel Margin="0,0,16,0" Spacing="3" VerticalAlignment="Center">
+                        <components1:FormFieldLabel Text="{loc:T report.title}" />
+                        <TextBlock Classes="TinyText" Text="{loc:T report.hint}" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <components1:ActionButton Grid.Column="1" x:Name="ReportButton" Tone="Secondary" Size="Compact"
+                                              VerticalAlignment="Center" Text="{loc:T report.create}" Click="Report_OnClick" />
+                </Grid>
+            </Border>
+
             <Border Classes="SettingsBottomSpacer" />
         </StackPanel>
     </ScrollViewer>

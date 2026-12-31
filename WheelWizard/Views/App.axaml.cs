@@ -36,6 +36,7 @@ public class App : Application
         if (DarkPalette.IsOn)
             RequestedThemeVariant = ThemeVariant.Dark;
         ToolTipBubbleBehavior.Initialize();
+        Diagnostics.ActivityLog.WatchClicks();
     }
 
     private void InstallMacApplicationMenu()
