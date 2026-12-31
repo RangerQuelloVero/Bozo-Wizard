@@ -3,6 +3,7 @@ using WheelWizard.ApplicationLifecycle;
 using WheelWizard.AutoUpdating;
 using WheelWizard.Branding;
 using WheelWizard.CustomCharacters;
+using WheelWizard.Diagnostics;
 using WheelWizard.DiscImages;
 using WheelWizard.DolphinInstaller;
 using WheelWizard.Emulators;
@@ -34,6 +35,7 @@ public static class SetupExtensions
         services.AddDolphinInstaller();
         services.AddLocalization();
         services.AddSettings();
+        services.AddDiagnostics();
         services.AddEmulators();
         services.AddCustomCharacters();
         services.AddAutoUpdating();

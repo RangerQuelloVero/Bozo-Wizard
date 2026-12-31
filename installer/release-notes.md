@@ -1,5 +1,8 @@
 Beta, for testing. Windows 10 and 11, 64 bit.
 
+**New in 0.8.5**
+- **Report a problem:** in Settings, Bozo Wizard, "Create report" puts the logs on your desktop in one file, to send to whoever helps you. The launcher now also notes what was clicked and shown. No saves or game files go in.
+
 **New in 0.8.4**
 - **Go straight online** can now be ticked for Unhinged GP too, as for HNS Plus and Retro Rewind. Start the game once first.
 
@@ -71,6 +74,9 @@ report its problems to the Wheel Wizard team.
 ---
 
 Beta, per fare prove. Windows 10 e 11, 64 bit.
+
+**Novità della 0.8.5**
+- **Segnala un problema:** in Impostazioni, Bozo Wizard, "Crea rapporto" mette sul desktop un file con i registri, da mandare a chi ti aiuta. Il launcher ora annota anche cosa è stato cliccato e mostrato. Dentro non ci sono salvataggi né file del gioco.
 
 **Novità della 0.8.4**
 - La spunta **Entra subito online** c’è anche per Unhinged GP, come per HNS Plus e Retro Rewind. Prima avvia il gioco almeno una volta.

@@ -967,6 +967,13 @@ en:
     shaders_before: "Compile shaders before starting"
     dual_core: "Dual core"
 
+  report:
+    title: "Report a problem"
+    hint: "Makes a file on the desktop with the logs of what you did, to send to whoever helps you. No saves or game files go in."
+    create: "Create report"
+    done: "Report created"
+    done_hint: "Send this file: %{file}"
+    failed: "The report could not be created"
   storage:
     intro: "What Bozo Wizard keeps on this PC. Click a bar to see what is in it and remove what you do not need."
     measuring: "Counting..."

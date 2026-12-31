@@ -27,6 +27,8 @@ public partial class MessageBoxWindow : ModalContent
         SetMessageType(messageType);
     }
 
+    protected override string LogText => $"{messageType}: {MessageTitleBlock.Text} / {MessageInformationBlock.Text}";
+
     public MessageBoxWindow SetMessageType(MessageType newType)
     {
         messageType = newType;

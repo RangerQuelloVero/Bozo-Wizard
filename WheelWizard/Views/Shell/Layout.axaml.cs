@@ -361,6 +361,7 @@ public partial class Layout : BaseWindow
 
     public void ShowSnackbar(string message, ViewUtils.SnackbarType type)
     {
+        Serilog.Log.Information("Snackbar {Type}: {Message}", type, message);
         Snackbar.Classes.Clear();
 
         SnackbarText.Text = message;
