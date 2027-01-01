@@ -1,5 +1,8 @@
 Beta, for testing. Windows 10 and 11, 64 bit.
 
+**New in 0.8.9**
+- **Discord invites** for Unhinged GP: while you are in a friend room with space left, you can send an invite from Discord. Accepting it starts the game; the released mod cannot enter the room by itself yet, so join your friend from the game. Use the official Discord app: other clients may not offer invites.
+
 **New in 0.8.8**
 - **Taskbar icon:** shows the new logo after an update too. If you pinned the launcher and still see the old one, unpin it and pin it again.
 
@@ -83,6 +86,9 @@ report its problems to the Wheel Wizard team.
 ---
 
 Beta, per fare prove. Windows 10 e 11, 64 bit.
+
+**Novità della 0.8.9**
+- **Inviti su Discord** per Unhinged GP: mentre sei in una stanza fra amici con posti liberi puoi mandare un invito da Discord. Chi accetta avvia il gioco; la mod pubblicata non entra ancora da sola nella stanza, quindi raggiungi il tuo amico dal gioco. Usa l'app ufficiale di Discord: altri client potrebbero non offrire gli inviti.
 
 **Novità della 0.8.8**
 - **Icona sulla barra delle applicazioni:** ora mostra il nuovo logo anche dopo un aggiornamento. Se avevi fissato il launcher e vedi ancora quella vecchia, rimuovilo dalla barra e fissalo di nuovo.

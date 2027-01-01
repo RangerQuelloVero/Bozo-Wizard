@@ -144,6 +144,8 @@ en:
     public_room: "Online, public room"
     private_room: "Online, private room"
     join_needs_mod: "Install Unhinged GP first to accept the invite."
+    join_room_gone: "The room of this invite is closed."
+    join_room_full: "The room of this invite is full."
     join_by_hand: "Unhinged GP is starting, but this version cannot enter the room on its own yet: join your friend from the game."
     via_launcher: "with Bozo Wizard"
     in_launcher: "In the launcher"
