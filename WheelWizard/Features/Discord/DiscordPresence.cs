@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.IO.Abstractions;
 using Avalonia.Threading;
 using Microsoft.Extensions.Logging;
@@ -167,7 +168,7 @@ public sealed class DiscordPresence(
         {
             id = group.Id;
             isPublic = group.Type == "anybody";
-            size = players.Values.Sum(player => int.TryParse(player.Count, out var count) && count > 0 ? count : 1);
+            size = SizeOf(group);
             host = uint.TryParse(players.GetValueOrDefault(group.Host ?? "")?.ProfileId, out var hostId) ? hostId : null;
         }
         else if (me is { Hosting: true })
@@ -175,10 +176,33 @@ public sealed class DiscordPresence(
         else
             return shown with { Note = t(me == null ? "discord.offline" : "discord.online") };
 
-        // Invites are not offered: they cannot be sent yet, and the mod cannot enter a room on its own. With a secret
-        // here (DiscordRoom.Secret of the host, and Register) Discord offers them again.
-        string? secret = null;
+        // Only a friend room can be entered from outside, and only while there is space in it.
+        var secret = !isPublic && host is { } owner && size < OnlineRoom.MaxPlayers ? DiscordRoom.Secret(owner) : null;
+        if (secret != null)
+            Register();
         return shown with { Note = t(isPublic ? "discord.public_room" : "discord.private_room"), Party = new($"room-{id}", size, secret) };
+    }
+
+    // A console can bring two players.
+    private static int SizeOf(WiiLinkGroup group) =>
+        group.Players?.Values.Sum(player => int.TryParse(player.Count, out var count) && count > 0 ? count : 1) ?? 0;
+
+    /// <summary>Why an invite can no longer be taken, or null. It stays in the chat after its room is gone.</summary>
+    private async Task<string?> WhyNotAsync(uint host)
+    {
+        var asked = host.ToString(CultureInfo.InvariantCulture);
+        var presence = await server.CallApiAsync(api => api.GetPresenceAsync(asked)).WaitAsync(_stop.Token);
+        var groups = await server.CallApiAsync(api => api.GetGroupsAsync(IWiiLinkApi.MarioKartWii)).WaitAsync(_stop.Token);
+        // Nothing is known, so let the game find out.
+        if (presence.IsFailure || groups.IsFailure)
+            return null;
+        var room = groups.Value.FirstOrDefault(group => group.Players?.GetValueOrDefault(group.Host ?? "")?.ProfileId == asked);
+        if (room != null)
+            return room.Type == "anybody" ? t("discord.join_room_gone")
+                : SizeOf(room) >= OnlineRoom.MaxPlayers ? t("discord.join_room_full")
+                : null;
+        // A host who is still alone is in no list of rooms.
+        return presence.Value.Any(player => player.Pid == host && player.Online && player.Hosting) ? null : t("discord.join_room_gone");
     }
 
     private static bool Owns(IReadOnlySet<uint> own, string? profileId) => uint.TryParse(profileId, out var id) && own.Contains(id);
@@ -208,6 +232,11 @@ public sealed class DiscordPresence(
             if (library.GetPacks().FirstOrDefault(pack => pack.Id == Ugp) is not { } pack)
             {
                 ModPackMessages.ShowIfFailed(Fail(t("discord.join_needs_mod")));
+                return;
+            }
+            if (await WhyNotAsync(host) is { } refusal)
+            {
+                ModPackMessages.ShowIfFailed(Fail(refusal));
                 return;
             }
             // Joining with an older version than the others have would not work.
