@@ -154,8 +154,13 @@ public sealed class ModPackLaunchService(
             var descriptor = ShellQuoting.QuoteArgument(opened, environment.IsWindows);
             // Two programs telling Discord about one game would show it twice.
             var presence = DiscordApp.IsInCharge ? " --config=Dolphin.General.UseDiscordPresence=False" : "";
+            // Writes what the game says to dolphin.log, for a problem report. Only for this start, not the user's settings.
+            var log =
+                " --config=Logger.Options.WriteToFile=True --config=Logger.Logs.OSREPORT=True"
+                + " --config=Logger.Logs.OSREPORT_HLE=True --config=Logger.Logs.BOOT=True"
+                + " --config=Logger.Logs.CORE=True --config=Logger.Logs.MASTER=True";
             var launched = await dolphin.LaunchDolphin(
-                $"{batch}-e {descriptor} --config=Dolphin.Core.EnableCheats=False --config=Achievements.Achievements.Enabled=False{presence}",
+                $"{batch}-e {descriptor} --config=Dolphin.Core.EnableCheats=False --config=Achievements.Achievements.Enabled=False{presence}{log}",
                 versionPreflightResult: preflight
             );
             _startedPackId = launched.IsSuccess ? id : null;
