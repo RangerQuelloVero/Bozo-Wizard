@@ -19,18 +19,23 @@ public interface IProblemReport
 }
 
 /// <summary>
-/// Only logs, a short description of the PC and the Crash.pul of the mods go in: never saves, game files or anything else
-/// of the NAND. Names of Windows users and friend codes are taken out of the logs.
+/// Only logs, a short description of the PC and what the games left when they crashed go in: never saves, game files or
+/// anything else of the NAND. Names of Windows users, friend codes and network addresses are taken out of the logs, but
+/// not of the memory of a game that stopped, which holds what it was working on, such as the names of the players.
 /// </summary>
 public sealed partial class ProblemReport(
     IFileSystem files,
     IApplicationDataLocation applicationData,
     IModPackLibrary library,
     INativeModService native,
-    IDolphinPaths dolphinPaths
+    IDolphinPaths dolphinPaths,
+    IWiiCompiledService wiiCompiled
 ) : IProblemReport
 {
     private const int DaysOfLogs = 5;
+
+    // A game keeps a folder of logs for each time it was started. The one that went wrong may not be the last.
+    private const int RunsOfTheGame = 3;
 
     // The end of a log says what went wrong.
     private const int MostPerFile = 2 * 1024 * 1024;
@@ -40,6 +45,10 @@ public sealed partial class ProblemReport(
 
     [GeneratedRegex(@"\b\d{4}-\d{4}-\d{4}\b")]
     private static partial Regex FriendCodes();
+
+    // Not what follows "version", as drivers are numbered the same way.
+    [GeneratedRegex(@"(?<!version )\b(\d{1,3}\.){3}\d{1,3}\b")]
+    private static partial Regex Addresses();
 
     public OperationResult<string> Create(string folder)
     {
@@ -51,13 +60,14 @@ public sealed partial class ProblemReport(
             using (var zip = new ZipArchive(stream, ZipArchiveMode.Create))
             {
                 Add(zip, "info.txt", Info());
-                foreach (var log in Logs())
+                foreach (var log in Logs().Concat(GameLogs()))
                     Add(zip, log.Name, Tail(log.Path));
-                foreach (var crash in Crashes())
+                // Binary: the Crash.pul of Dolphin, and the memory of a game made with WiiCompiled as it stopped.
+                foreach (var crash in Crashes().Concat(MemoryDumps()))
                 {
-                    // Binary: registers and the call stack at the moment of the crash, as the game left them.
                     using var entry = zip.CreateEntry(crash.Name).Open();
-                    entry.Write(files.File.ReadAllBytes(crash.Path));
+                    using var source = files.FileStream.New(crash.Path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+                    source.CopyTo(entry);
                 }
             }
             return target;
@@ -88,6 +98,11 @@ public sealed partial class ProblemReport(
 
     private IEnumerable<(string Name, string Path)> Logs()
     {
+        // What the games said while they ran in Dolphin.
+        var emulator = files.Path.Combine(dolphinPaths.UserFolderPath, "Logs", "dolphin.log");
+        if (files.File.Exists(emulator))
+            yield return ("dolphin/dolphin.log", emulator);
+
         var own = files.Path.Combine(applicationData.DirectoryPath, LogFileFactory.LogsFolderName);
         if (files.Directory.Exists(own))
             foreach (var path in files.Directory.GetFiles(own, "log*.txt").OrderDescending().Take(DaysOfLogs))
@@ -101,6 +116,52 @@ public sealed partial class ProblemReport(
         foreach (var name in new[] { "build.log", "compile.log" })
         foreach (var path in files.Directory.GetFiles(compiled, name, shallow))
             yield return ("wiicompiled/" + files.Path.GetRelativePath(compiled, path).Replace('\\', '/'), path);
+    }
+
+    // What a game made with WiiCompiled wrote while it ran, which says why it stopped.
+    private IEnumerable<(string Name, string Path)> GameLogs()
+    {
+        foreach (var (pack, run) in GameRuns())
+        foreach (var path in files.Directory.GetFiles(run).Order())
+            if (files.Path.GetExtension(path) is ".log" or ".txt" or ".json")
+                yield return (InReport(pack, run, path), path);
+    }
+
+    // The memory is big, so only that of the last time each game stopped.
+    private IEnumerable<(string Name, string Path)> MemoryDumps()
+    {
+        foreach (var runs in GameRuns().GroupBy(run => run.Pack))
+        {
+            var (pack, stopped) = runs.FirstOrDefault(run => files.File.Exists(files.Path.Combine(run.Folder, "mem1.bin")));
+            if (stopped == null)
+                continue;
+            // The others are next to it: mem1.bin.mem2, and mem1.bin.kamek with the code of the mod.
+            foreach (var path in files.Directory.GetFiles(stopped, "mem1.bin*").Order())
+                yield return (InReport(pack, stopped, path), path);
+        }
+    }
+
+    private string InReport(string pack, string run, string path) =>
+        $"game/{pack}/{files.Path.GetFileName(run)}/{files.Path.GetFileName(path)}";
+
+    // The last folders of logs of each game, the newest first.
+    private IEnumerable<(string Pack, string Folder)> GameRuns()
+    {
+        foreach (var pack in library.GetPacks())
+        {
+            if (wiiCompiled.FindGame(pack.Id) is not { } game)
+                continue;
+            var folder = files.Path.GetDirectoryName(game)!;
+            // The official setup keeps the data one level above the program it installs.
+            if (WiiCompiledGame.For(pack.Id).IsOfficial)
+                folder = files.Path.GetDirectoryName(folder)!;
+            var logs = files.Path.Combine(folder, "UserData", "Logs");
+            if (!files.Directory.Exists(logs))
+                continue;
+            // The folders are named after the time the game started.
+            foreach (var run in files.Directory.GetDirectories(logs).OrderDescending().Take(RunsOfTheGame))
+                yield return (pack.Id, run);
+        }
     }
 
     // Each Pulsar mod writes its own, in its folder of Dolphin's NAND.
@@ -130,6 +191,7 @@ public sealed partial class ProblemReport(
     private static void Add(ZipArchive zip, string name, string text)
     {
         using var writer = new StreamWriter(zip.CreateEntry(name).Open());
-        writer.Write(FriendCodes().Replace(UserFolder().Replace(text, "user"), "xxxx-xxxx-xxxx"));
+        var clean = FriendCodes().Replace(UserFolder().Replace(text, "user"), "xxxx-xxxx-xxxx");
+        writer.Write(Addresses().Replace(clean, "x.x.x.x"));
     }
 }
