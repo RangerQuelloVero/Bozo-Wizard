@@ -107,6 +107,12 @@ foreach ($icon in 'HNS.ico', 'RetroRewind.ico') {
         (Get-Item -LiteralPath "$resources\RetroRewind.rc").LastWriteTime = Get-Date
     }
 }
+# The package loads the code of a mod at 0x817D0000, with 192 KB before the memory of the console ends, and Unhinged GP
+# is bigger than that: it stopped at start. It goes right after that memory instead, where the program keeps 2 MB free
+# for the code of mods.
+foreach ($base in 'module_guest_base', 'module_link_base') {
+    Set-Text "$Package\projects\mkwii\hns.yml" "$($base): 0x817D0000" "$($base): 0x81800000"
+}
 # The package starts one job for each 640 MB of free memory, which is often a single one. Windows gives up memory
 # from other programs when asked, so there are always at least four, as for the other mods the launcher compiles.
 $parallelism = "$Package\BuildParallelism.ps1"

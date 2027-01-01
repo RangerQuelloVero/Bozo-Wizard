@@ -35,7 +35,7 @@ public sealed partial class WiiCompiledBuilder
             .ToArray();
 
     // Goes up when the script for a borrowed package makes another program from the same files, so it is built again.
-    private const string BorrowedRecipe = " r3";
+    private const string BorrowedRecipe = " r4";
 
     // Releases that differ after the dot play with each other, as the author's own launcher assumes.
     private bool IsAuthorBuildOutdated(ModPack pack)
