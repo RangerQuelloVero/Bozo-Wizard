@@ -67,7 +67,8 @@ public sealed class QuickOnline(
 
     private string StateFile => fileSystem.Path.Combine(paths.SavesFolderPath, "quick-online.json");
 
-    public bool IsSupported(string modId) => modId is HnsPlus or RetroRewind or UnhingedGp;
+    // Not Unhinged GP: skipping the license select crashes it as the menu loads (0.3, the first to read the setting).
+    public bool IsSupported(string modId) => modId is HnsPlus or RetroRewind;
 
     public bool IsOn(string modId) => IsSupported(modId) && Read().On.Contains(modId);
 
@@ -142,12 +143,13 @@ public sealed class QuickOnline(
 
     public void Prepare(ModPack pack, bool isWiiCompiled)
     {
-        if (!IsSupported(pack.Id))
+        // Unhinged GP still comes through, to put back what was written to it before.
+        if (!IsSupported(pack.Id) && pack.Id != UnhingedGp)
             return;
         try
         {
             var state = Read();
-            var on = state.On.Contains(pack.Id);
+            var on = IsOn(pack.Id);
 
             // Where the game keeps its saves, and with them, for HNS Plus, its settings.
             string saveFolder,

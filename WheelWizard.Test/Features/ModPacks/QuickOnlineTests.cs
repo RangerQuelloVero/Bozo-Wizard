@@ -34,7 +34,7 @@ public sealed class QuickOnlineTests
         _quick = new(_files, paths, saves, Substitute.For<IWiiCompiledService>(), dolphin, _settings, NullLogger<QuickOnline>.Instance);
 
         // Licenses in the first two slots.
-        foreach (var id in new[] { "hns-plus", "retrorewind6", "unhingedgp" })
+        foreach (var id in new[] { "hns-plus", "retrorewind6" })
         {
             var save = new byte[0x2BC000];
             "RKPD"u8.CopyTo(save.AsSpan(8));
@@ -128,7 +128,7 @@ public sealed class QuickOnlineTests
     }
 
     [Fact]
-    public void UnhingedGp_ChangesOnlyItsBootSetting()
+    public void UnhingedGp_TickedBefore_GetsItsBootSettingBack()
     {
         const string file = "/nand/shared2/Pulsar/UnhingedGP/Settings.pul";
         var data = new byte[200];
@@ -136,15 +136,20 @@ public sealed class QuickOnlineTests
         BinaryPrimitives.WriteInt32BigEndian(data.AsSpan(4), 4);
         BinaryPrimitives.WriteInt32BigEndian(data.AsSpan(16), 32);
         "PAGE"u8.CopyTo(data.AsSpan(32));
+        var written = (byte[])data.Clone();
+        written[32 + 26] = 2;
         _files.Directory.CreateDirectory("/nand/shared2/Pulsar/UnhingedGP");
-        _files.File.WriteAllBytes(file, data);
-        _quick.SetOn("unhingedgp", true);
+        _files.File.WriteAllBytes(file, written);
+        // What an earlier launcher noted when the box was ticked.
+        _files.Directory.CreateDirectory("/saves");
+        _files.File.WriteAllText(
+            "/saves/quick-online.json",
+            """{"On":["unhingedgp"],"Changed":{"/nand/shared2/Pulsar/UnhingedGP/Settings.pul":{"Before":{"License":0,"Online":1},"Written":{"License":2,"Online":1}}}}"""
+        );
 
         _quick.Prepare(Pack("unhingedgp"), false);
 
-        var written = _files.File.ReadAllBytes(file);
-        Assert.Equal(2, written[32 + 26]);
-        written[32 + 26] = 0;
-        Assert.Equal(data, written);
+        Assert.False(_quick.IsSupported("unhingedgp"));
+        Assert.Equal(data, _files.File.ReadAllBytes(file));
     }
 }
