@@ -6,6 +6,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using WheelWizard.ApplicationData;
 using WheelWizard.ApplicationLifecycle.Logging;
+using WheelWizard.Dolphin.Paths;
 using WheelWizard.ModPacks;
 using WheelWizard.ModPacks.Native;
 
@@ -18,14 +19,15 @@ public interface IProblemReport
 }
 
 /// <summary>
-/// Only logs and a short description of the PC go in, each read as text: never saves, the NAND or game files. Names of
-/// Windows users and friend codes are taken out.
+/// Only logs, a short description of the PC and the Crash.pul of the mods go in: never saves, game files or anything else
+/// of the NAND. Names of Windows users and friend codes are taken out of the logs.
 /// </summary>
 public sealed partial class ProblemReport(
     IFileSystem files,
     IApplicationDataLocation applicationData,
     IModPackLibrary library,
-    INativeModService native
+    INativeModService native,
+    IDolphinPaths dolphinPaths
 ) : IProblemReport
 {
     private const int DaysOfLogs = 5;
@@ -51,6 +53,12 @@ public sealed partial class ProblemReport(
                 Add(zip, "info.txt", Info());
                 foreach (var log in Logs())
                     Add(zip, log.Name, Tail(log.Path));
+                foreach (var crash in Crashes())
+                {
+                    // Binary: registers and the call stack at the moment of the crash, as the game left them.
+                    using var entry = zip.CreateEntry(crash.Name).Open();
+                    entry.Write(files.File.ReadAllBytes(crash.Path));
+                }
             }
             return target;
         }
@@ -72,6 +80,9 @@ public sealed partial class ProblemReport(
         info.AppendLine("Mods:");
         foreach (var pack in library.GetPacks())
             info.AppendLine($"  {pack.Id}: {native.GetInstalledVersion(pack) ?? "added by hand"}");
+        // A Crash.pul stays until the next crash, so its date says whether it is the one being reported.
+        foreach (var crash in Crashes())
+            info.AppendLine($"{crash.Name}: written {files.File.GetLastWriteTime(crash.Path):yyyy-MM-dd HH:mm:ss}");
         return info.ToString();
     }
 
@@ -90,6 +101,20 @@ public sealed partial class ProblemReport(
         foreach (var name in new[] { "build.log", "compile.log" })
         foreach (var path in files.Directory.GetFiles(compiled, name, shallow))
             yield return ("wiicompiled/" + files.Path.GetRelativePath(compiled, path).Replace('\\', '/'), path);
+    }
+
+    // Each Pulsar mod writes its own, in its folder of Dolphin's NAND.
+    private IEnumerable<(string Name, string Path)> Crashes()
+    {
+        var pulsar = files.Path.Combine(dolphinPaths.WiiFolderPath, "shared2", "Pulsar");
+        if (!files.Directory.Exists(pulsar))
+            yield break;
+        foreach (var mod in files.Directory.GetDirectories(pulsar).Order())
+        {
+            var path = files.Path.Combine(mod, "Crash.pul");
+            if (files.File.Exists(path))
+                yield return ($"dolphin/{files.Path.GetFileName(mod)}/Crash.pul", path);
+        }
     }
 
     private string Tail(string path)
