@@ -4,6 +4,8 @@ using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
+using WheelWizard.ModPacks;
+using WheelWizard.ModPacks.Native;
 using WheelWizard.ModPacks.Views;
 using WheelWizard.Storage;
 using WheelWizard.Views.Components;
@@ -18,13 +20,17 @@ namespace WheelWizard.Settings.Views;
 public partial class StorageSettings : UserControl
 {
     private readonly IStorageService _storage;
+    private readonly INativeModService _nativeMods;
+    private readonly IModPackLibrary _library;
 
     // Which bars are open, so they stay open after counting again.
     private readonly HashSet<string> _open = [];
 
-    public StorageSettings(IStorageService storage)
+    public StorageSettings(IStorageService storage, INativeModService nativeMods, IModPackLibrary library)
     {
         _storage = storage;
+        _nativeMods = nativeMods;
+        _library = library;
         InitializeComponent();
         Measure();
     }
@@ -64,6 +70,8 @@ public partial class StorageSettings : UserControl
         foreach (var mod in report.Mods)
         {
             var title = mod.IsInstalled ? mod.Title : t("storage.removed", new { title = mod.Title });
+            if (mod.Id is { } id && InstalledVersion(id) is { } version)
+                title = $"{title} · {version}";
             Mods.Children.Add(Entry(mod, title, largest));
         }
         if (report.Mods.Count == 0)
@@ -183,6 +191,13 @@ public partial class StorageSettings : UserControl
             boxes.Add((part, box));
         }
 
+        if (entry.Id is { } modId && NativeMod.Find(modId) is { CanChooseVersion: true } native)
+        {
+            var versions = new StackPanel { Spacing = 2 };
+            panel.Children.Add(versions);
+            _ = ShowVersionsAsync(versions, native);
+        }
+
         IEnumerable<StoragePart> Chosen() => boxes.Where(item => item.Box.IsChecked == true).Select(item => item.Part);
         void Update()
         {
@@ -195,6 +210,34 @@ public partial class StorageSettings : UserControl
         remove.Click += async (_, _) => await RemoveAsync(entry.Id, title, Chosen().ToArray());
         panel.Children.Add(remove);
         return panel;
+    }
+
+    private string? InstalledVersion(string modId) =>
+        _library.GetPacks().FirstOrDefault(pack => pack.Id == modId) is { } pack ? _nativeMods.GetInstalledVersion(pack) : null;
+
+    /// <summary>Every release of a mod that lets it be chosen, and which of them is on this PC: one at a time.</summary>
+    private async Task ShowVersionsAsync(StackPanel panel, NativeMod native)
+    {
+        var installed = InstalledVersion(native.Id);
+        panel.Children.Add(new FormFieldLabel { Text = t("storage.versions") });
+        var found = await _nativeMods.GetVersionsAsync(native);
+        var releases = found.IsSuccess ? found.Value : [];
+        foreach (var release in releases)
+        {
+            var name = release.IsPreview ? t("mod_packs.versions.preview", new { version = release.Version }) : release.Version;
+            panel.Children.Add(
+                Note(
+                    release.Version == installed
+                        ? t("mod_packs.versions.installed", new { version = name })
+                        : t("storage.not_installed", new { version = name, size = Size(release.Size) })
+                )
+            );
+        }
+        // Also one that the list no longer has, or while GitHub cannot be asked.
+        if (installed != null && releases.All(release => release.Version != installed))
+            panel.Children.Add(Note(t("mod_packs.versions.installed", new { version = installed })));
+        if (found.IsFailure)
+            panel.Children.Add(Note(found.Error.Message));
     }
 
     private async Task RemoveAsync(string? id, string title, StoragePart[] parts)

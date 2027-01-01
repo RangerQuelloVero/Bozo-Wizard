@@ -1,11 +1,13 @@
-﻿using System.Collections.ObjectModel;
+using System.Collections.ObjectModel;
 using System.IO.Abstractions;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Platform.Storage;
+using Avalonia.Styling;
 using Avalonia.Threading;
 using WheelWizard.DolphinInstaller;
 using WheelWizard.ModPacks.Domain;
@@ -40,7 +42,6 @@ public partial class ModPacksPage : UserControl, IFullBleedPage
     private bool _wasInstalling;
     private NativeModRelease? _latest;
     private IReadOnlyList<NativeModRelease> _versions = [];
-    private bool _isShowingVersions;
 
     // Looking at every file of the mod is too much to do every second.
     private bool _isBuildOutdated;
@@ -137,7 +138,7 @@ public partial class ModPacksPage : UserControl, IFullBleedPage
         ShowAbout(selected);
         _latest = null;
         _versions = [];
-        VersionDropdown.IsVisible = false;
+        VersionButton.IsVisible = false;
         VersionNote.IsVisible = false;
         UpdatePlayer();
         if (selected.Native is { CanChooseVersion: true } choosable)
@@ -300,51 +301,80 @@ public partial class ModPacksPage : UserControl, IFullBleedPage
         if (found.IsFailure || found.Value.Count == 0 || SelectedItem != item)
             return;
         _versions = found.Value;
-        var newest = _versions.FirstOrDefault(release => !release.IsPreview);
-        var wanted = _native.GetChosen(native.Id) ?? newest;
-
-        _isShowingVersions = true;
-        VersionDropdown.Items.Clear();
-        foreach (var release in _versions)
-            VersionDropdown.Items.Add(
-                release.IsPreview ? t("mod_packs.versions.preview", new { version = release.Version })
-                : release == newest ? t("mod_packs.versions.newest", new { version = release.Version })
-                : release.Version
-            );
-        VersionDropdown.SelectedIndex = _versions.ToList().FindIndex(release => release.Tag == wanted?.Tag);
-        _isShowingVersions = false;
-        VersionDropdown.IsVisible = true;
+        ShowVersionMenu(item, native);
+        VersionButton.IsVisible = true;
         ShowVersionNote(native);
     }
 
-    // The server is meant for the newest release only.
-    private void ShowVersionNote(NativeMod native)
+    private void ShowVersionMenu(ModPackItem item, NativeMod native)
     {
         var newest = _versions.FirstOrDefault(release => !release.IsPreview);
-        var chosen = _native.GetChosen(native.Id);
-        VersionNote.IsVisible = chosen != null && newest != null;
-        if (VersionNote.IsVisible)
-            VersionNote.Text = t("mod_packs.versions.online", new { version = newest!.Version });
+        var wanted = _native.GetChosen(native.Id) ?? newest;
+        var installed = item.Pack == null ? null : _native.GetInstalledVersion(item.Pack);
+        string Name(NativeModRelease release) =>
+            release.IsPreview ? t("mod_packs.versions.preview", new { version = release.Version })
+            : release == newest ? t("mod_packs.versions.newest", new { version = release.Version })
+            : release.Version;
+
+        var menu = new MenuFlyout { Placement = PlacementMode.BottomEdgeAlignedRight };
+        if (this.FindResource("SplitButtonMenu") is ControlTheme theme)
+            menu.FlyoutPresenterTheme = theme;
+        foreach (var release in _versions)
+        {
+            var entry = new SplitButtonItem
+            {
+                Header = release.Version == installed ? t("mod_packs.versions.installed", new { version = Name(release) }) : Name(release),
+            };
+            entry.Click += async (_, _) => await ChooseVersionAsync(item, native, release);
+            menu.Items.Add(entry);
+        }
+        VersionButton.Flyout = menu;
+
+        if (wanted != null)
+            VersionButton.Content =
+                t(
+                    wanted.Version == installed ? "mod_packs.versions.installed" : "mod_packs.versions.to_install",
+                    new { version = Name(wanted) }
+                ) + "  ▾";
     }
 
-    private async void Version_Changed(object? sender, SelectionChangedEventArgs e)
+    // Online is meant for the newest release and for the newest beta, when that came out later.
+    private void ShowVersionNote(NativeMod native)
     {
-        var index = VersionDropdown.SelectedIndex;
-        if (_isShowingVersions || SelectedItem is not { Native: { } native } item || index < 0 || index >= _versions.Count)
+        var chosen = _native.GetChosen(native.Id);
+        VersionNote.IsVisible = chosen != null && _versions.Count > 0;
+        if (VersionNote.IsVisible)
+            VersionNote.Text = NewerThan(chosen!) is { } newer
+                ? t("mod_packs.versions.online", new { version = newer.Version })
+                : t("mod_packs.versions.online_beta");
+    }
+
+    /// <summary>What to have instead of this release to play online, or null when it is fine.</summary>
+    private NativeModRelease? NewerThan(NativeModRelease release)
+    {
+        // The list has the newest first.
+        var newest = _versions.FirstOrDefault(other => release.IsPreview || !other.IsPreview);
+        return newest?.Tag == release.Tag ? null : newest;
+    }
+
+    private async Task ChooseVersionAsync(ModPackItem item, NativeMod native, NativeModRelease picked)
+    {
+        // The menu of a mod that is no longer shown.
+        if (SelectedItem != item)
             return;
-        var picked = _versions[index];
         var newest = _versions.FirstOrDefault(release => !release.IsPreview);
         var result = TryCatch(() => _native.Choose(native.Id, picked == newest ? null : picked));
         ModPackMessages.ShowIfFailed(result);
         if (result.IsFailure)
             return;
         Serilog.Log.Information("Chose version {Version} of {Mod}", picked.Version, native.Id);
+        ShowVersionMenu(item, native);
         ShowVersionNote(native);
-        if (picked != newest && newest != null)
+        if (NewerThan(picked) is { } newer)
             new MessageBoxWindow()
                 .SetMessageType(MessageBoxWindow.MessageType.Warning)
                 .SetTitleText(t("mod_packs.versions.warning_title"))
-                .SetInfoText(t("mod_packs.versions.online", new { version = newest.Version }))
+                .SetInfoText(t("mod_packs.versions.online", new { version = newer.Version }))
                 .Show();
         // Put in place right away, so the button stays "Play".
         if (item.Pack != null)
@@ -427,7 +457,7 @@ public partial class ModPacksPage : UserControl, IFullBleedPage
         PlayButton.Percentage = build?.Percentage ?? dolphin?.Percent ?? install?.Percentage;
         PlayButton.State = state;
         // Not while the mod is being played, installed or compiled.
-        VersionDropdown.IsEnabled = state is PlayState.Ready or PlayState.Installable or PlayState.Updatable or PlayState.Compilable;
+        VersionButton.IsEnabled = state is PlayState.Ready or PlayState.Installable or PlayState.Updatable or PlayState.Compilable;
         PlayerText.Text =
             build != null ? DescribeBuild(build.Phase)
             : dolphin != null ? dolphin.Message

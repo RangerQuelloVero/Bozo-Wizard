@@ -74,8 +74,7 @@
                 </StackPanel>
                 <StackPanel Width="344" Margin="0,0,-20,24" Spacing="12" HorizontalAlignment="Right" VerticalAlignment="Bottom">
                     <!-- Which release of a mod that lets it be chosen -->
-                    <components:Dropdown x:Name="VersionDropdown" Width="220" HorizontalAlignment="Right" IsVisible="False"
-                                         SelectionChanged="Version_Changed" />
+                    <Button x:Name="VersionButton" Classes="VersionPicker" Height="40" Margin="36,0,0,0" IsVisible="False" />
                     <TextBlock x:Name="VersionNote" FontSize="15" TextWrapping="Wrap" TextAlignment="Right"
                                Foreground="{StaticResource StagePaper}" IsVisible="False" />
                     <views:PlayButton x:Name="PlayButton" Click="Play_Click" />

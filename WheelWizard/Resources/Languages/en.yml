@@ -579,7 +579,10 @@ en:
       newest: "%{version} (latest)"
       preview: "%{version} (beta)"
       warning_title: "Old version"
+      installed: "%{version} · installed"
+      to_install: "%{version} · to install"
       online: "Online play needs the latest version (%{version})."
+      online_beta: "Latest beta: fine online too, if those you play with have the same one."
     native:
       install: "Install"
       size: "%{size} MB to download"
@@ -983,6 +986,8 @@ en:
     done_hint: "Send this file: %{file}"
     failed: "The report could not be created"
   storage:
+    versions: "Versions"
+    not_installed: "%{version} · not installed (%{size})"
     intro: "What Bozo Wizard keeps on this PC. Click a bar to see what is in it and remove what you do not need."
     measuring: "Counting..."
     failed: "Could not read every folder. Try again."

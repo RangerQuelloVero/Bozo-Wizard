@@ -39,4 +39,33 @@
     <Style Selector="RadioButton.PlayerChoice:disabled">
         <Setter Property="Opacity" Value="0.5" />
     </Style>
+
+    <!-- Which release to have: the same slanted shape, opening a menu. -->
+    <Style Selector="Button.VersionPicker">
+        <Setter Property="ClipToBounds" Value="False" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{StaticResource StagePaper}" />
+        <Setter Property="FontFamily" Value="{StaticResource DefaultFont}" />
+        <Setter Property="FontSize" Value="20" />
+        <Setter Property="FontWeight" Value="ExtraBold" />
+        <Setter Property="FontStyle" Value="Italic" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Panel Background="Transparent">
+                    <Border Background="{StaticResource StageInk}" Opacity="0.22" RenderTransform="skewX(-7deg)" />
+                    <Border Background="{TemplateBinding Background}" RenderTransform="skewX(-7deg)" />
+                    <ContentPresenter Content="{TemplateBinding Content}" Foreground="{TemplateBinding Foreground}"
+                                      HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Panel>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="Button.VersionPicker:pointerover, Button.VersionPicker:focus-visible">
+        <Setter Property="Background" Value="#33FFFFFF" />
+    </Style>
+    <Style Selector="Button.VersionPicker:disabled">
+        <Setter Property="Opacity" Value="0.5" />
+    </Style>
 </Styles>

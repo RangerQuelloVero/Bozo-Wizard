@@ -568,7 +568,10 @@ it:
       newest: "%{version} (ultima)"
       preview: "%{version} (beta)"
       warning_title: "Versione non aggiornata"
+      installed: "%{version} · installata"
+      to_install: "%{version} · da installare"
       online: "Per giocare online serve l'ultima versione (%{version})."
+      online_beta: "Ultima beta: va bene anche online, se chi gioca con te ha la stessa."
     native:
       install: "Installa"
       size: "%{size} MB da scaricare"
@@ -966,6 +969,8 @@ it:
     done_hint: "Manda questo file: %{file}"
     failed: "Non sono riuscito a creare il rapporto"
   storage:
+    versions: "Versioni"
+    not_installed: "%{version} · non installata (%{size})"
     intro: "Quello che Bozo Wizard tiene su questo PC. Clicca una barra per vedere cosa contiene e togliere quello che non ti serve."
     measuring: "Conto in corso..."
     failed: "Non sono riuscito a leggere tutte le cartelle. Riprova."

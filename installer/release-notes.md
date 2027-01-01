@@ -1,5 +1,10 @@
 Beta, for testing. Windows 10 and 11, 64 bit.
 
+**New in 0.8.14**
+- **Version picker** in the same style as the other buttons, saying whether that version is installed. Settings > storage lists the versions of Unhinged GP.
+- **Latest beta of Unhinged GP:** the launcher no longer says to go back to the stable version to play online. It is fine, if everyone in the room has the same one.
+- Not tried by players yet: if something goes wrong, send a report from Settings.
+
 **New in 0.8.13**
 - **GameBanana downloads** go on when you leave the page, and are still there when you come back.
 - **Versions of Unhinged GP:** a menu above Play picks which one to have. The newest is the default, betas are only installed when picked. Online play needs the latest version.
@@ -103,6 +108,11 @@ report its problems to the Wheel Wizard team.
 ---
 
 Beta, per fare prove. Windows 10 e 11, 64 bit.
+
+**Novità della 0.8.14**
+- **Scelta della versione** con lo stesso stile degli altri pulsanti, e dice se è installata. Nella pagina dello spazio trovi le versioni di Unhinged GP.
+- **Ultima beta di Unhinged GP:** il launcher non dice più di tornare alla versione stabile per giocare online. Va bene, se nella stanza avete tutti la stessa.
+- Non ancora provata dai giocatori: se qualcosa va storto, manda un rapporto dalle Impostazioni.
 
 **Novità della 0.8.13**
 - **I download da GameBanana** continuano anche se cambi pagina, e li ritrovi quando torni.
