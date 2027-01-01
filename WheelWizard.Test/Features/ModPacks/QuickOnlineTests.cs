@@ -1,4 +1,5 @@
 using System.Buffers.Binary;
+using System.Text.Json;
 using Microsoft.Extensions.Logging.Abstractions;
 using Testably.Abstractions.Testing;
 using WheelWizard.Dolphin.Paths;
@@ -140,11 +141,16 @@ public sealed class QuickOnlineTests
         written[32 + 26] = 2;
         _files.Directory.CreateDirectory("/nand/shared2/Pulsar/UnhingedGP");
         _files.File.WriteAllBytes(file, written);
-        // What an earlier launcher noted when the box was ticked.
+        // What an earlier launcher noted when the box was ticked, under the path it wrote to.
+        var target = _files.Path.Combine("/nand", "shared2", "Pulsar", "UnhingedGP", "Settings.pul");
+        var changed = new Dictionary<string, object>
+        {
+            [target] = new { Before = new { License = 0, Online = 0 }, Written = new { License = 2, Online = 1 } },
+        };
         _files.Directory.CreateDirectory("/saves");
         _files.File.WriteAllText(
             "/saves/quick-online.json",
-            """{"On":["unhingedgp"],"Changed":{"/nand/shared2/Pulsar/UnhingedGP/Settings.pul":{"Before":{"License":0,"Online":1},"Written":{"License":2,"Online":1}}}}"""
+            JsonSerializer.Serialize(new { On = new[] { "unhingedgp" }, Changed = changed })
         );
 
         _quick.Prepare(Pack("unhingedgp"), false);
