@@ -21,6 +21,7 @@ public static class ModPacksExtensions
         services.AddSingleton<IWiiCompiledSaveSync, WiiCompiledSaveSync>();
         services.AddSingleton<IWiiCompiledService, WiiCompiledService>();
         services.AddSingleton<INativeModService, NativeModService>();
+        services.AddSingleton<Views.GameBananaDownload>();
         services.AddSingleton<ILicenseSync, LicenseSync>();
         services.AddSingleton<IQuickOnline, QuickOnline>();
         services.AddSingleton<IPlayTime, PlayTime>();

@@ -19,6 +19,15 @@ public interface INativeModService
     /// <summary>The newest release that has the mod in it, asked only once unless that failed or <paramref name="refresh"/>.</summary>
     Task<OperationResult<NativeModRelease>> GetLatestAsync(NativeMod mod, bool refresh = false);
 
+    /// <summary>Every release that has the mod in it, newest first, pre-releases too.</summary>
+    Task<OperationResult<IReadOnlyList<NativeModRelease>>> GetVersionsAsync(NativeMod mod);
+
+    /// <summary>The release the player asked to stay on, or null to have the newest.</summary>
+    NativeModRelease? GetChosen(string modId);
+
+    /// <summary>Stays on this release from the next install on, or follows the newest again with null.</summary>
+    void Choose(string modId, NativeModRelease? release);
+
     /// <summary>The version that is installed, or null when the mod was added by hand.</summary>
     string? GetInstalledVersion(ModPack pack);
 
@@ -60,6 +69,11 @@ public sealed class NativeModService(
     private readonly Dictionary<string, NativeModRelease> _latest = [];
     private readonly Dictionary<string, DateTime> _checkedAt = [];
     private CancellationTokenSource? _cancellation;
+    private readonly Dictionary<string, (DateTime At, IReadOnlyList<NativeModRelease> Releases)> _versions = [];
+
+    // The list is long and seldom changes.
+    private static readonly TimeSpan VersionsFresh = TimeSpan.FromMinutes(10);
+    private const int VersionsToList = 30;
 
     private RetroRewindUpdates RetroRewind => new(downloads, paths, fileSystem, logger);
 
@@ -105,6 +119,58 @@ public sealed class NativeModService(
         }
         return Fail(t("mod_packs.native.unavailable"));
     }
+
+    public async Task<OperationResult<IReadOnlyList<NativeModRelease>>> GetVersionsAsync(NativeMod mod)
+    {
+        if (_versions.TryGetValue(mod.Id, out var known) && DateTime.UtcNow - known.At < VersionsFresh)
+            return OperationResult.Ok(known.Releases);
+
+        var releases = await gitHub.GetReleasesAsync(mod.Owner, mod.Repository, VersionsToList);
+        if (releases.IsFailure)
+            return Fail(t("mod_packs.native.unavailable"));
+        var found = new List<NativeModRelease>();
+        foreach (var release in releases.Value.OrderByDescending(release => release.PublishedAt))
+            if (release.Assets.FirstOrDefault(asset => mod.IsAsset(asset.Name)) is { } asset && asset.GetSha256() is { } checksum)
+                found.Add(new(release.TagName, asset.BrowserDownloadUrl, asset.Size, checksum, release.Prerelease));
+        _versions[mod.Id] = (DateTime.UtcNow, found);
+        return found;
+    }
+
+    // Next to the pack, so it holds through installing another release.
+    private string GetChosenFilePath(string modId) => fileSystem.Path.Combine(paths.RootFolderPath, $"{modId}.version.json");
+
+    public NativeModRelease? GetChosen(string modId)
+    {
+        if (NativeMod.Find(modId) is not { CanChooseVersion: true } mod)
+            return null;
+        try
+        {
+            var file = GetChosenFilePath(mod.Id);
+            return fileSystem.File.Exists(file) ? JsonSerializer.Deserialize<NativeModRelease>(fileSystem.File.ReadAllText(file)) : null;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
+        {
+            logger.LogWarning(ex, "Could not read which version of {Mod} to stay on", modId);
+            return null;
+        }
+    }
+
+    public void Choose(string modId, NativeModRelease? release)
+    {
+        var file = GetChosenFilePath(modId);
+        if (release == null)
+        {
+            if (fileSystem.File.Exists(file))
+                fileSystem.File.Delete(file);
+            return;
+        }
+        fileSystem.Directory.CreateDirectory(paths.RootFolderPath);
+        fileSystem.File.WriteAllText(file, JsonSerializer.Serialize(release));
+    }
+
+    // The release to have installed.
+    private async Task<OperationResult<NativeModRelease>> GetTargetAsync(NativeMod mod) =>
+        GetChosen(mod.Id) is { } chosen ? chosen : await GetRecentAsync(mod);
 
     /// <summary>The mod as its author's feed names it, or null when that cannot be read or is not understood.</summary>
     private async Task<NativeModRelease?> ReadFeedAsync(NativeMod mod)
@@ -158,7 +224,7 @@ public sealed class NativeModService(
             return pack;
         try
         {
-            var latest = await GetRecentAsync(mod).WaitAsync(Patience);
+            var latest = await GetTargetAsync(mod).WaitAsync(Patience);
             // Without an answer the mod is played as it is.
             if (latest.IsFailure || !IsOutdated(pack, latest.Value))
                 return pack;
@@ -176,7 +242,7 @@ public sealed class NativeModService(
         {
             if (RetroRewind.ReadVersion(pack.RootFolderPath) is { } version)
                 return $"rr-{version}" != latest.Tag;
-            return ReadInstalledTag(pack) != latest.Tag;
+            return ReadInstalledTag(pack) != (GetChosen(pack.Id) ?? latest).Tag;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -217,7 +283,7 @@ public sealed class NativeModService(
             if (mod.UpdateServer != null)
                 return await InstallRetroRewindAsync(mod, cancellation.Token);
 
-            var latest = await GetRecentAsync(mod);
+            var latest = await GetTargetAsync(mod);
             if (latest.IsFailure)
                 return latest.Error;
             var release = latest.Value;

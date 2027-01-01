@@ -39,6 +39,8 @@ public partial class ModPacksPage : UserControl, IFullBleedPage
     private string? _startingId;
     private bool _wasInstalling;
     private NativeModRelease? _latest;
+    private IReadOnlyList<NativeModRelease> _versions = [];
+    private bool _isShowingVersions;
 
     // Looking at every file of the mod is too much to do every second.
     private bool _isBuildOutdated;
@@ -134,7 +136,12 @@ public partial class ModPacksPage : UserControl, IFullBleedPage
         TitleText.Text = selected.Title;
         ShowAbout(selected);
         _latest = null;
+        _versions = [];
+        VersionDropdown.IsVisible = false;
+        VersionNote.IsVisible = false;
         UpdatePlayer();
+        if (selected.Native is { CanChooseVersion: true } choosable)
+            _ = ShowVersionsAsync(selected, choosable);
         if (selected.Native is { } native)
             _ = ShowLatestAsync(selected, native);
     }
@@ -287,6 +294,63 @@ public partial class ModPacksPage : UserControl, IFullBleedPage
         UpdatePlayState();
     }
 
+    private async Task ShowVersionsAsync(ModPackItem item, NativeMod native)
+    {
+        var found = await _native.GetVersionsAsync(native);
+        if (found.IsFailure || found.Value.Count == 0 || SelectedItem != item)
+            return;
+        _versions = found.Value;
+        var newest = _versions.FirstOrDefault(release => !release.IsPreview);
+        var wanted = _native.GetChosen(native.Id) ?? newest;
+
+        _isShowingVersions = true;
+        VersionDropdown.Items.Clear();
+        foreach (var release in _versions)
+            VersionDropdown.Items.Add(
+                release.IsPreview ? t("mod_packs.versions.preview", new { version = release.Version })
+                : release == newest ? t("mod_packs.versions.newest", new { version = release.Version })
+                : release.Version
+            );
+        VersionDropdown.SelectedIndex = _versions.ToList().FindIndex(release => release.Tag == wanted?.Tag);
+        _isShowingVersions = false;
+        VersionDropdown.IsVisible = true;
+        ShowVersionNote(native);
+    }
+
+    // The server is meant for the newest release only.
+    private void ShowVersionNote(NativeMod native)
+    {
+        var newest = _versions.FirstOrDefault(release => !release.IsPreview);
+        var chosen = _native.GetChosen(native.Id);
+        VersionNote.IsVisible = chosen != null && newest != null;
+        if (VersionNote.IsVisible)
+            VersionNote.Text = t("mod_packs.versions.online", new { version = newest!.Version });
+    }
+
+    private async void Version_Changed(object? sender, SelectionChangedEventArgs e)
+    {
+        var index = VersionDropdown.SelectedIndex;
+        if (_isShowingVersions || SelectedItem is not { Native: { } native } item || index < 0 || index >= _versions.Count)
+            return;
+        var picked = _versions[index];
+        var newest = _versions.FirstOrDefault(release => !release.IsPreview);
+        var result = TryCatch(() => _native.Choose(native.Id, picked == newest ? null : picked));
+        ModPackMessages.ShowIfFailed(result);
+        if (result.IsFailure)
+            return;
+        Serilog.Log.Information("Chose version {Version} of {Mod}", picked.Version, native.Id);
+        ShowVersionNote(native);
+        if (picked != newest && newest != null)
+            new MessageBoxWindow()
+                .SetMessageType(MessageBoxWindow.MessageType.Warning)
+                .SetTitleText(t("mod_packs.versions.warning_title"))
+                .SetInfoText(t("mod_packs.versions.online", new { version = newest.Version }))
+                .Show();
+        // Put in place right away, so the button stays "Play".
+        if (item.Pack != null)
+            await InstallAsync();
+    }
+
     private void Tick()
     {
         // An install may have been started by an earlier visit to this page.
@@ -362,6 +426,8 @@ public partial class ModPacksPage : UserControl, IFullBleedPage
             : PlayState.Ready;
         PlayButton.Percentage = build?.Percentage ?? dolphin?.Percent ?? install?.Percentage;
         PlayButton.State = state;
+        // Not while the mod is being played, installed or compiled.
+        VersionDropdown.IsEnabled = state is PlayState.Ready or PlayState.Installable or PlayState.Updatable or PlayState.Compilable;
         PlayerText.Text =
             build != null ? DescribeBuild(build.Phase)
             : dolphin != null ? dolphin.Message

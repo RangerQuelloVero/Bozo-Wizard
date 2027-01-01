@@ -1,5 +1,8 @@
 using System.Globalization;
 using System.IO.Abstractions;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Threading;
 using Microsoft.Extensions.Logging;
 using WheelWizard.ModPacks;
@@ -64,7 +67,6 @@ public sealed class DiscordPresence(
     private readonly CancellationTokenSource _stop = new();
     private readonly DiscordIpc _discord = new();
     private bool _started;
-    private bool _registered;
 
     /// <param name="Program">Dolphin or WiiCompiled while a game runs, else null.</param>
     /// <param name="Note">What is known about the game online.</param>
@@ -80,6 +82,8 @@ public sealed class DiscordPresence(
             return;
         _started = true;
         _discord.Joined += secret => Dispatcher.UIThread.Post(() => _ = JoinAsync(secret));
+        // On every PC: Discord needs it for who accepts an invite, also with the launcher closed.
+        Register();
         var token = _stop.Token;
         _ = Task.Run(() => RunAsync(token), token);
     }
@@ -110,8 +114,12 @@ public sealed class DiscordPresence(
                     // The time counts from the start of a game, not from the last change in its room.
                     if (now.Details != sent?.Details || now.Program != sent.Program)
                         since = DateTimeOffset.UtcNow;
-                    if (!_discord.IsConnected && !await _discord.ConnectAsync(DiscordApp.ApplicationId, token))
-                        continue;
+                    if (!_discord.IsConnected)
+                    {
+                        if (!await _discord.ConnectAsync(DiscordApp.ApplicationId, token))
+                            continue;
+                        logger.LogInformation("Connected to Discord, invites: {Invites}", _discord.TakesInvites ? "yes" : "refused");
+                    }
 
                     await _discord.SetActivityAsync(ToActivity(now, since), token);
                     sent = now;
@@ -178,8 +186,6 @@ public sealed class DiscordPresence(
 
         // Only a friend room can be entered from outside, and only while there is space in it.
         var secret = !isPublic && host is { } owner && size < OnlineRoom.MaxPlayers ? DiscordRoom.Secret(owner) : null;
-        if (secret != null)
-            Register();
         return shown with { Note = t(isPublic ? "discord.public_room" : "discord.private_room"), Party = new($"room-{id}", size, secret) };
     }
 
@@ -209,9 +215,6 @@ public sealed class DiscordPresence(
 
     private void Register()
     {
-        if (_registered)
-            return;
-        _registered = true;
         try
         {
             DiscordInviteProtocol.Register(DiscordApp.ApplicationId);
@@ -223,12 +226,27 @@ public sealed class DiscordPresence(
         }
     }
 
+    private static void ShowWindow()
+    {
+        if (Application.Current?.ApplicationLifetime is not IClassicDesktopStyleApplicationLifetime { MainWindow: { } window })
+            return;
+        if (window.WindowState == WindowState.Minimized)
+            window.WindowState = WindowState.Normal;
+        window.Activate();
+    }
+
     private async Task JoinAsync(string secret)
     {
         try
         {
+            logger.LogInformation("A Discord invite was accepted");
             if (DiscordRoom.HostOf(secret) is not { } host)
+            {
+                logger.LogWarning("The invite is not one of Unhinged GP");
                 return;
+            }
+            // The player is in Discord, and whatever comes next has to be seen.
+            ShowWindow();
             if (library.GetPacks().FirstOrDefault(pack => pack.Id == Ugp) is not { } pack)
             {
                 ModPackMessages.ShowIfFailed(Fail(t("discord.join_needs_mod")));
@@ -236,6 +254,7 @@ public sealed class DiscordPresence(
             }
             if (await WhyNotAsync(host) is { } refusal)
             {
+                logger.LogInformation("The invite cannot be taken: {Reason}", refusal);
                 ModPackMessages.ShowIfFailed(Fail(refusal));
                 return;
             }
@@ -245,6 +264,7 @@ public sealed class DiscordPresence(
             if (updated.IsFailure)
                 return;
             var canEnter = launch.CanChooseRoom(updated.Value);
+            logger.LogInformation("Starting Unhinged GP for the invite, entering the room: {Enter}", canEnter);
             var launched = await launch.LaunchAsync(updated.Value, canEnter ? host : null);
             ModPackMessages.ShowIfFailed(launched);
             // Until the mod can enter a room on its own, the game starts and the player goes there by hand.

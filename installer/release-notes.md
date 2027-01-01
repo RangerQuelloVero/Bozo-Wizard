@@ -1,5 +1,11 @@
 Beta, for testing. Windows 10 and 11, 64 bit.
 
+**New in 0.8.13**
+- **GameBanana downloads** go on when you leave the page, and are still there when you come back.
+- **Versions of Unhinged GP:** a menu above Play picks which one to have. The newest is the default, betas are only installed when picked. Online play needs the latest version.
+- **Discord invites:** accepting one works also with the launcher closed (open it once first) and with more than one Discord client running. Some unofficial clients do not pass invites on.
+- None of this has been tried by players yet: if something goes wrong, send a report from Settings.
+
 **New in 0.8.12**
 - **Go straight online** is back for Unhinged GP, from its release 0.3.2, which no longer crashes with it.
 - **Report a problem** now also takes what the WiiCompiled game wrote while it ran, its memory at the last crash, and Dolphin's log, which the launcher now has written while you play a mod. The zip is much bigger. The memory cannot be cleaned: it holds, for example, the names of the players.
@@ -97,6 +103,12 @@ report its problems to the Wheel Wizard team.
 ---
 
 Beta, per fare prove. Windows 10 e 11, 64 bit.
+
+**Novità della 0.8.13**
+- **I download da GameBanana** continuano anche se cambi pagina, e li ritrovi quando torni.
+- **Versioni di Unhinged GP:** un menu sopra Gioca sceglie quale avere. L'ultima è quella predefinita, le beta si installano solo se scelte. Per giocare online serve l'ultima versione.
+- **Inviti su Discord:** accettarli funziona anche con il launcher chiuso (aprilo prima una volta) e con più client Discord aperti. Alcuni client non ufficiali non passano gli inviti.
+- Niente di tutto questo è stato ancora provato dai giocatori: se qualcosa va storto, manda un rapporto dalle Impostazioni.
 
 **Novità della 0.8.12**
 - **Entra subito online** torna per Unhinged GP, dalla sua versione 0.3.2, che non va più in crash.

@@ -21,19 +21,26 @@ public partial class GameBananaPage : UserControl
     private readonly IModPackPaths _paths;
     private readonly IFileSystem _files;
 
+    private readonly GameBananaDownload _download;
     private CancellationTokenSource _leaving = new();
     private string _query = "";
     private int _page;
     private int _searches;
 
-    /// <summary>One at a time: two of them would write to the same folder.</summary>
-    private bool _isBusy;
+    private bool IsBusy => _download.Running != null;
 
     public ObservableCollection<MyStuffDownload> Downloaded { get; } = [];
     public ObservableCollection<MyStuffResult> Results { get; } = [];
 
-    public GameBananaPage(IGameBananaService gameBanana, IMyStuffService myStuff, IModPackPaths paths, IFileSystem files)
+    public GameBananaPage(
+        IGameBananaService gameBanana,
+        IMyStuffService myStuff,
+        IModPackPaths paths,
+        IFileSystem files,
+        GameBananaDownload download
+    )
     {
+        _download = download;
         _gameBanana = gameBanana;
         _myStuff = myStuff;
         _paths = paths;
@@ -44,9 +51,17 @@ public partial class GameBananaPage : UserControl
         _ = SearchAsync(1);
     }
 
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        _download.Finished += ShowDownloaded;
+        ShowDownloaded();
+    }
+
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
-        // What is still on its way is for a page nobody looks at.
+        _download.Finished -= ShowDownloaded;
+        // Pictures still on their way are for a page nobody looks at. A download goes on.
         _leaving.Cancel();
         base.OnDetachedFromVisualTree(e);
     }
@@ -71,7 +86,12 @@ public partial class GameBananaPage : UserControl
     {
         var search = ++_searches;
         if (page == 1)
+        {
             Results.Clear();
+            // What is being got stays in sight, with its progress and questions.
+            if (_download.Running is { } running)
+                Results.Add(running);
+        }
         MoreButton.IsVisible = false;
         StatusText.Text = t("mod_packs.my_stuff.loading");
         var found = await _gameBanana.GetModsAsync(_query, page);
@@ -146,14 +166,14 @@ public partial class GameBananaPage : UserControl
 
     private async void Download_Click(object? sender, RoutedEventArgs e)
     {
-        if (sender is Control { DataContext: MyStuffResult result } && !_isBusy)
+        if (sender is Control { DataContext: MyStuffResult result } && !IsBusy)
             await DownloadAsync(result);
     }
 
     /// <summary>The same as from the search, so an old download doesn't have to be looked for.</summary>
     private async void Redownload_Click(object? sender, RoutedEventArgs e)
     {
-        if (sender is not Control { DataContext: MyStuffDownload download } || _isBusy)
+        if (sender is not Control { DataContext: MyStuffDownload download } || IsBusy)
             return;
         var found = await _gameBanana.GetModAsync(download.Item.Id);
         if (found.IsFailure)
@@ -161,7 +181,7 @@ public partial class GameBananaPage : UserControl
             ModPackMessages.ShowIfFailed(found);
             return;
         }
-        if (_isBusy)
+        if (IsBusy)
             return;
 
         // At the top of the list, where its progress and questions can be seen.
@@ -287,13 +307,13 @@ public partial class GameBananaPage : UserControl
 
     private async Task RunAsync(MyStuffResult result, Func<CancellationToken, Task<string?>> add)
     {
-        _isBusy = true;
+        if (!_download.Start(result))
+            return;
         result.CanAdd = false;
-        if (_leaving.IsCancellationRequested)
-            _leaving = new();
         try
         {
-            result.Note = await add(_leaving.Token);
+            // Nothing stops it but the launcher closing.
+            result.Note = await add(CancellationToken.None);
         }
         catch (OperationCanceledException)
         {
@@ -305,21 +325,21 @@ public partial class GameBananaPage : UserControl
         }
         finally
         {
-            _isBusy = false;
             result.CanAdd = true;
-            ShowDownloaded();
+            // Whichever page is open now shows what came of it.
+            _download.Finish();
         }
     }
 
     private async void Delete_Click(object? sender, RoutedEventArgs e)
     {
-        if (sender is not Control { DataContext: MyStuffDownload download } || _isBusy)
+        if (sender is not Control { DataContext: MyStuffDownload download } || IsBusy)
             return;
         var confirmed = await new YesNoWindow()
             .SetMainText(t("mod_packs.my_stuff.delete_title", new { name = download.Name }))
             .SetExtraText(t("mod_packs.my_stuff.delete_extra"))
             .AwaitAnswer();
-        if (!confirmed || _isBusy)
+        if (!confirmed || IsBusy)
             return;
         var id = download.Item.Id;
         ModPackMessages.ShowIfFailed(await Task.Run(() => _myStuff.Delete(id)));

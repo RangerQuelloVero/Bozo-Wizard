@@ -564,6 +564,11 @@ it:
       pick: "Scegli %{file}"
       unavailable: "WiiCompiled funziona solo su Windows"
       wrong_file: "La versione WiiCompiled di questa mod si chiama %{file}."
+    versions:
+      newest: "%{version} (ultima)"
+      preview: "%{version} (beta)"
+      warning_title: "Versione non aggiornata"
+      online: "Per giocare online serve l'ultima versione (%{version})."
     native:
       install: "Installa"
       size: "%{size} MB da scaricare"

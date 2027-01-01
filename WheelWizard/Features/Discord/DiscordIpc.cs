@@ -26,48 +26,75 @@ internal sealed class DiscordIpc : IDisposable
     /// <summary>Someone's invite was accepted here. Gives the secret that came with it, on a background thread.</summary>
     public event Action<string>? Joined;
 
+    /// <summary>Whether the client passes on accepted invites. Some unofficial ones refuse to.</summary>
+    public bool TakesInvites { get; private set; }
+
     /// <summary>False when Discord is not running.</summary>
     public async Task<bool> ConnectAsync(string applicationId, CancellationToken token)
     {
         Dispose();
-        for (var number = 0; number < Pipes; number++)
+        // More than one client can run, and the first one may not pass invites on, so each is asked in turn.
+        NamedPipeClientStream? chosen = null;
+        var takesInvites = false;
+        for (var number = 0; number < Pipes && !takesInvites; number++)
         {
             var pipe = new NamedPipeClientStream(".", $"discord-ipc-{number}", PipeDirection.InOut, PipeOptions.Asynchronous);
             try
             {
                 await pipe.ConnectAsync(100, token);
-                _pipe = pipe;
                 await SendAsync(pipe, Handshake, JsonSerializer.Serialize(new { v = 1, client_id = applicationId }), token);
                 // Discord says it is ready before it takes anything else.
-                using (var limit = CancellationTokenSource.CreateLinkedTokenSource(token))
+                using var limit = CancellationTokenSource.CreateLinkedTokenSource(token);
+                limit.CancelAfter(TimeSpan.FromSeconds(5));
+                if ((await ReadAsync(pipe, limit.Token)).Opcode == Close)
+                    throw new IOException("Discord closed the connection.");
+                takesInvites = await SubscribeAsync(pipe, limit.Token);
+                if (takesInvites || chosen == null)
                 {
-                    limit.CancelAfter(TimeSpan.FromSeconds(5));
-                    if ((await ReadAsync(pipe, limit.Token)).Opcode == Close)
-                        throw new IOException("Discord closed the connection.");
+                    chosen?.Dispose();
+                    chosen = pipe;
                 }
-                _ = ListenAsync(pipe, token);
-                await SendAsync(
-                    pipe,
-                    Frame,
-                    JsonSerializer.Serialize(
-                        new
-                        {
-                            cmd = "SUBSCRIBE",
-                            evt = "ACTIVITY_JOIN",
-                            nonce = Guid.NewGuid().ToString(),
-                        }
-                    ),
-                    token
-                );
-                return true;
+                else
+                    pipe.Dispose();
             }
-            catch (Exception ex) when (ex is TimeoutException or IOException or UnauthorizedAccessException)
+            catch (Exception ex)
+                when (ex is TimeoutException or IOException or UnauthorizedAccessException or JsonException or OperationCanceledException
+                    && !token.IsCancellationRequested
+                )
             {
                 pipe.Dispose();
-                _pipe = null;
             }
         }
-        return false;
+        if (chosen == null)
+            return false;
+        _pipe = chosen;
+        TakesInvites = takesInvites;
+        _ = ListenAsync(chosen, token);
+        return true;
+    }
+
+    private async Task<bool> SubscribeAsync(NamedPipeClientStream pipe, CancellationToken token)
+    {
+        var request = new
+        {
+            cmd = "SUBSCRIBE",
+            evt = "ACTIVITY_JOIN",
+            nonce = Guid.NewGuid().ToString(),
+        };
+        await SendAsync(pipe, Frame, JsonSerializer.Serialize(request), token);
+        while (true)
+        {
+            var (opcode, body) = await ReadAsync(pipe, token);
+            if (opcode == Close)
+                throw new IOException("Discord closed the connection.");
+            // An invite accepted before the launcher was open may come first.
+            if (JoinSecretOf(body) is { } secret)
+                Joined?.Invoke(secret);
+            using var reply = JsonDocument.Parse(body);
+            var root = reply.RootElement;
+            if (root.TryGetProperty("cmd", out var cmd) && cmd.GetString() == "SUBSCRIBE")
+                return !(root.TryGetProperty("evt", out var evt) && evt.ValueKind == JsonValueKind.String && evt.GetString() == "ERROR");
+        }
     }
 
     /// <param name="activity">What to show, or null to show nothing.</param>

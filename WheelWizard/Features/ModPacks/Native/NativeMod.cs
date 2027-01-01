@@ -24,7 +24,8 @@ public sealed record NativeMod(
     string? BuildPackageOf = null,
     string? PcCodePath = null,
     string? FeedSection = null,
-    string? XmlName = null
+    string? XmlName = null,
+    bool CanChooseVersion = false
 )
 {
     /// <summary>In the order the launcher shows them.</summary>
@@ -63,7 +64,8 @@ public sealed record NativeMod(
             HasOwnServer: true,
             AlwaysOnOption: "Pack",
             BuildPackageOf: "hns-plus",
-            PcCodePath: "UnhingedGP/Binaries-PC/Code.pul"
+            PcCodePath: "UnhingedGP/Binaries-PC/Code.pul",
+            CanChooseVersion: true
         ),
     ];
 
@@ -84,7 +86,8 @@ public sealed record NativeMod(
 }
 
 /// <param name="Tag">The release's tag on GitHub, such as "hns-209.1" or "ugp-v0.1.0".</param>
-public sealed record NativeModRelease(string Tag, string Url, long Size, string Sha256)
+/// <param name="IsPreview">A pre-release, which is only installed when asked for.</param>
+public sealed record NativeModRelease(string Tag, string Url, long Size, string Sha256, bool IsPreview = false)
 {
     public string Version => VersionOf(Tag);
 
