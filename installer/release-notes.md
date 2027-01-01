@@ -1,5 +1,9 @@
 Beta, for testing. Windows 10 and 11, 64 bit.
 
+**New in 0.8.12**
+- **Go straight online** is back for Unhinged GP, from its release 0.3.2, which no longer crashes with it.
+- **Report a problem** now also takes what the WiiCompiled game wrote while it ran, its memory at the last crash, and Dolphin's log, which the launcher now has written while you play a mod. The zip is much bigger. The memory cannot be cleaned: it holds, for example, the names of the players.
+
 **New in 0.8.11**
 - **Unhinged GP with WiiCompiled:** 0.3 stopped at start with a "guest memory access" error. The launcher builds the program again at your next Play; this takes a while.
 - **Go straight online** is no longer offered for Unhinged GP, as it crashed the game. If you had ticked it, your next Play puts the setting back. Do not skip the license selection from the mod's own menu either.
@@ -93,6 +97,10 @@ report its problems to the Wheel Wizard team.
 ---
 
 Beta, per fare prove. Windows 10 e 11, 64 bit.
+
+**Novità della 0.8.12**
+- **Entra subito online** torna per Unhinged GP, dalla sua versione 0.3.2, che non va più in crash.
+- **Segnala un problema** ora prende anche quello che il gioco WiiCompiled ha scritto mentre girava, la sua memoria all'ultimo crash e il log di Dolphin, che il launcher ora fa scrivere mentre giochi a una mod. Lo zip è molto più grande. La memoria non si può ripulire: contiene per esempio i nomi dei giocatori.
 
 **Novità della 0.8.11**
 - **Unhinged GP con WiiCompiled:** la 0.3 si fermava all'avvio con un errore «guest memory access». Al prossimo Gioca il launcher ricompila il programma: ci vuole un po'.
