@@ -6,6 +6,7 @@ using Microsoft.Extensions.Logging;
 using WheelWizard.Dolphin.Paths;
 using WheelWizard.Models.Enums;
 using WheelWizard.ModPacks.Domain;
+using WheelWizard.ModPacks.Native;
 using WheelWizard.Settings;
 using WheelWizard.WiiManagement;
 using WheelWizard.WiiManagement.GameLicense;
@@ -38,6 +39,7 @@ public sealed class QuickOnline(
     IWiiCompiledService wiiCompiled,
     IDolphinPaths dolphinPaths,
     ISettingsManager settings,
+    INativeModService nativeMods,
     ILogger<QuickOnline> logger
 ) : IQuickOnline
 {
@@ -67,8 +69,10 @@ public sealed class QuickOnline(
 
     private string StateFile => fileSystem.Path.Combine(paths.SavesFolderPath, "quick-online.json");
 
-    // Not Unhinged GP: skipping the license select crashes it as the menu loads (0.3, the first to read the setting).
-    public bool IsSupported(string modId) => modId is HnsPlus or RetroRewind;
+    // Before this release, Unhinged GP crashed as the menu loaded if the console no longer had the license's Mii.
+    private static readonly Version UnhingedGpFixed = new(0, 3, 2);
+
+    public bool IsSupported(string modId) => modId is HnsPlus or RetroRewind or UnhingedGp;
 
     public bool IsOn(string modId) => IsSupported(modId) && Read().On.Contains(modId);
 
@@ -141,15 +145,18 @@ public sealed class QuickOnline(
         state.Shared.Add(prefix);
     }
 
+    private bool HasFix(ModPack pack) =>
+        Version.TryParse(nativeMods.GetInstalledVersion(pack), out var version) && version >= UnhingedGpFixed;
+
     public void Prepare(ModPack pack, bool isWiiCompiled)
     {
-        // Unhinged GP still comes through, to put back what was written to it before.
-        if (!IsSupported(pack.Id) && pack.Id != UnhingedGp)
+        if (!IsSupported(pack.Id))
             return;
         try
         {
             var state = Read();
-            var on = IsOn(pack.Id);
+            // An older Unhinged GP gets back what it had before.
+            var on = IsOn(pack.Id) && (pack.Id != UnhingedGp || HasFix(pack));
 
             // Where the game keeps its saves, and with them, for HNS Plus, its settings.
             string saveFolder,
